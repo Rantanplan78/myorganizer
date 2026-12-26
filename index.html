@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 56</title>
+<title>MyOrganizer – Version 58</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1200,7 +1200,7 @@ html.mobile.typing .save-bar{display:none}
     <h2 class="vh">Dokumentenablage</h2>
     <div><span id="docStateBadge" class="doc-state none">Nicht eingerichtet</span></div>
     <p class="hint" id="docStorageInfo">Noch kein Dokumentenordner gespeichert.</p>
-    <div class="bar"><button class="p" id="bDocDir">Dokumentenordner einmalig auswählen</button><button class="p" id="bDocAccess" hidden>Zugriff freigeben</button><button id="bDocCheck">Dokumente prüfen</button><button id="bDocRename">Dokumente abgleichen und benennen</button><button id="bDocMigrate" hidden>Bestehende Anhänge auslagern</button></div>
+    <div class="bar"><button class="p" id="bDocFetch" hidden>Dokumente aus OneDrive holen</button><input type="file" id="docFetchInput" accept="application/pdf,image/*" multiple hidden><button class="p" id="bDocDir">Dokumentenordner einmalig auswählen</button><button class="p" id="bDocAccess" hidden>Zugriff freigeben</button><button id="bDocCheck">Dokumente prüfen</button><button id="bDocRename">Dokumente abgleichen und benennen</button><button id="bDocMigrate" hidden>Bestehende Anhänge auslagern</button></div>
     <div id="docCheckResult" class="hint"></div>
     <details class="help only-pc"><summary>Erklärung</summary><p class="hint">Wähle den Ordner, in dem auch deine JSON-Datei liegt (zum Beispiel dein OneDrive-Ordner). MyOrganizer legt darin den Unterordner „MyOrganizer_Dokumente“ an. Dann genügt nach dem Start <b>eine einzige Freigabe</b> für Datei und Dokumente. Im Browserdialog „Bei jedem Besuch erlauben“ wählen, falls angeboten. JSON-Datei und Dokumentenordner bitte gemeinsam sichern.</p></details>
   </div>
@@ -1233,13 +1233,13 @@ html.mobile.typing .save-bar{display:none}
 
 <div data-view="vers" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Versicherungen</h2><button class="p" id="bAddInsurance">+ Versicherung hinzufügen</button></div>
-<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden.</p></details>
+<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
 <div id="insuranceSuggest"></div><div id="insuranceInfo"></div><div class="record-layout"><div id="insuranceList" class="record-list"></div><div id="insuranceEditor" class="record-side" hidden></div></div></div>
 </div>
 
 <div data-view="vertr" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Verträge</h2><button class="p" id="bAddContract">+ Vertrag hinzufügen</button></div>
-<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden.</p></details>
+<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
 <div id="contractSuggest"></div><div id="contractInfo"></div><div class="record-layout"><div id="contractList" class="record-list"></div><div id="contractEditor" class="record-side" hidden></div></div></div>
 </div>
 
@@ -2242,7 +2242,29 @@ function validDate(y,m,d){const x=new Date(y,m-1,d);return x.getFullYear()===y&&
 function subtractMonthsISO(v,n){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';let y=+m[1],mo=+m[2],d=+m[3],total=y*12+mo-1-Math.max(0,+n||0);y=Math.floor(total/12);mo=total%12+1;const last=new Date(y,mo,0).getDate();d=Math.min(d,last);return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
 function calculatedNoticeDate(x){return x.end&&x.noticePeriod!==null&&x.noticePeriod!==undefined&&x.noticePeriod!==''?subtractMonthsISO(x.end,+x.noticePeriod):''}
 function ensureLegacyNoticeFlag(x){if(x.noticeDate&&x.noticeDateManual===undefined)x.noticeDateManual=true;if(!x.noticeDateManual)x.noticeDate=calculatedNoticeDate(x)}
-function effectiveNoticeDate(x){ensureLegacyNoticeFlag(x);return x.noticeDate||calculatedNoticeDate(x)}
+// Version 58: Verlängert sich ein Vertrag automatisch, zählt immer die nächste noch erreichbare Frist.
+// Gespeichert bleiben die eingetragenen Daten, gerechnet wird nur für die Anzeige. Immer ab dem Ursprungsdatum, damit der 31. nicht wandert.
+function addMonthsISO(v,n){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';const t=+m[1]*12+ +m[2]-1+n,y=Math.floor(t/12),mo=t%12+1,d=Math.min(+m[3],new Date(y,mo,0).getDate());return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function isoToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function noticeTerm(x){
+ ensureLegacyNoticeFlag(x);const base=x.noticeDate||calculatedNoticeDate(x),step=Math.floor(+x.renewPeriod||0);
+ if(!base||!x.end||step<1)return {date:base,end:x.end||'',renews:false};
+ const today=isoToday(),manual=!!x.noticeDateManual,at=k=>manual?addMonthsISO(base,k*step):subtractMonthsISO(addMonthsISO(x.end,k*step),x.noticePeriod);
+ let k=0;while(k<2400&&at(k)<today)k++;
+ let j=manual?0:k;if(manual)while(j<2400&&addMonthsISO(x.end,j*step)<at(k))j++;
+ return {date:at(k),end:addMonthsISO(x.end,j*step),renews:true};
+}
+function effectiveNoticeDate(x){return noticeTerm(x).date}
+function noticeHint(x){const t=noticeTerm(x);return (x.noticeDateManual?'Manuell angepasst.':'Automatisch aus Vertragsende minus Kündigungsfrist berechnet.')+(t.renews?' Laufzeit bis '+dateDisplay(t.end)+', danach automatische Verlängerung. Hast du gekündigt, leere das Feld „Verlängert sich um“.':'')}
+function openNotices(){
+ const out=[];for(const kind of ['ins','con'])for(const x of (kind==='ins'?data.insurances:data.contracts)||[]){const i=noticeInfo(x);if(!i||(i.state!=='soon'&&i.state!=='missed'))continue;const c=kind==='ins'?INS_CFG:CON_CFG;out.push({kind,id:x.id,nd:i.nd,missed:i.state==='missed',name:x.name||(x[c.main]?x[c.main]+(x.type?' ('+x.type+')':''):x.type||c.defType)})}
+ return out.sort((a,b)=>a.missed-b.missed||a.nd.localeCompare(b.nd));
+}
+function openNoticesHtml(){
+ const all=openNotices(),rest=all.slice(3);
+ return all.slice(0,3).map(n=>`<button data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${esc(n.name)}: ${n.missed?'Frist seit '+dateDisplay(n.nd)+' vorbei':'kündbar bis '+dateDisplay(n.nd)}</button>`).join('')
+  +(rest.length?`<button data-v="${rest[0].kind==='ins'?'vers':'vertr'}">${rest.length} weitere ${rest.length===1?'Frist':'Fristen'}</button>`:'');
+}
 function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+(openActionCount(list)?'<div class="s down">'+openActionCount(list)+' Kündigungsfrist(en) beachten</div>':'')+'</div></div>'}
 function attachmentListHtml(x,c,editor=false){
  const docs=Array.isArray(x.attachments)?x.attachments:[];
@@ -2275,7 +2297,8 @@ function recordEditorHtml(x,c){
    <label>Art<select ${at('type')}>${optionList(types,x.type||c.defType)}</select></label>${txt('name','Bezeichnung','z. B. Privathaftpflicht')}${txt(c.main,c.mainLbl)}${txt(c.num,c.numLbl)}
    <label>${c.costLbl}<input ${at(c.cost)} inputmode="decimal" value="${x[c.cost]!=null?fmt(x[c.cost]):''}"></label><label>Zahlweise<select ${at('frequency')}>${optionList(FREQUENCIES,x.frequency||c.defFreq)}</select></label>
    ${date('end')}<label>Kündigungsfrist (Monate)<input type="number" min="0" step="1" ${at('noticePeriod')} value="${x.noticePeriod==null?'':esc(x.noticePeriod)}"></label>
-   <label class="wide">Kündigungsdatum<input type="text" placeholder="TT.MM.JJJJ" ${at('noticeDate')} data-date-input value="${esc(dateDisplay(notice))}"><span class="date-hint">${x.noticeDateManual?'Manuell angepasst.':'Automatisch aus Vertragsende minus Kündigungsfrist berechnet.'}</span></label>
+   <label>Verlängert sich um (Monate)<input type="number" min="0" step="1" inputmode="numeric" placeholder="leer = keine Verlängerung" ${at('renewPeriod')} value="${x.renewPeriod==null?'':esc(x.renewPeriod)}"></label>
+   <label class="wide">Kündigungsdatum<input type="text" placeholder="TT.MM.JJJJ" ${at('noticeDate')} data-date-input value="${esc(dateDisplay(notice))}"><span class="date-hint">${esc(noticeHint(x))}</span></label>
    <div class="wide bar"><button data-notice-reset="${p}" data-id="${esc(x.id)}">Automatisch berechnen</button><span class="rec-urlbox">${recordUrlHtml(x)}</span></div>
    ${txt('url','Internet Link','https://…','wide')}${txt('note','Notiz','','wide')}
   </div>
@@ -2295,8 +2318,8 @@ function renderRecords(kind){
 function showRecord(kind,id,toTop=MOBILE){recSelect(kind,id);renderRecords(kind);scrollToRecord(kind,id,toTop)}
 function scrollToRecord(kind,id,toTop){recCard(kind,id)?.scrollIntoView({block:toTop?'start':'nearest',behavior:'instant'})}
 function renderInsurance(){renderRecords('ins')}
-function noticeInfo(x){const nd=effectiveNoticeDate(x);if(!nd)return null;const today=new Date();today.setHours(0,0,0,0);const d=new Date(nd+'T00:00:00'),days=Math.round((d-today)/86400000),ended=!!(x.end&&new Date(x.end+'T00:00:00')<today);return {nd,days,state:ended?'ended':days<0?'missed':days<=30?'soon':days<=90?'near':'ok'}}
-function noticeBadge(x){const i=noticeInfo(x);if(!i)return '';if(i.state==='missed')return '<span class="badge red">Kündigungsfrist verstrichen</span>';if(i.state==='soon')return '<span class="badge amber">Kündigung in '+i.days+' Tag'+(i.days===1?'':'en')+'</span>';if(i.state==='ended')return '<span class="badge">Vertragsende erreicht – Datum prüfen</span>';return ''}
+function noticeInfo(x){const nd=effectiveNoticeDate(x);if(!nd)return null;const today=new Date();today.setHours(0,0,0,0);const d=new Date(nd+'T00:00:00'),days=Math.round((d-today)/86400000),ended=!!(x.end&&!noticeTerm(x).renews&&new Date(x.end+'T00:00:00')<today);/* Verlängert sich ein Vertrag alle ein bis zwei Monate, wäre die Warnung ein Dauerhinweis */if(noticeTerm(x).renews&&+x.renewPeriod<3)return {nd,days,state:'ok'};return {nd,days,state:ended?'ended':days<0?'missed':days<=30?'soon':days<=90?'near':'ok'}}
+function noticeBadge(x){const i=noticeInfo(x);if(!i)return '';if(i.state==='missed')return '<span class="badge red">Kündigungsfrist verstrichen</span>';if(i.state==='soon')return i.days===0?'<span class="badge amber">Kündigungsfrist endet heute</span>':'<span class="badge amber">Kündigung in '+i.days+' Tag'+(i.days===1?'':'en')+'</span>';if(i.state==='ended')return '<span class="badge">Vertragsende erreicht – Datum prüfen</span>';return ''}
 function noticeAlertClass(x){const i=noticeInfo(x);return i&&(i.state==='missed'||i.state==='soon')?' alert':''}
 function openActionCount(arr){return (arr||[]).filter(x=>{const i=noticeInfo(x);return i&&(i.state==='soon'||i.state==='missed')}).length}
 function reviewDue(arr){return (arr||[]).some(x=>{const i=noticeInfo(x);return i&&i.state==='near'})}
@@ -2305,7 +2328,7 @@ function refreshRecordAfterChange(kind,field,keepFocus){const u=recUi(kind),x=u.
  $(u.info).innerHTML=itemsSummary(u.arr,u.cfg);card.className='record-card open'+noticeAlertClass(x);card.querySelector('.record-select').innerHTML=recordInfoHtml(x,u.cfg);card.querySelector('.record-links').innerHTML=recordUrlHtml(x);
  // Felder werden an Ort und Stelle aufgefrischt. Neu gezeichnet ginge ein Tipp auf einen Knopf direkt nach der Eingabe verloren.
  {const lk=$(editor).querySelector('.rec-urlbox');if(lk)lk.innerHTML=recordUrlHtml(x);const f=$(editor).querySelector(`[data-field="${CSS.escape(field)}"]`);if(f&&!keepFocus){const v=x[field];f.value=f.hasAttribute('data-date-input')?dateDisplay(v||''):field===u.cfg.cost?(v!=null?fmt(v):''):(v??'')}}
- const notice=$(editor).querySelector('[data-field="noticeDate"]'),hint=$(editor).querySelector('.date-hint');if(notice&&(field==='end'||field==='noticePeriod'))notice.value=dateDisplay(effectiveNoticeDate(x));if(hint&&(field==='end'||field==='noticePeriod'||field==='noticeDate'))hint.textContent=x.noticeDateManual?'Manuell angepasst.':'Automatisch aus Vertragsende minus Kündigungsfrist berechnet.'}
+ const notice=$(editor).querySelector('[data-field="noticeDate"]'),hint=$(editor).querySelector('.date-hint');const nf=['end','noticePeriod','renewPeriod','noticeDate'].includes(field);if(notice&&nf&&!(keepFocus&&field==='noticeDate'))notice.value=dateDisplay(effectiveNoticeDate(x));if(hint&&nf)hint.textContent=noticeHint(x)}
 function newId(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
 $('#bAddInsurance').onclick=()=>{data.insurances=data.insurances||[];const x={id:newId('ins'),type:itemTypes('ins')[0]||'Sonstige',frequency:'jährlich',noticePeriod:3,noticeDateManual:false};data.insurances.push(x);persist();showRecord('ins',x.id)};
 $('#bAddContract').onclick=()=>{data.contracts=data.contracts||[];const x={id:newId('con'),type:itemTypes('con')[0]||'Sonstiger Vertrag',frequency:'monatlich',noticePeriod:3,noticeDateManual:false};data.contracts.push(x);persist();showRecord('con',x.id)};
@@ -2315,7 +2338,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.recDelete){const is=b.dataset.recDelete==='ins',arr=is?data.insurances:data.contracts;if(confirm(is?'Diese Versicherung löschen?':'Diesen Vertrag löschen?')){await createSafetyBackup(is?'vor-versicherungsloeschung':'vor-vertragsloeschung');if(is){data.insurances=arr.filter(x=>x.id!==b.dataset.id);selectedIns=null;renderInsurance()}else{data.contracts=arr.filter(x=>x.id!==b.dataset.id);selectedCon=null;renderContracts()}persist()}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.rec)return;const kind=t.dataset.rec,arr=kind==='ins'?data.insurances:data.contracts,x=(arr||[]).find(z=>z.id===t.dataset.id);if(!x)return;const f=t.dataset.field;let v=t.value;if(t.hasAttribute('data-date-input')){const parsed=parseDateInput(v);if(parsed===null){alert('Bitte ein Datum im Format TT.MM.JJJJ oder JJJJ-MM-TT eingeben.');t.focus();return}v=parsed}
- if(f==='noticePeriod')v=v===''?null:Math.max(0,Math.floor(+v||0));else if(f==='contribution'||f==='cost')v=v===''?null:parse(v);x[f]=v;
+ if(f==='noticePeriod')v=v===''?null:Math.max(0,Math.floor(+v||0));else if(f==='renewPeriod')v=Math.max(0,Math.floor(+v||0))||null;else if(f==='contribution'||f==='cost')v=v===''?null:parse(v);x[f]=v;
  if(f==='end'||f==='noticePeriod'){x.noticeDateManual=false;x.noticeDate=calculatedNoticeDate(x)}if(f==='noticeDate'){x.noticeDateManual=!!v;if(!v)x.noticeDate=calculatedNoticeDate(x)}
  persist();refreshRecordAfterChange(kind,f,document.activeElement===t)});
 
@@ -3308,20 +3331,47 @@ async function addPhoneAttachments(kind,id,files){
  const rec=recUi(kind).arr.find(x=>x.id===id);if(!rec)return;const good=[...files].map(f=>({f,type:docTypeOf(f)})),bad=good.filter(x=>!x.type||x.f.size>12*1048576),ok=good.filter(x=>!bad.includes(x)),neu=[];
  try{for(const {f,type} of ok){const doc={id:newId('doc'),name:f.name||'Dokument',originalName:f.name||'',type,size:f.size,storage:'phone',addedAt:new Date().toISOString()},blob=new Blob([await f.arrayBuffer()],{type});if(window.__MO_DEMO)doc.dataUrl=await blobToDataUrl(blob);else{await phoneDocPut(doc.id,blob);const z=await phoneDocGet(doc.id);if(!z||z.size!==f.size)throw new Error('Der Speicher des Handys ist voll oder gesperrt.')}neu.push(doc)}}
  catch(e){alert('Das Dokument konnte nicht gespeichert werden: '+e.message)}
- if(neu.length){rec.attachments=[...(Array.isArray(rec.attachments)?rec.attachments:[]),...neu];const saved=await persist();renderRecords(kind);if(saved)status(neu.length+' Dokument(e) auf dem Handy gespeichert. Mit „Sichern“ kommen sie in deine Datei für OneDrive und den PC.')}
+ if(neu.length){rec.attachments=[...(Array.isArray(rec.attachments)?rec.attachments:[]),...neu];const saved=await persist();renderRecords(kind);if(saved)status(neu.length+' Dokument(e) auf dem Handy gespeichert. '+(DIRECT&&handle?'Sie kommen automatisch mit in deine Datei für den PC.':'Mit „Sichern“ kommen sie in deine Datei für OneDrive und den PC.'))}
  if(bad.length)alert('Nicht übernommen (nur PDF und Bilder bis 12 MB): '+bad.map(x=>x.f.name).join(', '));
 }
 async function phoneDocStates(){if(!MOBILE)return;for(const el of document.querySelectorAll('[data-phone-doc]:not([data-ok])')){el.dataset.ok='1';const doc=allRecordAttachments().find(x=>x.doc.id===el.dataset.phoneDoc)?.doc;if(!doc)continue;const da=!!doc.dataUrl||!!await phoneDocGet(doc.id);el.textContent=(da?'auf diesem Handy':doc.fileName?'in OneDrive':'Datei fehlt')+(da&&doc.fileName?' und in OneDrive':'')}}
 if(MOBILE)new MutationObserver(()=>phoneDocStates()).observe(document.body,{childList:true,subtree:true});
+// Version 57: mehrere Dateien aus dem OneDrive-Ordner auf einmal übernehmen und den Einträgen zuordnen.
+// Reihenfolge: Dateiname im Dokumentenordner, ursprünglicher Name bei gleicher Größe, zuletzt nur die Größe, wenn sie eindeutig ist.
+const docKeyName=n=>String(n||'').normalize('NFC').trim().toLowerCase();
+async function phoneDocsMissing(){const out=[];if(!MOBILE||window.__MO_DEMO)return out;for(const x of allRecordAttachments())if(x.doc.fileName&&!x.doc.dataUrl&&!await phoneDocGet(x.doc.id))out.push(x.doc);return out}
+async function takeDocFiles(files){
+ const docs=allRecordAttachments().map(x=>x.doc).filter(d=>d.fileName),missing=new Set(await phoneDocsMissing()),taken=new Set(),rest=[],unknown=[];let saved=0,error='';
+ const put=async(d,f,type)=>{const blob=new Blob([await f.arrayBuffer()],{type});await phoneDocPut(d.id,blob);const z=await phoneDocGet(d.id);if(!z||z.size!==f.size)throw new Error('Der Speicher des Handys ist voll oder gesperrt.');taken.add(d);missing.delete(d);saved++};
+ try{
+  for(const f of files){const type=docTypeOf(f);if(!type||!f.size){unknown.push(f.name);continue}
+   const hit=docs.filter(d=>!taken.has(d)&&docKeyName(d.fileName)===docKeyName(f.name));if(hit.length)for(const d of hit)await put(d,f,type);else rest.push({f,type})}
+  for(const {f,type} of rest){const plain=docKeyName(f.name).replace(/ ?\(\d+\)(?=\.[a-z0-9]+$)/,''),same=[...missing].filter(d=>d.size===f.size&&(!d.type||d.type===type)),named=same.filter(d=>[d.fileName,d.name,d.originalName].some(n=>n&&docKeyName(n)===plain));
+   const d=named.length===1?named[0]:same.length===1?same[0]:null;if(d)await put(d,f,type);else unknown.push(f.name)}
+ }catch(e){error=e.message||String(e)}
+ document.querySelectorAll('[data-phone-doc]').forEach(x=>delete x.dataset.ok);phoneDocStates();if(view==='set-docs')renderDocStorageInfo();
+ return {saved,taken,unknown,missing:[...missing],error};
+}
+function docFetchReport(res){
+ const list=a=>a.slice(0,8).join('\n')+(a.length>8?'\n… und '+(a.length-8)+' weitere':''),head=res.saved===1?'1 Dokument ist jetzt auf diesem Handy.':res.saved+' Dokumente sind jetzt auf diesem Handy.';
+ if(!res.error&&!res.unknown.length&&!res.missing.length){status(head+' Es fehlt keines mehr.');return}
+ alert(head+(res.error?'\n\nDanach ging es nicht weiter: '+res.error:'')+(res.missing.length?'\n\nNoch nicht geholt ('+res.missing.length+'):\n'+list(res.missing.map(d=>d.fileName)):'')+(res.unknown.length?'\n\nKeinem Eintrag zugeordnet und nicht übernommen ('+res.unknown.length+'):\n'+list(res.unknown):''));
+}
+$('#bDocFetch').onclick=()=>$('#docFetchInput').click();
+$('#docFetchInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;status('Dokumente werden geholt …');docFetchReport(await takeDocFiles(files))};
 // Liegt das Dokument nur in OneDrive, einmal über die Dateiauswahl des Handys holen. Danach ist es auch ohne Internet da.
 function askForPhoneDoc(doc){return new Promise(res=>{
  const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML=`<div class="uiask" role="dialog" aria-modal="true"><p>Dieses Dokument liegt in OneDrive im Ordner „${DOC_FOLDER_NAME}“:
 
 <b>${esc(doc.fileName||doc.name||'Dokument')}</b>
 
-Wähle die Datei einmal aus. In der Dateiauswahl findest du OneDrive über das Menü ☰. Danach bleibt sie auf diesem Handy gespeichert.</p><input type="file" accept="application/pdf,image/*" hidden><div class="bar"><button type="button" data-n>Abbrechen</button><button type="button" class="p" data-y>Datei auswählen</button></div></div>`;
+In der Dateiauswahl findest du OneDrive über das Menü ☰.
+
+<b>Tipp:</b> Halte dort eine Datei gedrückt und markiere dann alle. So holst du alle Dokumente auf einmal. Danach bleiben sie auf diesem Handy gespeichert.</p><input type="file" accept="application/pdf,image/*" multiple hidden><div class="bar"><button type="button" data-n>Abbrechen</button><button type="button" class="p" data-y>Dateien auswählen</button></div></div>`;
  const inp=bg.querySelector('input'),done=v=>{bg.remove();res(v)};bg.querySelector('[data-n]').onclick=()=>done(null);bg.querySelector('[data-y]').onclick=()=>inp.click();
- inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const type=docTypeOf(f);if(!type){alert('Bitte eine PDF- oder Bilddatei wählen.');inp.value='';return}
+ inp.onchange=async()=>{const all=[...inp.files],f=all[0];if(!f)return;
+  if(all.length>1){inp.value='';const y=bg.querySelector('[data-y]');y.disabled=true;y.textContent='Wird geholt …';const res=await takeDocFiles(all);docFetchReport(res);done(res.taken.has(doc)?await phoneDocGet(doc.id):null);return}
+  const type=docTypeOf(f);if(!type){alert('Bitte eine PDF- oder Bilddatei wählen.');inp.value='';return}
   if(f.name!==(doc.fileName||doc.name)&&f.size!==doc.size&&!await uiAsk('Die gewählte Datei heißt anders:\n\n'+f.name+'\n\nTrotzdem für „'+(doc.name||doc.fileName)+'“ verwenden?','Ja, verwenden','Andere wählen')){inp.value='';return}
   const blob=new Blob([await f.arrayBuffer()],{type});try{await phoneDocPut(doc.id,blob)}catch(e){status('Das Dokument konnte nicht auf dem Handy gespeichert werden, es wird nur jetzt angezeigt.')}document.querySelectorAll('[data-phone-doc]').forEach(x=>delete x.dataset.ok);phoneDocStates();done(blob)};
  document.body.appendChild(bg)})}
@@ -3348,7 +3398,7 @@ const DOC_BANNER_TXT=document.getElementById('docBannerTxt').textContent;
 function updateDocBanner(){const b=$('#docBanner');if(!b)return;if(MOBILE){b.hidden=true;return}const neu=window.__MO_DEMO?0:embeddedAttachmentCount();$('#docBannerTxt').textContent=neu?''+neu+' Dokument(e) vom Handy sind noch nicht im Dokumentenordner.':DOC_BANNER_TXT;$('#bDocBannerGrant').textContent=neu?'In den Ordner übernehmen':'Zugriff freigeben';if(neu){b.hidden=docBannerHidden;return}b.hidden=!(docAccess==='prompt'&&externalAttachmentCount()>0&&!docBannerHidden)}
 async function loadSavedDocumentHandles(){if(window.__MO_DEMO)return {dir:null,parent:null};try{if(!docDirHandle)docDirHandle=await kvGet('documentDir');if(!docParentDirHandle)docParentDirHandle=await kvGet('documentParentDir')}catch(e){}return {dir:docDirHandle,parent:docParentDirHandle}}
 async function getDocumentFolder(requestPermission=true){const {dir,parent}=await loadSavedDocumentHandles();if(!dir)return null;try{let p=docAccess==='granted'?'granted':await dir.queryPermission({mode:'readwrite'});if(p!=='granted'&&requestPermission){p=await dir.requestPermission({mode:'readwrite'});if(p!=='granted'&&parent){const pp=await parent.requestPermission({mode:'readwrite'});if(pp==='granted')p=await dir.requestPermission({mode:'readwrite'})}}if(docAccess!==p&&(p==='granted'||p==='prompt'||p==='denied')){docAccess=p;updateDocBanner()}return p==='granted'?dir:null}catch(e){return null}}
-async function renderDocStorageInfo(){if(MOBILE){const n=allRecordAttachments().length,b=$('#docStateBadge');b.className='doc-state ok';b.textContent='Dokumente am Handy';$('#docStorageInfo').textContent=(n?n+' Dokument(e) sind mit deinen Einträgen verknüpft. ':'Noch keine Dokumente angehängt. ')+'Der OneDrive-Ordner lässt sich am Handy nicht zuverlässig mit dem Browser verbinden. Deshalb speichert MyOrganizer neue Dokumente auf diesem Handy und gibt sie beim Sichern in deiner Datei mit. Am PC übernimmst du sie mit einem Klick in den OneDrive-Ordner.';['#bDocDir','#bDocAccess','#bDocCheck','#bDocRename','#bDocMigrate'].forEach(q=>$(q).hidden=true);updateDocBanner();renderDocList();return}
+async function renderDocStorageInfo(){if(MOBILE){const n=allRecordAttachments().length,b=$('#docStateBadge');b.className='doc-state ok';b.textContent='Dokumente am Handy';$('#docStorageInfo').textContent=(n?n+' Dokument(e) sind mit deinen Einträgen verknüpft. ':'Noch keine Dokumente angehängt. ')+'Der OneDrive-Ordner lässt sich am Handy nicht zuverlässig mit dem Browser verbinden. Deshalb speichert MyOrganizer neue Dokumente auf diesem Handy und gibt sie beim Sichern in deiner Datei mit. Am PC übernimmst du sie mit einem Klick in den OneDrive-Ordner.';phoneDocsMissing().then(m=>{$('#bDocFetch').hidden=!m.length;$('#docCheckResult').textContent=m.length?(m.length===1?'1 Dokument liegt':m.length+' Dokumente liegen')+' bisher nur in OneDrive. Öffne in der Dateiauswahl über das Menü ☰ OneDrive und den Ordner „'+DOC_FOLDER_NAME+'“, halte eine Datei gedrückt und markiere alle. MyOrganizer ordnet sie von selbst zu.':externalAttachmentCount()?'Alle Dokumente sind auf diesem Handy vorhanden, auch ohne Internet.':''});['#bDocDir','#bDocAccess','#bDocCheck','#bDocRename','#bDocMigrate'].forEach(q=>$(q).hidden=true);updateDocBanner();renderDocList();return}
  const {dir}=await loadSavedDocumentHandles();const embedded=embeddedAttachmentCount(),external=externalAttachmentCount();
  let permission='missing';if(dir){try{permission=await dir.queryPermission({mode:'readwrite'});docAccess=permission}catch(e){permission='unknown'}}else docAccess='none';
  const info=$('#docStorageInfo'),badge=$('#docStateBadge');if(!info)return;
@@ -3591,9 +3641,9 @@ function renderHome(){
   const fr=openActionCount(data.insurances)+openActionCount(data.contracts),sug=suggestionCount('ins')+suggestionCount('con');
   const insY=(data.insurances||[]).reduce((a,x)=>a+(+x.contribution||0)*(FREQ_YEAR[x.frequency]||0),0);
   const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:data.accounts.length+' Konten / Depots'},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:hb.transactions.length+' Buchungen'},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
-  $('#homeBox').innerHTML='<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+((fr||sug)?'<div class="alertbox">'+(fr?'<button data-v="vers">'+fr+' '+(fr===1?'Kündigungsfrist':'Kündigungsfristen')+' beachten</button>':'')+(suggestionCount('ins')?'<button data-v="vers">'+suggestionCount('ins')+' Versicherungs-Vorschlag/-Vorschläge</button>':'')+(suggestionCount('con')?'<button data-v="vertr">'+suggestionCount('con')+' Vertrags-Vorschlag/-Vorschläge</button>':'')+'</div>':'')+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
+  $('#homeBox').innerHTML='<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+((fr||sug)?'<div class="alertbox">'+(fr?openNoticesHtml():'')+(suggestionCount('ins')?'<button data-v="vers">'+suggestionCount('ins')+' Versicherungs-Vorschlag/-Vorschläge</button>':'')+(suggestionCount('con')?'<button data-v="vertr">'+suggestionCount('con')+' Vertrags-Vorschlag/-Vorschläge</button>':'')+'</div>':'')+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
 }
-document.addEventListener('click',e=>{const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
+document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
 // Navigation
 let prof='eltern';
 function modOf(){return 'app'}
