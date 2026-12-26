@@ -10,8 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 58</title>
+<title>MyOrganizer – Version 59</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -663,9 +664,11 @@ html.mobile #loanParams input,html.mobile #loanParams select{width:100%}
 html.mobile .bar{flex-wrap:wrap}
 html.mobile .sec table{max-width:none}
 html.mobile .toast{left:10px;right:10px;bottom:12px;max-width:none}
-.mob-welcome{display:none}
-html.mobile .mob-welcome:not([hidden]){display:block;margin:12px 10px 0;padding:14px 16px;border:1px solid var(--soft2);border-left:5px solid var(--acc);border-radius:14px;background:var(--soft);font-size:15px;line-height:1.45}
-html.mobile .mob-welcome p{margin:6px 0}html.mobile .mob-welcome ol{margin:6px 0 6px 20px;padding:0}html.mobile .mob-welcome li{margin:5px 0}
+.welcome{border-left:5px solid var(--acc);margin-bottom:16px}.welcome h2{margin:0 0 6px;font-size:20px}.welcome p{margin:6px 0 12px;line-height:1.5}
+.welcome .ios{padding:10px 12px;border-radius:10px;background:#fff6dc}
+.steps button{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 12px;text-align:left;white-space:normal}.steps i{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:var(--soft2);color:var(--acc);font-style:normal;font-weight:700}.steps .done{opacity:.65}.steps small{display:block;color:var(--mute);font-weight:400}
+.loan-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}.loan-form label,.imp-map label{display:grid;align-content:end;gap:4px;font-size:13px}.loan-form input,.imp-map select{width:100%;min-width:0;box-sizing:border-box}
+.imp-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 /* Dialoge am Handy: nie höher als der Bildschirm, Inhalt scrollt, Knöpfe bleiben sichtbar */
 html.mobile .uiask-back{align-items:center;padding:10px}
 html.mobile .uiask,html.mobile .uiask.qr,html.mobile .uiask.wide{display:flex;flex-direction:column;width:100%;max-width:none;max-height:92vh;max-height:92dvh;padding:16px 14px 12px}
@@ -728,7 +731,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .hh-chip.active{background:var(--grad);border-color:transparent}
 .imp-seg button.on{background:var(--grad)}
 .hh-heading-actions button{background:#fff}
-.mob-welcome{border-left-color:var(--acc)!important}
 html:not(.mobile) .sec table:not(.hh-table) th{background:var(--soft2);color:#26334a}
 html:not(.mobile) .sec table:not(.hh-table):not(#loanSchedule) tr:nth-child(even)>td{background:var(--soft)}
 html:not(.mobile) .sec table:not(.hh-table):not(#loanSchedule) tr:hover>td{background:var(--t6)}
@@ -1035,7 +1037,6 @@ html.mobile.typing .save-bar{display:none}
 <body>
 <div id="mobTop" class="mob-top" hidden><button id="mobMenu" aria-label="Menü öffnen">☰</button><div id="mobState" class="mob-id" role="button" tabindex="0" title="Datei und Sicherung öffnen"><b>MyOrganizer</b><small><i class="fdot none"></i><span id="mobFileTxt"></span></small></div><button id="mobLoad">Laden</button></div>
 <div id="mobSaveBar" class="save-bar" role="status" hidden><span><b>Noch nicht gesichert</b><small id="mobSaveSince"></small></span><button id="mobSave">Jetzt sichern</button></div>
-<div id="mobWelcome" class="mob-welcome" hidden><b>Willkommen am Handy</b><p>Hier sind noch keine Daten. So kommst du an deine Daten:</p><ol><li>Am PC liegt deine Datei <b>finanzen.json</b> in OneDrive. Das Programm speichert dort automatisch hinein.</li><li>Tippe hier oben auf <b>Laden</b> und wähle die Datei aus OneDrive oder „Dateien“.</li><li>Die Daten bleiben danach auf diesem Handy gespeichert. Änderungen sicherst du mit <b>Jetzt sichern</b> in der gelben Leiste.</li></ol><p class="hint">Die Datei „finanzen.json“ muss im Handy-Browser geöffnet sein (Chrome oder Safari), nicht in der Vorschau einer anderen App.</p></div>
 <div id="mobScrim" class="mob-scrim"></div>
 <div id="demoRibbon" class="demo-ribbon" hidden>Demo-Modus · Beispieldaten · nichts wird gespeichert</div>
 <input type="file" id="mobFile" hidden>
@@ -1158,13 +1159,12 @@ html.mobile.typing .save-bar{display:none}
 <div data-view="import" id="impHhBlock" hidden>
   <div class="sec">
     <h2>Haushaltsbuch – Kontoauszüge importieren</h2>
-    <ol class="hint">
-      <li>Öffne den Kontoauszug in Excel und markiere die gesamte Tabelle einschließlich der Kopfzeile.</li>
-      <li>Kopiere die markierten Zellen mit Strg+C.</li>
-      <li>Klicke in das Feld und füge die Daten mit Strg+V ein. Anschließend „Vorschau“ wählen.</li>
-    </ol>
-    <textarea id="hhPasteText" rows="10" aria-label="Kopierte Buchungen aus Excel" placeholder="Hier die kopierten Excel-Zellen einfügen (Strg+V). Die Spaltenüberschriften müssen enthalten sein."></textarea>
-    <div class="bar" style="margin-top:8px"><button class="p" id="bHhPastePreview">Vorschau erstellen</button><button id="bHhPasteClear">Feld leeren</button></div>
+    <p class="hint">Lade im Online-Banking die Umsätze eines Kontos als CSV- oder Excel-Datei herunter und wähle sie hier aus. Vor dem Übernehmen siehst du eine Vorschau.</p>
+    <input type="file" id="hhFile" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div class="bar" style="margin:10px 0"><button type="button" class="p" id="bHhFile">Kontoauszug auswählen</button></div>
+    <details class="fold" id="hhPasteFold"><summary>Stattdessen aus Excel einfügen</summary><div>
+    <textarea id="hhPasteText" rows="10" aria-label="Kopierte Buchungen aus Excel" placeholder="Hier die kopierten Excel-Zellen samt Spaltenüberschriften einfügen (Strg+V)."></textarea>
+    <div class="bar" style="margin-top:8px"><button class="p" id="bHhPastePreview">Vorschau erstellen</button><button id="bHhPasteClear">Feld leeren</button></div></div></details>
     <details class="help"><summary>Erklärung</summary><p class="hint">Der Import erkennt die Spalten anhand ihrer Überschriften – die Reihenfolge ist unerheblich. Bestehende Buchungen werden nicht überschrieben; doppelte Buchungen werden vor der Übernahme herausgefiltert.</p></details>
     <div id="hhImportPrev" hidden></div>
   </div>
@@ -1224,11 +1224,11 @@ html.mobile.typing .save-bar{display:none}
 
 
 <div data-view="darlehen" hidden>
- <div class="sec"><h2 class="vh">Darlehen – Berechnung</h2><div class="hero" id="loanSummary"></div><details class="fold"><summary>Eckdaten ändern</summary><div class="bar" id="loanParams"></div></details><details class="help" style="margin-top:12px"><summary>So wird gerechnet</summary><p class="hint">Die ursprüngliche Darlehenssumme ist die Berechnungsgrundlage. Die Restschuld wird aus Tilgungen und Sondertilgungen berechnet und ist kein frei editierbarer Parameter. Der Tilgungsplan läuft bis zum Ende der Zinsbindung.<br><br>Nach einer Sondertilgung kannst du im Feld „Restschuld-Abgleich“ optional den tatsächlichen Bankstand eintragen. Dieser Wert wird ab diesem Monat als neuer Berechnungsstand übernommen. Die vorhandenen Abgleiche bilden die bekannten Abweichungen aus der ursprünglichen Darlehenstabelle ab.</p></details>
+ <div class="sec"><h2 class="vh">Darlehen – Berechnung</h2><div id="loanNew" hidden><h3>Darlehen anlegen</h3><p class="hint">Die Angaben stehen in deinem Darlehensvertrag. Daraus entsteht der Tilgungsplan.</p><div class="loan-form"><label>Darlehenssumme (€)<input id="lnSum" inputmode="decimal" placeholder="z. B. 300.000"></label><label>Erste Rate (Monat)<input id="lnStart" placeholder="MM.JJJJ"></label><label>Sollzins (% pro Jahr)<input id="lnRate" inputmode="decimal" placeholder="z. B. 3,5"></label><label>Monatliche Rate (€)<input id="lnPay" inputmode="decimal" placeholder="z. B. 1.250"></label><label>Zinsbindung (Jahre)<input id="lnBind" inputmode="numeric" value="10"></label><label>Heutige Restschuld laut Bank (€, freiwillig)<input id="lnNow" inputmode="decimal"></label></div><button type="button" class="p" id="bLoanNew">Tilgungsplan erstellen</button></div><div class="hero" id="loanSummary"></div><details class="fold" data-loan-full><summary>Eckdaten ändern</summary><div class="bar" id="loanParams"></div><button type="button" id="bLoanDel" style="margin-top:12px" hidden>Darlehen löschen</button></details><details class="help" data-loan-full style="margin-top:12px"><summary>So wird gerechnet</summary><p class="hint">Die ursprüngliche Darlehenssumme ist die Berechnungsgrundlage. Die Restschuld wird aus Tilgungen und Sondertilgungen berechnet und ist kein frei editierbarer Parameter. Der Tilgungsplan läuft bis zum Ende der Zinsbindung.<br><br>Nach einer Sondertilgung kannst du im Feld „Restschuld-Abgleich“ optional den tatsächlichen Bankstand eintragen. Dieser Wert wird ab diesem Monat als neuer Berechnungsstand übernommen. Die vorhandenen Abgleiche bilden die bekannten Abweichungen aus der ursprünglichen Darlehenstabelle ab.</p></details>
  </div>
- <div class="sec"><div class="hh-section-heading"><h2>Sondertilgungen je Jahr</h2><span class="hint">Mögliche Rate = Anteil der ursprünglichen Darlehenssumme (Standard 5 %).</span></div><div id="loanSpecialYears" class="scroll"></div></div>
+ <div class="sec" data-loan-full><div class="hh-section-heading"><h2>Sondertilgungen je Jahr</h2><span class="hint">Mögliche Rate = Anteil der ursprünglichen Darlehenssumme (Standard 5 %).</span></div><div id="loanSpecialYears" class="scroll"></div></div>
 
- <div class="sec"><div class="hh-section-heading"><h2>Tilgungsplan</h2><span class="hint">Beim Öffnen wird der aktuelle Stand eingeblendet.</span></div><div class="loan-table-scroll" id="loanScheduleScroll"><table id="loanSchedule"></table></div></div>
+ <div class="sec" data-loan-full><div class="hh-section-heading"><h2>Tilgungsplan</h2><span class="hint">Beim Öffnen wird der aktuelle Stand eingeblendet.</span></div><div class="loan-table-scroll" id="loanScheduleScroll"><table id="loanSchedule"></table></div></div>
 </div>
 
 <div data-view="vers" hidden>
@@ -1244,7 +1244,7 @@ html.mobile.typing .save-bar{display:none}
 </div>
 
 <div data-view="stamm-bereiche" hidden>
-<div class="sec master-panel"><h2 class="vh">Bereiche</h2><div id="profList"></div><p class="hint">Hier kannst du die Bereiche verwalten, zum Beispiel für Eltern und Kinder.</p></div>
+<div class="sec master-panel"><h2 class="vh">Bereiche</h2><div id="profList"></div><div class="bar" style="margin-top:12px"><input id="newProfile" placeholder="Neuer Bereich, z. B. Anna" aria-label="Neuer Bereich"><button type="button" class="p" id="bAddProfile">Hinzufügen</button></div><p class="hint">Bereiche trennen Finanzen voneinander, zum Beispiel Haushalt und Kinder. Der erste Bereich gehört zum Haushaltsbuch und bleibt immer bestehen.</p></div>
 </div>
 <div data-view="stamm-konten" hidden>
 <div class="sec master-panel master-accounts">
@@ -1474,7 +1474,7 @@ async function persist(mode){
 }
 const fp={types:[{description:'JSON',accept:{'application/json':['.json']}}]};
 async function pickerOpts(){const o={...fp,id:'myorganizer-json'};try{const last=handle||await kvGet('handle');if(last)o.startIn=last}catch(e){}return o}
-function hasAnyStoredData(){const k=data.kidsFinance&&Object.values(data.kidsFinance).some(x=>x&&(Object.keys(x.years||{}).length||(x.income||[]).length));return (data.accounts||[]).length>0||Object.keys(data.entries||{}).length>0||!!(data.loan&&Array.isArray(data.loan.history)&&data.loan.history.length)||!!k||((data.insurances||[]).length>0)||((data.contracts||[]).length>0)||((data.householdBook&&data.householdBook.transactions||[]).length>0)}
+function hasAnyStoredData(){const k=data.kidsFinance&&Object.values(data.kidsFinance).some(x=>x&&(Object.keys(x.years||{}).length||(x.income||[]).length));return (data.accounts||[]).length>0||Object.keys(data.entries||{}).length>0||!!(data.loan&&((Array.isArray(data.loan.history)&&data.loan.history.length)||(data.loan.originationDate&&+data.loan.principal>0)))||!!k||((data.insurances||[]).length>0)||((data.contracts||[]).length>0)||((data.householdBook&&data.householdBook.transactions||[]).length>0)}
 async function openFile(){
   if(MOBILE){DIRECT?linkFile():mobLoad();return}
   if(window.__MO_DEMO){alert('Im Demo-Modus kann keine Datei geöffnet werden.');return}
@@ -1487,7 +1487,7 @@ async function newFile(){
 }
 function normalize(d){
   const out={...d,accounts:Array.isArray(d.accounts)?d.accounts:[],entries:d.entries||{},notes:d.notes||{},settings:d.settings||{},
-    profiles:(Array.isArray(d.profiles)&&d.profiles.length)?d.profiles:[{id:'eltern',name:'Eltern'},{id:'kind1',name:'Kind 1'},{id:'kind2',name:'Kind 2'}],
+    profiles:(Array.isArray(d.profiles)&&d.profiles.length)?d.profiles:!(Array.isArray(d.accounts)&&d.accounts.length)&&!d.kidsFinance?[{id:'eltern',name:'Haushalt'}]:[{id:'eltern',name:'Eltern'},{id:'kind1',name:'Kind 1'},{id:'kind2',name:'Kind 2'}],
     pmonths:d.pmonths||null,loan:d.loan||null,kidsFinance:d.kidsFinance||null,insurances:Array.isArray(d.insurances)?d.insurances:[],contracts:Array.isArray(d.contracts)?d.contracts:[]};
   // Compatibility migration: older/current variants used "insurance" instead of "insurances".
   const shortIns=Array.isArray(d.insurance)?d.insurance:[];
@@ -1611,7 +1611,7 @@ function render(){
 
   $('#monthOrder').value=st().oldestFirst?'old':'new';
   // Konten
-  $('#profList').innerHTML=data.profiles.map(p=>'<div class="acc"><input data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="Name des Bereichs"></div>').join('');
+  $('#profList').innerHTML=data.profiles.map(p=>'<div class="acc"><input data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="Name des Bereichs">'+(p.id==='eltern'?'':'<button type="button" data-prof-del="'+esc(p.id)+'">Löschen</button>')+'</div>').join('');
   {const v=$('#accGroup').value||prof;$('#accGroup').innerHTML=pOpts(v)}
   {const v=$('#impGroup').value||prof;$('#impGroup').innerHTML=pOpts(v)}
   {
@@ -1620,7 +1620,7 @@ function render(){
     $('#fOwner').innerHTML='<option value="">Alle Inhaber</option>'+owners.map(o=>'<option value="'+esc(o)+'"'+(o===co?' selected':'')+'>'+esc(o)+'</option>').join('');
     $('#fGroup').innerHTML='<option value="">Alle Bereiche</option>'+data.profiles.map(p=>'<option value="'+p.id+'"'+(p.id===cg?' selected':'')+'>'+esc(p.name)+'</option>').join('');
   }
-  renderAccList();
+  renderAccList();if(!data.accounts.length)$('#bAddAcc').closest('details').open=true;
   drawChart(rows);
   renderBalanceReconciliation(rows);
   if(view==='hub-fin')renderHub('hub-fin');
@@ -1693,7 +1693,7 @@ async function resume(ask){
   try{
     if(window.__MO_DEMO)return;
     const h=await kvGet('handle');
-    if(!h){if(MOBILE)return;resumeMode='open';$('#resumeTxt').textContent='Es ist noch keine Datendatei verbunden. Öffne deine JSON-Datei – der zuletzt verwendete Ordner wird angeboten.';$('#bResume').textContent='Datei öffnen';$('#bResumeOpen').hidden=true;$('#bResumeFolder').hidden=false;$('#resumeTxt').textContent='Es ist noch keine Datendatei verbunden. Am schnellsten: „Arbeitsordner einbinden“ wählen und den Ordner mit deiner JSON-Datei auswählen. Dann sind Datei und Dokumente verbunden. Alternativ nur die Datei öffnen.';$('#resume').hidden=false;return}
+    if(!h){if(MOBILE)return;if(noDataYet()){$('#resume').hidden=true;return}resumeMode='open';$('#resumeTxt').textContent='Es ist noch keine Datendatei verbunden. Öffne deine JSON-Datei – der zuletzt verwendete Ordner wird angeboten.';$('#bResume').textContent='Datei öffnen';$('#bResumeOpen').hidden=true;$('#bResumeFolder').hidden=false;$('#resumeTxt').textContent='Es ist noch keine Datendatei verbunden. Am schnellsten: „Arbeitsordner einbinden“ wählen und den Ordner mit deiner JSON-Datei auswählen. Dann sind Datei und Dokumente verbunden. Alternativ nur die Datei öffnen.';$('#resume').hidden=false;return}
     resumeMode='resume';$('#bResume').textContent='Fortsetzen';$('#bResumeOpen').hidden=false;$('#bResumeFolder').hidden=true;
     let p=await h.queryPermission({mode:'readwrite'});
     if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
@@ -1730,6 +1730,17 @@ document.addEventListener('keydown',auto,true);
 $('#bOpen').onclick=openFile;$('#bNew').onclick=newFile;
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const nd=normalize(parseData(await f.text()));if(!confirm('Die aktuellen Daten werden durch das Backup „'+f.name+'“ ersetzt'+(handle?' und in die verbundene Datei „'+handle.name+'“ geschrieben':'')+'. Vorher wird eine Sicherung der aktuellen Daten heruntergeladen. Fortfahren?'))return;await createSafetyBackup('vor-backup-wiederherstellung');delete nd._backup;data=nd;await persist();render()}catch(err){alert('Die Datei konnte nicht gelesen werden: '+err.message)}e.target.value=''};
+$('#bAddProfile').onclick=()=>{const i=$('#newProfile'),n=i.value.trim();if(!n)return;if(data.profiles.some(p=>normText(p.name)===normText(n))){alert('Den Bereich „'+n+'“ gibt es schon.');return}data.profiles.push({id:newId('bereich'),name:n});i.value='';persist();render();renderNav()};
+async function deleteProfile(id){
+ const p=data.profiles.find(x=>x.id===id);if(!p||id==='eltern')return;
+ const n=data.accounts.filter(a=>a.group===id).length;if(n){alert('Zu „'+p.name+'“ '+(n===1?'gehört noch 1 Konto':'gehören noch '+n+' Konten')+'. Ordne sie zuerst unter Stammdaten → Konten einem anderen Bereich zu.');return}
+ const k=data.kidsFinance&&data.kidsFinance[id],voll=!!k&&(Object.keys(k.years||{}).length>0||(k.income||[]).length>0);
+ if(!confirm('Bereich „'+p.name+'“ löschen?'+(voll?'\n\nDie dort erfassten Jahreswerte und Einkünfte werden mitgelöscht. Vorher wird eine Sicherung angelegt.':'')))return;
+ if(voll)await createSafetyBackup('vor-bereichsloeschung');
+ data.profiles=data.profiles.filter(x=>x.id!==id);if(data.kidsFinance)delete data.kidsFinance[id];if(data.pmonths)delete data.pmonths[id];if(data.notes)delete data.notes[id];if(prof===id)prof='eltern';
+ persist();render();renderNav();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-prof-del]');if(b)deleteProfile(b.dataset.profDel)});
 $('#bAddAcc').onclick=()=>{const n=$('#accName').value.trim();if(!n)return;const type=$('#accType').value;data.accounts.push({id:'a'+Date.now().toString(36),name:n,bank:$('#accBank').value.trim(),owner:$('#accOwner').value.trim(),group:$('#accGroup').value||prof,type,...(type==='Depot'?{depotNumber:''}:{})});$('#accName').value='';persist();render()};
 $('#bAddMonth').onclick=()=>{
   const k=monthKey($('#newMonth').value||'');if(!k){alert('Bitte den Monat als MM.JJJJ eingeben, z. B. 12.2026.');return}
@@ -2108,12 +2119,13 @@ function calculateLoanSchedule(l){
  const LH=l.history||[];
  const lastHist=LH.length?LH[LH.length-1][1]:'';
  const nowD=new Date(),nowM=nowD.getFullYear()+'-'+String(nowD.getMonth()+1).padStart(2,'0');
- let currentMonth=LH.length?nowM:'';
+ const neu=!LH.length&&!!l.originationDate;let currentMonth=LH.length||neu?nowM:'';
  const bindingYears=Math.max(1,Math.min(50,Math.round(+l.bindingYears||15)));
  const bindingMonths=bindingYears*12;
  const endMonth=monthAdd(l.originationDate||'2019-01',bindingMonths-1);
  const adjustments=l.balanceAdjustments||{};
  if(LH.length){if(currentMonth>endMonth)currentMonth=endMonth;if(currentMonth<LH[0][1])currentMonth=LH[0][1]}
+ if(neu){if(currentMonth>endMonth)currentMonth=endMonth;if(currentMonth<l.originationDate)currentMonth=l.originationDate}
  let bal=+l.principal||0;
  const history=LH.map(a=>{
   const [n,month,interest,pay,principal,sp]=a;
@@ -2123,7 +2135,7 @@ function calculateLoanSchedule(l){
   return {n,month,interest,pay,principal,sp,bal,baseBal,adjustment,historic:true};
  });
  bal=history.length?history[history.length-1].bal:(+l.principal||0);
- const baseMonth=lastHist||currentMonth;
+ const baseMonth=lastHist||(neu?monthAdd(l.originationDate,-1):currentMonth);
  const startForecastMonth=monthAdd(baseMonth,1);
  const futureCount=Math.max(0,Math.min(600,monthDiff(startForecastMonth,endMonth)+1));
  let futureInterest=0,futureSpecial=0,forecast=[];
@@ -2147,12 +2159,15 @@ function calculateLoanSchedule(l){
   forecast.push({n:LH.length+i+1,month,interest,pay,principal,sp,bal,baseBal,adjustment,forecast:true});
   month=monthAdd(month,1);
  }
+ // Selbst angelegtes Darlehen: Monate bis heute zählen als vergangen
+ if(neu){const alt=forecast.filter(x=>x.month<=currentMonth);alt.forEach(x=>{x.historic=true;history.push(x)});forecast=forecast.slice(alt.length);futureInterest=forecast.reduce((a,x)=>a+x.interest,0);futureSpecial=forecast.reduce((a,x)=>a+x.sp,0)}
  const current=[...history,...forecast].find(r=>r.month===currentMonth)||history[history.length-1];
  return {currentMonth,endMonth,tenYearMonth:monthAdd(l.originationDate||'2019-01',119),bindingYears,bindingMonths,history,forecast,rows:[...history,...forecast],current,currentBalance:current?.bal??bal,futureInterest,futureSpecial};
 }
 function renderLoan(){
  const l=loanData();
- if(!(l.history&&l.history.length)||!l.originationDate){$('#loanParams').innerHTML='';$('#loanSummary').innerHTML='<div class="box"><div class="l">Keine Darlehensdaten vorhanden</div><div class="s">Öffne deine bisherige Datei (Einstellungen → Datei öffnen) oder stelle ein Backup wieder her.</div></div>';$('#loanSchedule').innerHTML='';const sy0=$('#loanSpecialYears');if(sy0)sy0.innerHTML='';const loanBox=$('#loanScheduleScroll');if(loanBox)loanBox.scrollTop=0;return}
+ const leer=!l.originationDate||(!l.history.length&&!(+l.principal>0));$('#loanNew').hidden=!leer;document.querySelectorAll('[data-loan-full]').forEach(x=>x.hidden=leer);$('#bLoanDel').hidden=leer||l.history.length>0;
+ if(leer){$('#loanParams').innerHTML='';$('#loanSummary').innerHTML='';$('#loanSchedule').innerHTML='';const sy0=$('#loanSpecialYears');if(sy0)sy0.innerHTML='';const loanBox=$('#loanScheduleScroll');if(loanBox)loanBox.scrollTop=0;return}
  const calc=calculateLoanSchedule(l),{currentMonth,endMonth,tenYearMonth,history,forecast,rows,current,currentBalance,futureInterest,futureSpecial}=calc;
  $('#loanParams').innerHTML=
   `<label>Ursprüngliche Darlehenssumme (€) <input inputmode="decimal" class="money" data-loan-param="principal" value="${fmt(l.principal)}"></label>`+
@@ -2164,7 +2179,7 @@ function renderLoan(){
  const historicInterest=history.filter(r=>r.month<=currentMonth).reduce((a,r)=>a+r.interest,0);
  const totalInterest=historicInterest+futureInterest;
  const totalSpecial=history.reduce((a,r)=>a+r.sp,0)+futureSpecial;
- const row10=rows.find(r=>r.month===tenYearMonth),end=forecast.at(-1);
+ const row10=rows.find(r=>r.month===tenYearMonth),end=forecast.at(-1)||(l.history.length?undefined:rows.at(-1));
  const curYear=currentMonth.slice(0,4),spLimit=(+l.principal||0)*(+l.specialPct||0)/100,spByYear={};
  rows.forEach(r=>{if(r.sp>0){const y=r.month.slice(0,4);spByYear[y]=(spByYear[y]||0)+r.sp}});
  const spNow=spByYear[curYear]||0;let lastSpIdx=-1;rows.forEach((r,i)=>{if(r.sp>0&&r.month<=currentMonth)lastSpIdx=i});
@@ -2197,6 +2212,16 @@ function scrollLoanToCurrentRow(){
  const top=row.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;
  box.scrollTop=Math.max(0,top-headerH-8);
 }
+$('#bLoanNew').onclick=()=>{
+ const sum=parse($('#lnSum').value),start=monthKey($('#lnStart').value),rate=parse($('#lnRate').value),pay=parse($('#lnPay').value),bind=Math.round(+$('#lnBind').value||0),now=parse($('#lnNow').value);
+ const fehlt=!(sum>0)?'die Darlehenssumme':!start?'den Monat der ersten Rate, zum Beispiel 03.2022':rate===null||!(rate>=0&&rate<30)?'den Sollzins, zum Beispiel 3,5':!(pay>0)?'die monatliche Rate':!(bind>=1&&bind<=50)?'die Zinsbindung in Jahren':'';
+ if(fehlt){alert('Bitte gib '+fehlt+' ein.');return}
+ if(pay<=sum*rate/1200){alert('Die Rate deckt nicht einmal die Zinsen im ersten Monat ('+eur(sum*rate/1200)+'). Bitte prüfe Zins und Rate.');return}
+ const l=Object.assign(loanData(),{principal:sum,originationDate:start,rate,payment:pay,bindingYears:bind});
+ if(now!==null&&now>=0){const c=calculateLoanSchedule(l),row=c.rows.find(x=>x.month===c.currentMonth);if(row)l.balanceAdjustments[row.month]=now-row.baseBal}
+ ['lnSum','lnStart','lnRate','lnPay','lnNow'].forEach(i=>$('#'+i).value='');persist();renderLoan();
+};
+$('#bLoanDel').onclick=async()=>{if(!confirm('Dieses Darlehen mit Tilgungsplan löschen? Vorher wird eine Sicherung angelegt.'))return;await createSafetyBackup('vor-darlehensloeschung');data.loan=null;persist();renderLoan()};
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.loanParam){
@@ -2344,12 +2369,14 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.rec)return
 
 // Haushaltsbuch: Excel-/CSV-Import, regelbasierte Kategorisierung und Auswertung.
 const HH_DEFAULT_CATEGORIES=[['Versicherung','expense'],['Altersvorsorge','expense'],['Kommunikation','expense'],['Lebensmittel & Schule & Arznei','expense'],['Kleidung','expense'],['Kinderbetreuung','expense'],['Kraftstoff','expense'],['Steuer','expense'],['MVV Ticket','expense'],['Hobby','expense'],['Einkommen','income'],['Auto','expense'],['Tilgung','expense'],['Nebenkosten','expense'],['Bargeld','expense'],['Intern','internal'],['Urlaub','expense'],['Gebühren','expense'],['Kindergeld','income'],['Arztrechnung','expense'],['Bildung','expense'],['Sonstige','both']];
+// Version 59: neutrale Kategorien für neue Nutzer; vorhandene Daten behalten ihre eigenen
+const HH_START_CATEGORIES=[['Einkommen','income'],['Kindergeld','income'],['Lebensmittel','expense'],['Miete & Nebenkosten','expense'],['Tilgung','expense'],['Versicherung','expense'],['Altersvorsorge','expense'],['Kommunikation','expense'],['Auto','expense'],['Kraftstoff','expense'],['Bus & Bahn','expense'],['Gesundheit','expense'],['Kleidung','expense'],['Kinderbetreuung','expense'],['Bildung','expense'],['Hobby','expense'],['Urlaub','expense'],['Bargeld','expense'],['Gebühren','expense'],['Steuer','expense'],['Intern','internal'],['Sonstige','both']];
 const hhDone=new WeakSet();
 function householdData(){const h0=(data.householdBook=data.householdBook||{});if(hhDone.has(h0))return h0;const r=householdDataInit();hhDone.add(r);return r}
 function householdDataInit(){data.householdBook=data.householdBook||{};const h=data.householdBook;if(!Array.isArray(h.transactions))h.transactions=[];h.transactions.forEach(t=>{if(!t.category)t.category='Sonstige'});
  // Legacy migration: previous versions stored the visible label but not the machine-readable learning flags.
  h.transactions.forEach(t=>{const reason=String(t.categoryReason||'');if(!t.categoryConfirmed&&!t.categorySource&&/(manuell\s+(geändert|korrigiert|zugeordnet)|manuelle\s+korrektur|lernregel\s+gespeichert)/i.test(reason)){t.categoryConfirmed=true;t.categorySource='manual'}});
- if(!Array.isArray(h.categories)||!h.categories.length)h.categories=HH_DEFAULT_CATEGORIES.map(([name,kind],i)=>({id:'hhc-'+i,name,kind,order:i}));else h.categories=h.categories.map((x,i)=>typeof x==='string'?{id:newId('hhc'),name:x,kind:x==='Intern'?'internal':(['Einkommen','Kindergeld'].includes(x)?'income':'expense'),order:i}:({...x,kind:x.kind||'expense',order:x.order??i}));if(!h.categories.some(c=>c.name==='Sonstige'))h.categories.push({id:newId('hhc'),name:'Sonstige',kind:'both',order:h.categories.length});if(!h.categories.some(c=>c.kind==='internal'))h.categories.push({id:newId('hhc'),name:'Intern',kind:'internal',order:h.categories.length});if(!h.refundInit){[['Erstattung','refund'],['Sondereinnahme','special']].forEach(([name,kind])=>{if(h.categories.some(c=>c.kind===kind))return;const c=h.categories.find(x=>x.kind!=='internal'&&normText(x.name)===normText(name));if(c)c.kind=kind;else h.categories.push({id:newId('hhc'),name,kind,order:h.categories.length})});h.refundInit=true}if(!h.taxInit){const c=h.categories.find(x=>x.kind!=='internal'&&['steuer','steuern'].includes(normText(x.name)));if(c&&!h.categories.some(x=>x.kind==='tax'))c.kind='tax';h.taxInit=true}if(!Array.isArray(h.rules))h.rules=[];h.rules.forEach(r=>{if(r.source==='example')r.enabled=false;if(r.source==='learned')r.locked=true});if(!Array.isArray(h.imports))h.imports=[];if(!h.recordSuggestionDecisions||typeof h.recordSuggestionDecisions!=='object')h.recordSuggestionDecisions={};
+ if(!Array.isArray(h.categories)||!h.categories.length)h.categories=(h.transactions.length||(h.rules||[]).length?HH_DEFAULT_CATEGORIES:HH_START_CATEGORIES).map(([name,kind],i)=>({id:'hhc-'+i,name,kind,order:i}));else h.categories=h.categories.map((x,i)=>typeof x==='string'?{id:newId('hhc'),name:x,kind:x==='Intern'?'internal':(['Einkommen','Kindergeld'].includes(x)?'income':'expense'),order:i}:({...x,kind:x.kind||'expense',order:x.order??i}));if(!h.categories.some(c=>c.name==='Sonstige'))h.categories.push({id:newId('hhc'),name:'Sonstige',kind:'both',order:h.categories.length});if(!h.categories.some(c=>c.kind==='internal'))h.categories.push({id:newId('hhc'),name:'Intern',kind:'internal',order:h.categories.length});if(!h.refundInit){[['Erstattung','refund'],['Sondereinnahme','special']].forEach(([name,kind])=>{if(h.categories.some(c=>c.kind===kind))return;const c=h.categories.find(x=>x.kind!=='internal'&&normText(x.name)===normText(name));if(c)c.kind=kind;else h.categories.push({id:newId('hhc'),name,kind,order:h.categories.length})});h.refundInit=true}if(!h.taxInit){const c=h.categories.find(x=>x.kind!=='internal'&&['steuer','steuern'].includes(normText(x.name)));if(c&&!h.categories.some(x=>x.kind==='tax'))c.kind='tax';h.taxInit=true}if(!Array.isArray(h.rules))h.rules=[];h.rules.forEach(r=>{if(r.source==='example')r.enabled=false;if(r.source==='learned')r.locked=true});if(!Array.isArray(h.imports))h.imports=[];if(!h.recordSuggestionDecisions||typeof h.recordSuggestionDecisions!=='object')h.recordSuggestionDecisions={};
  try{const dr=dedupeHhRules(h);if(dr.removed)window.__dupRemoved=(window.__dupRemoved||0)+dr.removed}catch(e){}
  try{h.transactions.forEach(x=>{if(x.categoryConfirmed===true||x.categorySource==='manual'||x.categorySource!=='rule'||x.categoryConfidence!=='medium'||!x.category||x.category==='Sonstige')return;const r=(h.rules||[]).find(y=>y.id===x.matchedRuleId);if(r&&(r.source==='manual'||r.locked)){x.categoryConfidence='high';return}x.suggestedCategory=x.category;x.suggestionReason=x.categoryReason||'';x.category='Sonstige';x.categorySource='';x.matchedRuleId='';x.categoryConfidence='low';x.categoryReason='Unsichere Zuordnung · Vorschlag: '+x.suggestedCategory})}catch(e){}
  applyOwnAccounts(h);
@@ -2535,7 +2562,7 @@ function renderHouseholdRecheckReport(stats){
  ${(stats.changes||[]).length?`<details class="hh-recheck-details"><summary>Änderungsliste anzeigen (${stats.changes.length})</summary><ul>${details}${stats.changes.length>30?`<li>Weitere ${stats.changes.length-30} Änderungen wurden ebenfalls durchgeführt.</li>`:''}</ul></details>`:'<p class="hint">Es waren keine automatischen Kategorieänderungen erforderlich. Vorschläge können einzeln bestätigt werden. Manuelle Zuordnungen wurden nicht verändert.</p>'}`;
 }
 function txDuplicateKey(t){const bal=t.balanceAfter===null||t.balanceAfter===undefined?'':Number(t.balanceAfter).toFixed(2);return [t.bookingDate,t.valueDate||'',Number(t.amount||0).toFixed(2),normText(t.accountIban||t.accountName),normText(t.payerIban||t.payerName),normText(t.bookingText),normText(t.purpose),bal,normText(t.creditorId),normText(t.mandateReference)].join('|')}
-function parseMoneyValue(v){if(typeof v==='number')return Number.isFinite(v)?v:null;let s=String(v??'').trim().replace(/[€\s\u00a0']/g,'');if(!s)return null;if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.')}else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?n:null}
+function parseMoneyValue(v){if(typeof v==='number')return Number.isFinite(v)?v:null;let s=String(v??'').trim().replace(/[€\s\u00a0']/g,'');if(!s)return null;s=s.replace(/−/g,'-').replace(/(EUR)$/i,'');if(/-$/.test(s))s='-'+s.slice(0,-1);if(s.includes(',')&&s.lastIndexOf('.')>s.lastIndexOf(','))s=s.replace(/,/g,'');else if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.')}else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?n:null}
 function excelDateSerial(n){const d=new Date(Date.UTC(1899,11,30)+Number(n)*86400000);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}
 function parseHhDate(v){if(v==null||v==='')return '';if(typeof v==='number'&&v>1000&&v<100000)return excelDateSerial(v);const s=String(v).trim();if(/^\d{4,5}(?:\.0+)?$/.test(s)&&+s>1000&&+s<100000)return excelDateSerial(Number(s));const p=parseDateInput(s);if(p)return p;let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2})$/);if(m)return parseDateInput(`${m[1]}.${m[2]}.20${m[3]}`);return ''}
 function parseDelimited(text,delimiter){const out=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))out.push(row);row=[];cell=''}else cell+=ch}row.push(cell);if(row.some(x=>String(x).trim()))out.push(row);return out}
@@ -2544,9 +2571,27 @@ function cellColumn(ref){const letters=(String(ref).match(/^[A-Z]+/i)||['A'])[0]
 function xlsxRows(xmlText,shared){const doc=new DOMParser().parseFromString(xmlText,'application/xml');if(doc.querySelector('parsererror'))throw new Error('Das Tabellenblatt konnte nicht gelesen werden.');return [...doc.getElementsByTagName('row')].map(row=>{const vals=[];for(const cell of row.getElementsByTagName('c')){const ref=cell.getAttribute('r')||'A1',col=cellColumn(ref),type=cell.getAttribute('t'),v=cell.getElementsByTagName('v')[0]?.textContent??'';let value=v;if(type==='s')value=shared[Number(v)]??'';else if(type==='inlineStr')value=[...cell.getElementsByTagName('t')].map(t=>t.textContent).join('');else if(type==='b')value=v==='1'?'TRUE':'FALSE';vals[col]=value}return vals})}
 async function readXlsx(file){const files=await unzipXlsx(await file.arrayBuffer());const shared=[];if(files['xl/sharedStrings.xml']){const d=new DOMParser().parseFromString(files['xl/sharedStrings.xml'],'application/xml');for(const si of d.getElementsByTagName('si'))shared.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}let sheetPath='xl/worksheets/sheet1.xml';if(files['xl/workbook.xml']&&files['xl/_rels/workbook.xml.rels']){const w=new DOMParser().parseFromString(files['xl/workbook.xml'],'application/xml'),r=new DOMParser().parseFromString(files['xl/_rels/workbook.xml.rels'],'application/xml'),sheet=w.getElementsByTagName('sheet')[0],rid=sheet?.getAttribute('r:id')||sheet?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rel=[...r.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===rid);if(rel){const target=rel.getAttribute('Target').replace(/^\//,'');sheetPath=target.startsWith('xl/')?target:'xl/'+target}}if(!files[sheetPath])throw new Error('Das erste Tabellenblatt wurde nicht gefunden.');return xlsxRows(files[sheetPath],shared)}
 function normalizeHeader(s){return normText(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u')}
-const HH_COLS={accountName:['Bezeichnung Auftragskonto'],accountIban:['IBAN Auftragskonto'],accountBic:['BIC Auftragskonto'],bankName:['Bankname Auftragskonto'],bookingDate:['Buchungstag'],valueDate:['Valutadatum'],payerName:['Name Zahlungsbeteiligter'],payerIban:['IBAN Zahlungsbeteiligter'],payerBic:['BIC SWIFT Code Zahlungsbeteiligter','BIC (SWIFT-Code) Zahlungsbeteiligter'],bookingText:['Buchungstext'],purpose:['Verwendungszweck'],amount:['Betrag'],currency:['Waehrung','Währung'],balanceAfter:['Saldo nach Buchung'],note:['Bemerkung'],markedTurnover:['Gekennzeichneter Umsatz'],creditorId:['Glaeubiger ID','Gläubiger ID'],mandateReference:['Mandatsreferenz']};
-function rowsToTransactions(rows,fileName){if(!rows.length)throw new Error('Die Datei enthält keine Tabellenzeilen.');const normalized=rows.map(r=>r.map(x=>String(x??'').replace(/^\uFEFF/, '').trim()));let headerAt=-1,map={};hhExtraOwn=null;for(let r=0;r<Math.min(30,normalized.length);r++){const h=normalized[r].map(normalizeHeader),candidate={};for(const [key,aliases] of Object.entries(HH_COLS)){const set=aliases.map(normalizeHeader);candidate[key]=h.findIndex(v=>set.includes(v))}if(candidate.bookingDate>=0&&candidate.amount>=0){headerAt=r;map=candidate;break}}if(headerAt<0)throw new Error('Kopfzeile nicht erkannt. Benötigt werden mindestens die Spalten „Buchungstag“ und „Betrag“.');hhExtraOwn=new Set();if(map.accountIban>=0)for(let i=headerAt+1;i<normalized.length;i++){const v=String(normalized[i][map.accountIban]||'').replace(/\s/g,'').toUpperCase();if(v)hhExtraOwn.add(v)}
-const txs=[],bad=[];for(let i=headerAt+1;i<normalized.length;i++){const row=normalized[i];const get=k=>map[k]>=0?row[map[k]]??'':'';const date=parseHhDate(get('bookingDate')),amount=parseMoneyValue(get('amount'));if(!date||amount===null){if(row.some(x=>x.trim()))bad.push(i+1);continue}const t={id:newId('tx'),bookingDate:date,valueDate:parseHhDate(get('valueDate'))||date,accountName:get('accountName'),accountIban:get('accountIban').replace(/\s/g,''),accountBic:get('accountBic'),bankName:get('bankName'),payerName:get('payerName'),payerIban:get('payerIban').replace(/\s/g,''),payerBic:get('payerBic'),bookingText:get('bookingText'),purpose:get('purpose'),amount,currency:get('currency')||'EUR',balanceAfter:parseMoneyValue(get('balanceAfter')),note:get('note'),markedTurnover:get('markedTurnover'),creditorId:get('creditorId'),mandateReference:get('mandateReference'),sourceFile:fileName};const cat=classifyHousehold(t);t.category=cat.category;t.categoryReason=cat.reason;t.categoryConfidence=cat.confidence||'low';t.matchedRuleId=cat.ruleId||'';t.suggestedCategory=cat.suggestedCategory||'';t.suggestionReason=cat.suggestionReason||'';t.duplicateKey=txDuplicateKey(t);txs.push(t)}hhExtraOwn=null;return {txs,bad,headerAt}}
+// Version 59: Spaltennamen verschiedener Banken. Die zuerst genannten haben Vorrang.
+const HH_COLS={accountName:['Bezeichnung Auftragskonto','Account Name'],accountIban:['IBAN Auftragskonto','IBAN Auftraggeberkonto','Auftragskonto'],accountBic:['BIC Auftragskonto'],bankName:['Bankname Auftragskonto'],bookingDate:['Buchungstag','Buchungsdatum','Buchung','Datum','Booking Date','Date'],valueDate:['Valutadatum','Valuta','Wertstellung','Wertstellung (Valuta)','Wertstellungstag','Wertstellungsdatum','Wert','Value Date'],payerName:['Name Zahlungsbeteiligter','Beguenstigter/Zahlungspflichtiger','Auftraggeber/Empfänger','Empfänger/Auftraggeber','Auftraggeber/Begünstigter','Begünstigter/Auftraggeber','Partner Name','Payee','Name'],senderName:['Zahlungspflichtige*r','Zahlungspflichtiger','Auftraggeber','Absender'],recipientName:['Zahlungsempfänger*in','Zahlungsempfänger','Empfänger','Begünstigter'],payerIban:['IBAN Zahlungsbeteiligter','Kontonummer/IBAN','Partner Iban','IBAN','Account number','Kontonummer'],payerBic:['BIC SWIFT Code Zahlungsbeteiligter','BIC (SWIFT-Code) Zahlungsbeteiligter','BIC (SWIFT-Code)','BIC'],bookingText:['Buchungstext'],kind:['Umsatzart','Umsatztyp','Vorgang','Transaction type','Type'],purpose:['Verwendungszweck','Payment Reference'],amount:['Betrag','Betrag EUR','Umsatz in EUR','Umsatz','Amount EUR','Amount'],debit:['Soll'],credit:['Haben'],currency:['Waehrung','Währung','Currency'],balanceAfter:['Saldo nach Buchung','Saldo','Kontostand'],note:['Bemerkung','Notiz'],markedTurnover:['Gekennzeichneter Umsatz'],creditorId:['Glaeubiger ID','Gläubiger ID'],mandateReference:['Mandatsreferenz'],state:['Status','Info']};
+function hhHeaderMap(row){const h=row.map(normalizeHeader),m={};for(const [key,aliases] of Object.entries(HH_COLS)){m[key]=-1;for(const a of aliases){const i=h.indexOf(normalizeHeader(a));if(i>=0){m[key]=i;break}}}return m.bookingDate>=0&&(m.amount>=0||(m.debit>=0&&m.credit>=0))?m:null}
+const hhHeaderSig=row=>row.map(normalizeHeader).join('|');
+function rowsToTransactions(rows,fileName,opt={}){if(!rows.length)throw new Error('Die Datei enthält keine Tabellenzeilen.');const normalized=rows.map(r=>Array.from(r,x=>String(x??'').replace(/^\uFEFF/, '').trim()));let headerAt=-1,map={};hhExtraOwn=null;
+ for(let r=0;r<Math.min(30,normalized.length);r++){const m=hhHeaderMap(normalized[r]);if(m){headerAt=r;map=m;break}}
+ if(headerAt<0){const saved=householdData().importMaps||{};for(let r=0;r<Math.min(30,normalized.length);r++){const m=saved[hhHeaderSig(normalized[r])];if(m){headerAt=r;map=m;break}}}
+ if(headerAt<0){const e=new Error('Die Spalten für Buchungsdatum und Betrag wurden nicht erkannt.');e.unknownRows=normalized;throw e}
+ let end=normalized.findIndex((r,i)=>i>headerAt&&hhHeaderMap(r));const more=end>0;if(!more)end=normalized.length;
+ const body=normalized.slice(headerAt+1,end),isBooking=r=>!!parseHhDate(r[map.bookingDate]);
+ // Manche Banken schreiben das Vorzeichen als S oder H in eine eigene Spalte
+ let signCol=-1;{const b=body.filter(isBooking),w=normalized[headerAt].length+1;for(let c=0;c<w&&b.length;c++)if(b.every(r=>/^[SH]$/.test(r[c]||''))){signCol=c;break}}
+ const acc=opt.account||null;let accIban='';if(acc)accIban=hhNormIban(acc.iban);else if(!(map.accountIban>=0))for(const c of normalized.slice(0,headerAt).flat()){const m=c.replace(/\s/g,'').match(/[A-Z]{2}\d{2}[A-Z0-9]{11,30}/);if(m){accIban=m[0].slice(0,m[0].startsWith('DE')?22:34);break}}
+ const needsAccount=!(map.accountIban>=0)&&!(map.accountName>=0)&&(!!acc||!accIban);let waiting=0;
+ hhExtraOwn=new Set();if(accIban)hhExtraOwn.add(accIban);if(map.accountIban>=0)for(const r of body){const v=hhNormIban(r[map.accountIban]);if(v)hhExtraOwn.add(v)}
+const txs=[],bad=[];for(let i=headerAt+1;i<end;i++){const row=normalized[i];const get=k=>map[k]>=0?row[map[k]]??'':'';
+ if(/vorgemerkt|nicht gebucht|pending/i.test(get('state'))||/^(offen|vorgemerkt)$/i.test(get('bookingDate'))){waiting++;continue}
+ const date=parseHhDate(get('bookingDate'));let amount=parseMoneyValue(get('amount'));if(amount===null&&(map.debit>=0||map.credit>=0)){const s=parseMoneyValue(get('debit')),h=parseMoneyValue(get('credit'));if(s)amount=-Math.abs(s);else if(h)amount=Math.abs(h)}if(amount!==null&&signCol>=0)amount=row[signCol]==='S'?-Math.abs(amount):Math.abs(amount);
+ let text=get('bookingText'),zweck=get('purpose');const art=get('kind');if(!(map.purpose>=0)&&art){zweck=text;text=art}else if(!text)text=art;
+ let partner=get('payerName')||(amount<0?get('recipientName'):get('senderName'));if(!partner&&!(map.payerName>=0)){const m=zweck.match(/(?:Auftraggeber|Empfänger|Zahlungspflichtiger)\s*:\s*(.+?)(?=\s*(?:Buchungstext|Kto\/IBAN|BLZ\/BIC|Kto|Ref)\b[^:]*[:.]|$)/i);if(m)partner=m[1].trim()}
+ if(!date||amount===null){if(row.some(x=>x.trim()))bad.push(i+1);continue}const t={id:newId('tx'),bookingDate:date,valueDate:parseHhDate(get('valueDate'))||date,accountName:acc?acc.name||'':get('accountName'),accountIban:accIban||get('accountIban').replace(/\s/g,''),accountBic:get('accountBic'),bankName:acc?acc.bank||'':get('bankName'),payerName:partner,payerIban:get('payerIban').replace(/\s/g,''),payerBic:get('payerBic'),bookingText:text,purpose:zweck,amount,currency:get('currency')||'EUR',balanceAfter:parseMoneyValue(get('balanceAfter')),note:get('note'),markedTurnover:get('markedTurnover'),creditorId:get('creditorId'),mandateReference:get('mandateReference'),sourceFile:fileName};const cat=classifyHousehold(t);t.category=cat.category;t.categoryReason=cat.reason;t.categoryConfidence=cat.confidence||'low';t.matchedRuleId=cat.ruleId||'';t.suggestedCategory=cat.suggestedCategory||'';t.suggestionReason=cat.suggestionReason||'';t.duplicateKey=txDuplicateKey(t);txs.push(t)}hhExtraOwn=null;return {txs,bad,headerAt,waiting,more,needsAccount,account:acc}}
 let hhPendingImport=null,hhPendingLegacy=null;
 let lastSafetyDl=0;
 const _sbLast={};
@@ -2575,9 +2620,48 @@ document.addEventListener('click',e=>{
  const map=new Map(householdData().transactions.map(x=>[x.duplicateKey||txDuplicateKey(x),x])),rows=hhPendingImport.dupRows||[];
  box.hidden=false;box.innerHTML=rows.length?`<h3>Bereits vorhandene Buchungen (${rows.length})</h3><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>vorhanden als</th></tr>${rows.slice(0,300).map(x=>{const ex=map.get(x.duplicateKey||txDuplicateKey(x));return `<tr><td>${dateDisplay(x.bookingDate)}</td>${partyCells(x)}<td>${esc(String(x.purpose||x.bookingText||'').slice(0,80))}</td><td>${eur(x.amount)}</td><td>${ex?'im Haushaltsbuch · '+esc(ex.category||'Sonstige'):'doppelt in der Import-Datei'}</td></tr>`}).join('')}</table>${rows.length>300?'<p class="hint">Es werden die ersten 300 gezeigt.</p>':''}`:'<p class="hint">Keine bereits vorhandenen Buchungen.</p>';
 });
+function runHouseholdImport(rows,fileName,choice=''){
+ const accounts=data.accounts.filter(a=>a.type!=='Depot'&&a.type!=='Baufinanzierung');
+ let result=rowsToTransactions(rows,fileName,{account:accounts.find(a=>a.id===choice)});
+ if(result.needsAccount&&!choice&&accounts.length===1){choice=accounts[0].id;result=rowsToTransactions(rows,fileName,{account:accounts[0]})}
+ showHouseholdImportPreview(result,fileName);
+ const box=$('#hhImportPrev'),notes=[];
+ if(result.waiting)notes.push(result.waiting+(result.waiting===1?' vorgemerkter Umsatz wurde ausgelassen. Er kommt':' vorgemerkte Umsätze wurden ausgelassen. Sie kommen')+' beim nächsten Import, sobald gebucht ist.');
+ if(result.more)notes.push('Die Datei enthält mehrere Konten. Gelesen wurde nur das erste. Bitte exportiere die Konten einzeln.');
+ const head=box.querySelector('h2');
+ if(notes.length)head.insertAdjacentHTML('afterend','<div class="alertbox">'+notes.map(n=>'<p style="margin:4px 0">'+esc(n)+'</p>').join('')+'</div>');
+ if(result.needsAccount&&accounts.length){
+  head.insertAdjacentHTML('afterend','<div class="bar" style="margin:8px 0 12px"><label for="hhImpAcc"><b>Zu welchem Konto gehört die Datei?</b></label><select id="hhImpAcc"><option value="">Bitte wählen</option>'+accounts.map(a=>`<option value="${esc(a.id)}">${esc([a.bank,a.owner,a.name].filter(Boolean).join(' · '))}</option>`).join('')+'<option value="-">Keinem Konto zuordnen</option></select></div>');
+  $('#hhImpAcc').value=choice;$('#hhImpAcc').onchange=e=>runHouseholdImport(rows,fileName,e.target.value);if(!choice)$('#bHhDoImport').disabled=true;
+ }
+ box.scrollIntoView({block:'start'});
+}
+// Unbekannte Bank: Spalten einmal zuordnen, danach merkt sich das Programm die Kopfzeile
+function askHouseholdColumns(rows,fileName){
+ const at=rows.slice(0,30).findIndex((r,i)=>r.filter(Boolean).length>=3&&rows.slice(i+1,i+6).some(x=>x.some(c=>/[.\-/]/.test(c)&&parseHhDate(c))));
+ if(at<0){alert('In dieser Datei wurden keine Buchungen gefunden. Bitte lade im Online-Banking die Umsätze als CSV-Datei herunter.');return}
+ const cols=rows[at],probe=rows.slice(at+1,at+6),box=$('#hhImportPrev'),F=[['bookingDate','Buchungsdatum',1],['amount','Betrag',1],['payerName','Empfänger oder Absender'],['purpose','Verwendungszweck'],['payerIban','IBAN des Empfängers oder Absenders'],['bookingText','Buchungstext']];
+ hhPendingImport=null;box.hidden=false;
+ box.innerHTML=`<h2>Diese Bank kenne ich noch nicht</h2><p class="hint">Sag einmal, welche Spalte was enthält. Beim nächsten Mal klappt es dann von selbst.</p><div class="imp-map">${F.map(f=>`<label>${f[1]}${f[2]?'':' (freiwillig)'}<select data-imp-map="${f[0]}"><option value="">${f[2]?'Bitte wählen':'Nicht vorhanden'}</option>${cols.map((c,i)=>{const b=probe.map(r=>r[i]).find(Boolean);return c||b?`<option value="${i}">${esc(c||'Spalte '+(i+1))}${b?' · z. B. '+esc(b.slice(0,24)):''}</option>`:''}).join('')}</select></label>`).join('')}</div><div class="bar"><button type="button" class="p" id="bImpMap">Vorschau erstellen</button><button type="button" id="bImpMapNo">Abbrechen</button></div>`;
+ $('#bImpMapNo').onclick=()=>{box.hidden=true};
+ $('#bImpMap').onclick=()=>{
+  const m={};box.querySelectorAll('[data-imp-map]').forEach(s=>{if(s.value!=='')m[s.dataset.impMap]=+s.value});
+  if(m.bookingDate===undefined||m.amount===undefined){alert('Bitte wähle mindestens Buchungsdatum und Betrag.');return}
+  if(!probe.some(r=>parseHhDate(r[m.bookingDate])&&parseMoneyValue(r[m.amount])!==null)){alert('In den gewählten Spalten stehen kein Datum und kein Betrag. Bitte prüfe die Auswahl.');return}
+  const h=householdData();h.importMaps={...(h.importMaps||{}),[hhHeaderSig(cols)]:m};persist();openHouseholdRows(rows,fileName);
+ };
+ box.scrollIntoView({block:'start'});
+}
+function openHouseholdRows(rows,fileName){try{runHouseholdImport(rows,fileName)}catch(e){if(e.unknownRows)askHouseholdColumns(e.unknownRows,fileName);else throw e}}
+function bankTextRows(text){
+ let best=null;for(const d of [';','\t',',']){const rows=parseDelimited(text,d);if(rows.slice(0,30).some(r=>hhHeaderMap(r.map(x=>x.trim()))))return rows;const n=Math.max(0,...rows.slice(0,30).map(r=>r.length));if(!best||n>best.n)best={rows,n}}
+ return best.rows;
+}
+function decodeBankText(buf){const u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(u);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-1252').decode(u)}}
 function showHouseholdImportPreview(result,fileName){
- const existing=new Set(householdData().transactions.map(t=>t.duplicateKey||txDuplicateKey(t))),fresh=[];
- for(const t of result.txs){if(existing.has(t.duplicateKey))continue;existing.add(t.duplicateKey);fresh.push(t)}
+ // Gleiche Buchungen ohne Saldo werden gezählt: Zwei gleiche Käufe an einem Tag bleiben zwei
+ const count=new Map(),fresh=[];for(const t of householdData().transactions){const a=result.account,k=a&&a.iban&&!t.accountIban&&t.accountName===a.name?txDuplicateKey({...t,accountIban:hhNormIban(a.iban)}):t.duplicateKey||txDuplicateKey(t);count.set(k,(count.get(k)||0)+1)} // IBAN erst später eingetragen
+ for(const t of result.txs){const k=t.duplicateKey,n=count.get(k)||0;if(n>0){if(t.balanceAfter===null)count.set(k,n-1);continue}if(t.balanceAfter!==null)count.set(k,1);fresh.push(t)}
  const dupes=result.txs.length-fresh.length,freshSet=new Set(fresh),dupRows=result.txs.filter(x=>!freshSet.has(x));hhPendingImport={...result,fresh,fileName,dupRows};
  const categories=householdData().categories;
  $('#hhImportPrev').hidden=false;
@@ -2601,8 +2685,11 @@ function showHouseholdImportPreview(result,fileName){
  };
  $('#bHhCancelImport').onclick=()=>{$('#hhImportPrev').hidden=true;hhPendingImport=null};
 }
-async function prepareHouseholdImport(file){try{let rows;if(/\.xlsx$/i.test(file.name))rows=await readXlsx(file);else{const text=(await file.text()).replace(/^\uFEFF/,'');const first=text.split(/\r?\n/).find(x=>x.trim())||'';const delim=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');rows=parseDelimited(text,delim)}const result=rowsToTransactions(rows,file.name);showHouseholdImportPreview(result,file.name)}catch(e){alert('Import nicht möglich: '+e.message)}}
-function previewHouseholdPaste(){try{const text=$('#hhPasteText').value.replace(/^\uFEFF/,'').trim();if(!text){alert('Bitte zuerst die kopierten Excel-Zellen mit Strg+V einfügen.');return}const first=text.split(/\r?\n/).find(x=>x.trim())||'';const delim=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');const rows=parseDelimited(text,delim);const result=rowsToTransactions(rows,'Zwischenablage aus Excel');showHouseholdImportPreview(result,'Zwischenablage aus Excel')}catch(e){alert('Die eingefügten Daten konnten nicht gelesen werden: '+e.message)}}
+async function prepareHouseholdImport(file){try{
+ if(/\.(pdf|xls)$/i.test(file.name)){alert('Dieses Dateiformat lässt sich nicht einlesen. Bitte lade die Umsätze im Online-Banking als CSV-Datei herunter.');return}
+ openHouseholdRows(/\.xlsx$/i.test(file.name)?await readXlsx(file):bankTextRows(decodeBankText(await file.arrayBuffer()).replace(/^\uFEFF/,'')),file.name)}catch(e){alert('Import nicht möglich: '+e.message)}}
+$('#bHhFile').onclick=()=>$('#hhFile').click();$('#hhFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)prepareHouseholdImport(f)};
+function previewHouseholdPaste(){try{const text=$('#hhPasteText').value.replace(/^\uFEFF/,'').trim();if(!text){alert('Bitte zuerst die kopierten Excel-Zellen mit Strg+V einfügen.');return}openHouseholdRows(bankTextRows(text),'Zwischenablage aus Excel')}catch(e){alert('Die eingefügten Daten konnten nicht gelesen werden: '+e.message)}}
 
 $('#bHhPastePreview').onclick=previewHouseholdPaste;
 $('#bHhPasteClear').onclick=()=>{$('#hhPasteText').value='';$('#hhImportPrev').hidden=true;hhPendingImport=null};
@@ -3634,14 +3721,38 @@ function setHouseholdMainPanel(panel,remember=true){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hh-panel]');if(b){setHouseholdMainPanel(b.dataset.hhPanel);if(typeof renderHousehold==='function')renderHousehold();return}const r=e.target.closest('[data-hh-rules]');if(r){if(view!=='stamm-regeln')showView('stamm-regeln');return}const g=e.target.closest('[data-hh-goto]');if(g){setHouseholdMainPanel(g.dataset.hhGoto);showView('haushalt');if(typeof renderHousehold==='function')renderHousehold()}});
 
 function moduleTileHtml(x){return `<button class="tile" data-v="${esc(x.v)}"${x.d?` title="${esc(x.d)}"`:''}><span class="ti">${viewIco(x.v)}</span><span class="tile-main"><span class="tt">${esc(x.t)}</span><span class="td">${esc(x.n||x.d||'')}</span></span><span class="go" aria-hidden="true">›</span></button>`}
+// Version 59: Einstieg für neue Nutzer
+let startReady=false;
+const noDataYet=()=>!window.__MO_DEMO&&!hasAnyStoredData()&&st().firstSteps===undefined;
+const iosBrowser=()=>(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!navigator.standalone&&/^https?:$/.test(location.protocol);
+function startHtml(){
+ if(startReady&&noDataYet()&&!handle&&!pendingName)return `<div class="sec welcome"><h2>Willkommen bei MyOrganizer</h2><p>Konten, Haushaltsbuch, Versicherungen und Verträge an einem Ort. Deine Daten bleiben bei dir: Sie liegen in einer eigenen Datei, zum Beispiel in deinem OneDrive. Das Programm schickt sie nirgendwohin.</p>${iosBrowser()?'<p class="ios"><b>Zuerst am iPhone oder iPad:</b> Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Starte MyOrganizer danach immer über das neue Symbol. Sonst kann Safari deine Daten nach 7 Tagen ohne Nutzung löschen.</p>':''}<div class="bar"><button type="button" class="p" data-start="new">Neu anfangen</button><button type="button" data-start="open">Ich habe schon eine Datei</button>${MOBILE?'':'<button type="button" data-start="folder">Arbeitsordner einbinden</button>'}</div>${!MOBILE||DIRECT?'<p class="hint">Bei „Neu anfangen“ legst du fest, wo deine Datei finanzen.json gespeichert wird.</p>':'<p class="hint">Deine Eingaben bleiben auf diesem Gerät. Mit „Jetzt sichern“ legst du sie zusätzlich als Datei ab.</p>'}</div>`;
+ if(!st().firstSteps||window.__MO_DEMO)return '';
+ const s=[[data.accounts.length>0,'Konto anlegen','Bank, Name und IBAN','stamm-konten'],[householdData().transactions.length>0,'Kontoauszug einlesen','CSV- oder Excel-Datei deiner Bank','hh-import'],[data.insurances.length+data.contracts.length>0,'Versicherung oder Vertrag eintragen','Beiträge und Kündigungsfristen','vers']];
+ if(s.every(x=>x[0]))return '';
+ return '<div class="sec welcome steps"><h2>Erste Schritte</h2>'+s.map((x,i)=>`<button type="button" class="${x[0]?'done':''}" data-start-view="${x[3]}"><i>${x[0]?'✓':i+1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')+'<div class="bar" style="margin-top:10px"><button type="button" class="linkbtn" data-start="hide">Ausblenden</button></div></div>';
+}
+async function startNew(){
+ let h=null;
+ if(typeof window.showSaveFilePicker==='function'&&(!MOBILE||DIRECT)){
+  try{h=await showSaveFilePicker({...(await pickerOpts()),suggestedName:'finanzen.json'})}catch(e){if(!MOBILE||(e&&e.name==='AbortError'))return}
+ }
+ st().firstSteps=true;
+ if(h){handle=h;fileMod=0;lastFileText='';pending=false;await remember(h)}
+ if(MOBILE){mobSig=contentSig();data._meta={...(data._meta||{}),savedAt:new Date().toISOString(),device:'Handy'};await persist(KEEP_STAMP);if(h)await mobWrite()}
+ else await persist();
+ render();showView('home');
+}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-start-view]');if(v){showView(v.dataset.startView);return}const b=e.target.closest('[data-start]');if(!b)return;
+ if(b.dataset.start==='new')startNew();else if(b.dataset.start==='open')openFile();else if(b.dataset.start==='folder')connectWorkFolder();else{st().firstSteps=false;persist();renderHome()}});
 function renderHome(){
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
   const hb=householdData();
-  let loan='';try{if(data.loan&&data.loan.history&&data.loan.history.length)loan=eur0(calculateLoanSchedule(loanData()).currentBalance)}catch(e){}
+  let loan='';try{if(data.loan&&data.loan.originationDate&&((data.loan.history||[]).length||+data.loan.principal>0))loan=eur0(calculateLoanSchedule(loanData()).currentBalance)}catch(e){}
   const fr=openActionCount(data.insurances)+openActionCount(data.contracts),sug=suggestionCount('ins')+suggestionCount('con');
   const insY=(data.insurances||[]).reduce((a,x)=>a+(+x.contribution||0)*(FREQ_YEAR[x.frequency]||0),0);
   const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:data.accounts.length+' Konten / Depots'},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:hb.transactions.length+' Buchungen'},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
-  $('#homeBox').innerHTML='<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+((fr||sug)?'<div class="alertbox">'+(fr?openNoticesHtml():'')+(suggestionCount('ins')?'<button data-v="vers">'+suggestionCount('ins')+' Versicherungs-Vorschlag/-Vorschläge</button>':'')+(suggestionCount('con')?'<button data-v="vertr">'+suggestionCount('con')+' Vertrags-Vorschlag/-Vorschläge</button>':'')+'</div>':'')+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
+  $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+((fr||sug)?'<div class="alertbox">'+(fr?openNoticesHtml():'')+(suggestionCount('ins')?'<button data-v="vers">'+suggestionCount('ins')+' Versicherungs-Vorschlag/-Vorschläge</button>':'')+(suggestionCount('con')?'<button data-v="vertr">'+suggestionCount('con')+' Vertrags-Vorschlag/-Vorschläge</button>':'')+'</div>':'')+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
 }
 document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
 // Navigation
@@ -3652,7 +3763,7 @@ const HUB_TITLE={'hub-fin':'Finanzen','hub-stamm':'Stammdaten','hub-set':'Einste
 const HUB_PARENT={'stamm-bereiche':'hub-stamm','stamm-konten':'hub-stamm','stamm-depots':'hub-stamm','stamm-kategorien':'hub-stamm','stamm-regeln':'hub-stamm','stamm-arten':'hub-stamm','import':'hub-set','set-backup':'hub-set','set-docs':'hub-set'};
 function hubTileList(h){
   if(h==='hub-stamm'){const hb=householdData(),openN=openBookingCount();return [
-    {g:'Finanzen',v:'stamm-bereiche',t:'Bereiche',d:'Eltern und Kinder: Namen der Finanzbereiche',n:data.profiles.length+' Bereiche'},
+    {g:'Finanzen',v:'stamm-bereiche',t:'Bereiche',d:'Finanzen trennen, zum Beispiel Haushalt und Kinder',n:data.profiles.length+(data.profiles.length===1?' Bereich':' Bereiche')},
     {g:'Finanzen',v:'stamm-konten',t:'Konten',d:'Bank, Inhaber, IBAN, Art und Reihenfolge',n:data.accounts.filter(a=>a.type!=='Depot').length+' Konten'},
     {g:'Finanzen',v:'stamm-depots',t:'Depots',d:'Wertpapierdepots',n:data.accounts.filter(a=>a.type==='Depot').length+' Depots'},
     {g:'Haushaltsbuch',v:'stamm-kategorien',t:'Haushaltsbuch-Kategorien',d:'Arten, Typ und Reihenfolge',n:hb.categories.length+' Kategorien'},
@@ -3661,7 +3772,7 @@ function hubTileList(h){
   if(h==='hub-set')return [
     {g:'Daten und Sicherung',v:'set-backup',t:'Datei und Sicherung',d:'JSON-Datei, Sicherungsordner, Wiederherstellung',n:handle?handle.name:'Keine Datei verbunden'},
     {g:'Daten und Sicherung',v:'set-docs',t:'Dokumentenablage',d:'Ordner für Anhänge zu Versicherungen und Verträgen',n:externalAttachmentCount()+' Dokumente'},
-    {g:'Daten und Sicherung',v:'import',t:'Import',d:'Kontostände und Haushaltsbuch aus Excel einlesen',n:lastImportShort()}];
+    {g:'Daten und Sicherung',v:'import',t:'Import',d:'Kontoauszüge und Kontostände einlesen',n:lastImportShort()}];
   const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});if(p.id!=='eltern')out.push({v:'kinder@'+p.id,t:p.name+': Einkünfte & Kapital',d:'IST, SOLL und Geschenke',n:''})});return out;
 }
 function hubTilesHtml(list){let g=null,out='';list.forEach(x=>{if(x.g&&x.g!==g){g=x.g;out+='<h3 class="hub-group">'+esc(g)+'</h3>'}out+=moduleTileHtml(x)});return out}
@@ -3726,7 +3837,7 @@ function financeGrowthHtml(){
   return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<h4>Jahresvergleich</h4>${growthSvg(tab)}<div class="growth-legend"><span><i style="background:var(--acc)"></i>Gesamtstand</span><span><i style="background:#c77700"></i>Stand ohne Einnahmen und Ausgaben (Zinsen, Aktien, Dividenden)</span></div>${tbl}</section>`;
  }).join('');
  if(!blocks.replace(/\s/g,''))return '';
- return `<details class="fold growth-fold"><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kursgewinne. Grundlage sind bei den Eltern die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), bei den Kindern die erfassten Einkünfte und Geschenke. Jahre ohne Buchungsdaten werden nicht berechnet.</p></details>${blocks}</div></details>`;
+ return `<details class="fold growth-fold"><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kursgewinne. Grundlage sind im ersten Bereich die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), in den übrigen Bereichen die erfassten Einkünfte und Geschenke. Jahre ohne Buchungsdaten werden nicht berechnet.</p></details>${blocks}</div></details>`;
 }
 // Version 55: Gesamtsumme und Monatsdurchschnitt stehen je Bereich (Eltern, Kinder) zusammen
 function txProfiles(){
@@ -3912,7 +4023,7 @@ async function mobTake(name,text){
  return ok;
 }
 function mobLoad(){if(window.__MO_DEMO){alert('Im Demo-Modus kann keine Datei geöffnet werden.');return}document.getElementById('mobFile').click()}
-function mobWelcomeUpdate(){const w=document.getElementById('mobWelcome');if(!w)return;let has=false;try{has=hasAnyStoredData()||((data.householdBook&&data.householdBook.transactions)||[]).length>0}catch(e){}w.hidden=!(MOBILE&&!window.__MO_DEMO&&!has)}
+function mobWelcomeUpdate(){if(view==='home')renderHome()}
 if(MOBILE){
  const root=document.documentElement,$m=id=>document.getElementById(id);root.classList.add('mobile');$m('mobTop').hidden=false;
  const closeNav=()=>root.classList.remove('nav-open');
@@ -3930,7 +4041,6 @@ if(MOBILE){
  $m('mobFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await mobTake(f.name,await f.text())}catch(err){alert('Die Datei konnte nicht gelesen werden: '+err.message)}};
  if(DIRECT){
   $m('mobLoad').textContent='Datei verbinden';$m('bOpen').textContent='Datei verbinden';document.querySelector('#fileChange>summary').textContent='Andere Datei verbinden';
-  const li=document.querySelectorAll('#mobWelcome li');li[1].innerHTML='Tippe hier oben auf <b>Datei verbinden</b> und wähle die Datei in OneDrive aus.';li[2].innerHTML='Erlaube das Speichern. Danach steht jede Änderung sofort in dieser Datei.';
   // Zurück in der App: am PC geänderten Stand holen, aber nicht mitten in einer Eingabe
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&handle&&!writing&&!mobDirty&&!root.classList.contains('typing')&&!document.querySelector('.uiask'))handle.getFile().then(f=>{if(f.lastModified!==fileMod)return mobResume(false)}).catch(()=>{})});
  }
@@ -3965,7 +4075,7 @@ localReady=loadLocal();
 (async()=>{await localReady;
  if(MOBILE&&mobSig===null)mobSig=contentSig();updateFileUi();if(MOBILE){try{if(!window.__MO_DEMO&&!mobDirty&&(await kvGet('mobDirty'))){mobSince=(await kvGet('mobSince'))||'';mobShowDirty(true);if(!(DIRECT&&await kvGet('handle')))uiAsk('Deine letzten Änderungen sind noch nicht gesichert'+(mobSince?' (seit '+whenText(mobSince)+')':'')+'.\n\nSie liegen nur auf diesem Handy und fehlen am PC. Jetzt die Datei sichern?','Jetzt sichern','Später').then(ja=>{if(ja)mobSave()})}}catch(e){}mobWelcomeUpdate()}
  else if(!window.__MO_DEMO&&!handle&&hasAnyStoredData())status('Du siehst den Stand aus dem Browser. Verbinde deine Datendatei über „Arbeitsordner einbinden“ oder „Datei öffnen“, damit Änderungen dauerhaft gespeichert werden.');
- resume(false)})();
+ try{await resume(false)}catch(e){}startReady=true;if(view==='home')renderHome()})();
 (async()=>{await loadSavedDocumentHandles();await refreshDocAccess(true);await renderDocStorageInfo()})();
 // ===== Version 48: Tabellen am Handy als Karten =====
 // Die Tabellen bleiben unverändert im Dokument. Am Handy erhält jede Zelle ihre Spaltenüberschrift, das Aussehen regelt der Stilblock.
