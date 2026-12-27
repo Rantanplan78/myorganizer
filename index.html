@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 86</title>
+<title>MyOrganizer – Version 87</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1199,6 +1199,12 @@ html:not(.mobile) .acc-line .iban{font-size:12px;padding-left:6px;padding-right:
 html:not(.mobile) .accrow.acc-line button{padding:7px 8px}
 html:not(.mobile) #loanParams{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Version 87: Kontostände aus Buchungen */
+.saldo-box{border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin:0 0 12px;max-width:560px}
+.saldo-box h3{margin:0 0 6px;font-size:16px}
+.saldo-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.saldo-row span{min-width:0;overflow-wrap:anywhere}.saldo-row small{display:block;color:var(--mute)}
+.saldo-row b{white-space:nowrap}.saldo-box .bar{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1254,9 +1260,10 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
 
     <select id="monthOrder" aria-label="Reihenfolge der Monate"><option value="new">Neueste Monate oben</option><option value="old">Älteste Monate oben</option></select>
   </div>
+  <div id="saldoBox" class="saldo-box" hidden></div>
   <div class="scroll"><table id="tbl"></table></div>
   <div id="moreRow" style="margin-top:8px"></div>
-  <details class="help"><summary>Erklärung</summary><p class="hint">Leere Felder übernehmen den Stand des Vormonats (grau, kursiv). Beträge mit Komma eingeben, z. B. 12.345,67. <span class="only-pc">Mit ◀ ▶ unter dem Kontonamen verschiebst du eine Spalte (oder ziehst die Überschrift mit der Maus). Ein Klick auf IBAN bzw. Depotnummer kopiert den Wert.</span><span class="only-mob">Tippe auf einen Monat, um seine Konten zu öffnen. Reihenfolge und IBAN findest du ganz unten in der Liste.</span> Im Feld „Bemerkung“ hältst du besondere Ereignisse fest (z. B. Autokauf).</p></details>
+  <details class="help"><summary>Erklärung</summary><p class="hint">Leere Felder übernehmen den Stand des Vormonats (grau, kursiv). Enthalten deine importierten Buchungen den Saldo, schlägt MyOrganizer den letzten Stand des Monats vor. Dafür muss die IBAN beim Konto eingetragen sein. Beträge mit Komma eingeben, z. B. 12.345,67. <span class="only-pc">Mit ◀ ▶ unter dem Kontonamen verschiebst du eine Spalte (oder ziehst die Überschrift mit der Maus). Ein Klick auf IBAN bzw. Depotnummer kopiert den Wert.</span><span class="only-mob">Tippe auf einen Monat, um seine Konten zu öffnen. Reihenfolge und IBAN findest du ganz unten in der Liste.</span> Im Feld „Bemerkung“ hältst du besondere Ereignisse fest (z. B. Autokauf).</p></details>
 </div>
 <div class="sec balance-check" id="balanceReconcile">
   <div class="top"><h2>Abgleich Kontostände und Haushaltsbuch</h2><span id="balanceReconStatus" class="badge">Wird berechnet</span></div>
@@ -1832,6 +1839,7 @@ function render(){
     $('#moreRow').innerHTML=older?'<button data-more="1">'+(st().allMonths?'Nur '+(ly-1)+' und '+ly+' zeigen':'Ältere Jahre anzeigen ('+older+' weitere Monate)')+'</button>':'';
     t.innerHTML='<colgroup><col style="width:78px">'+cols.map(()=>'<col>').join('')+'<col style="width:96px"><col style="width:92px"><col style="width:150px"><col style="width:30px"></colgroup>'+th+body;
   }
+  renderSaldoBox();
   $('#showInact').checked=!!st().showInactive;
   applyNav();
 
@@ -1968,17 +1976,43 @@ async function deleteProfile(id){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-prof-del]');if(b)deleteProfile(b.dataset.profDel)});
 $('#bAddAcc').onclick=()=>{const n=$('#accName').value.trim();if(!n)return;const type=$('#accType').value;data.accounts.push({id:'a'+Date.now().toString(36),name:n,bank:$('#accBank').value.trim(),owner:$('#accOwner').value.trim(),group:$('#accGroup').value||prof,type,...(type==='Depot'?{depotNumber:''}:{})});$('#accName').value='';persist();render()};
+// Version 87: Monatsstand aus dem Saldo der importierten Buchungen. Es ist immer nur ein Vorschlag, eingetragene Werte bleiben.
+let saldoMonth='';const saldoWeg=new Set();
+function closingBalance(txs){
+ // Reihenfolge innerhalb eines Tages ist je Bank verschieden. Schlussstand ist der Saldo, an den keine weitere Buchung anschließt.
+ const day=txs.reduce((m,t)=>t.bookingDate>m?t.bookingDate:m,''),net=new Map(),add=(c,n)=>net.set(c,(net.get(c)||0)+n),cent=v=>Math.round(v*100);
+ for(const t of txs)if(t.bookingDate===day){if(!hhHasBalance(t))return null;add(cent(+t.balanceAfter),1);add(cent(+t.balanceAfter-(+t.amount||0)),-1)}
+ const end=[...net].filter(x=>x[1]>0);return end.length===1?{date:day,value:end[0][0]/100}:null;
+}
+function saldoSuggestions(k){
+ const norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),e=data.entries[k]||{},cnt=new Map();data.accounts.forEach(a=>{const i=norm(a.iban);if(i)cnt.set(i,(cnt.get(i)||0)+1)});
+ const want=profAccs(prof).filter(a=>a.type!=='Depot'&&!(a.closed&&k>=a.closed)&&(e[a.id]===undefined||e[a.id]===null)&&cnt.get(norm(a.iban))===1);if(!want.length)return [];
+ const by=new Map(want.map(a=>[norm(a.iban),[]]));
+ for(const t of householdData().transactions)if(String(t.bookingDate||'').slice(0,7)===k&&(!t.currency||/^(EUR|€)$/i.test(String(t.currency).trim()))){const l=by.get(norm(t.accountIban));if(l)l.push(t)}
+ return want.map(a=>{const l=by.get(norm(a.iban)),c=l.length?closingBalance(l):null;return c&&{a,...c}}).filter(Boolean);
+}
+function renderSaldoBox(){
+ const el=$('#saldoBox');if(!el)return;const months=profMonths(prof),k=months.includes(saldoMonth)?saldoMonth:months.at(-1)||'',list=k&&!saldoWeg.has(prof+'|'+k)?saldoSuggestions(k):[];
+ el.hidden=!list.length;if(!list.length){el.innerHTML='';return}
+ el.innerHTML='<h3>'+label(k)+': Stand aus deinen Buchungen</h3>'+list.map(x=>'<div class="saldo-row"><span>'+esc(x.a.name+(x.a.bank?' · '+x.a.bank:'')+(x.a.owner?' ('+x.a.owner+')':''))+'<small>nach der letzten Buchung am '+dateDisplay(x.date)+'</small></span><b>'+eur0(Math.round(x.value))+'</b></div>').join('')+'<div class="bar"><button type="button" class="p" data-saldo-ok="'+k+'">Übernehmen</button><button type="button" data-saldo-no="'+k+'">Nicht übernehmen</button></div>';
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-saldo-ok],[data-saldo-no]');if(!b)return;
+ if(b.dataset.saldoNo){saldoWeg.add(prof+'|'+b.dataset.saldoNo);renderSaldoBox();return}
+ const k=b.dataset.saldoOk,list=saldoSuggestions(k);if(!data.entries[k])data.entries[k]={};list.forEach(x=>{data.entries[k][x.a.id]=Math.round(x.value)});
+ render();await persist();status((list.length===1?'Ein Kontostand':list.length+' Kontostände')+' für '+label(k)+' übernommen.');
+});
 $('#bAddMonth').onclick=()=>{
   const k=monthKey($('#newMonth').value||'');if(!k){alert('Bitte den Monat als MM.JJJJ eingeben, z. B. 12.2026.');return}
   if(!profAccs(prof).length){alert('Bitte zuerst in den Stammdaten mindestens ein Konto für diesen Bereich anlegen.');return}
   if(!data.entries[k])data.entries[k]={};
   const pm=(data.pmonths=data.pmonths||{});(pm[prof]=pm[prof]||[]);if(!pm[prof].includes(k))pm[prof].push(k);
-  persist();render();
+  saldoMonth=k;saldoWeg.delete(prof+'|'+k);persist();render();
+  if(!$('#saldoBox').hidden){$('#saldoBox').scrollIntoView({block:'nearest'});return}
   const f=document.querySelector('input[data-k="'+k+'"]');if(f)f.focus();
 };
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.k){let v=parse(t.value);if(v!==null)v=Math.round(v);if(v===null)delete data.entries[t.dataset.k][t.dataset.a];else{data.entries[t.dataset.k][t.dataset.a]=v;t.value=fmt0(v)}persist();renderKeep()}
+  if(t.dataset.k){let v=parse(t.value);if(v!==null)v=Math.round(v);if(v===null)delete data.entries[t.dataset.k][t.dataset.a];else{data.entries[t.dataset.k][t.dataset.a]=v;t.value=fmt0(v)}persist();renderKeep();renderSaldoBox()}
   if(t.dataset.typ){const a=data.accounts.find(x=>x.id===t.dataset.typ);if(a){if(t.value==='Depot'&&!a.depotNumber&&a.iban)a.depotNumber=a.iban;a.type=t.value;persist();render()}}
   if(t.dataset.closed){const a=data.accounts.find(x=>x.id===t.dataset.closed);if(a){const raw=t.value.trim(),mk=raw?monthKey(raw):'';if(raw&&!mk){status('Ungültiger Monat. Bitte MM.JJJJ eingeben.');render();return}if(mk)a.closed=mk;else delete a.closed;persist();render()}}
   if(t.dataset.bank){const a=data.accounts.find(x=>x.id===t.dataset.bank);if(a){a.bank=t.value.trim();persist();render()}}
