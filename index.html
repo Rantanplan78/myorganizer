@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 80</title>
+<title>MyOrganizer – Version 81</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -799,12 +799,16 @@ html.mobile table.mc tr.mc-ops:not(.mc-open)>th:not(:first-child),html.mobile ta
 html.mobile table.mc tr.mc-ops .mvb{justify-content:flex-start;gap:8px;margin-top:6px}
 html.mobile table.mc tr.mc-ops .mvb .x{min-width:48px;border:1px solid var(--line);background:var(--soft);color:var(--acc)}
 html.mobile table.mc tr.mc-ops [data-mv]{transform:rotate(90deg)}
-/* Einkünfte der Kinder */
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum){grid-template-columns:1fr 1fr}
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum)>td{grid-column:auto;grid-row:auto;border:0;padding:5px 0;max-width:none;text-align:left}
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum)>td::before{display:block!important;float:none!important;max-width:none!important;margin:0 0 2px!important;font-size:11px!important;text-align:left!important}
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum)>td input{width:100%!important;text-align:left}
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum)>td.mc-del{align-self:end;text-align:right}
+/* Zustehendes Kapital und Einkünfte der Kinder */
+html.mobile #kidTbl.mc tr.mc-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 12px}
+html.mobile #kidTbl.mc tr.mc-row>td{grid-column:auto;grid-row:auto;width:auto;max-width:none;border:0;padding:0}
+html.mobile #kidTbl.mc tr.mc-row>td::before{display:none!important}
+html.mobile #kidTbl.mc tr.mc-row>td input{width:100%!important}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum){grid-template-columns:1fr 1fr}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum)>td{grid-column:auto;grid-row:auto;border:0;padding:5px 0;max-width:none;text-align:left}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum)>td::before{display:block!important;float:none!important;max-width:none!important;margin:0 0 2px!important;font-size:11px!important;text-align:left!important}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum)>td input{width:100%!important;text-align:left}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum)>td.mc-del{align-self:end;text-align:right}
 html.mobile table.mc tr.mc-sum{background:var(--soft2);border-color:transparent}
 /* Tilgungsplan nach Jahren */
 html.mobile .loan-table-scroll{max-height:none;overflow:visible;border:0;border-radius:0}
@@ -850,7 +854,7 @@ html.mobile #tbl.mc tr.mc-row>td input.carry{background:#fff}
 html.mobile .hh-compare-table.mc.mc-compact.mc-compact.mc-compact.mc-compact tr.mc-row{grid-template-columns:1fr 1fr}
 html.mobile .hh-compare-table.mc.mc-compact.mc-compact.mc-compact.mc-compact tr.mc-row>td.mc-t.mc-t{grid-column:1}
 html.mobile .hh-compare-table.mc.mc-compact.mc-compact.mc-compact.mc-compact tr.mc-row>td.mc-k.mc-k{grid-column:2}
-html.mobile #kidIncomeTbl.mc tr.mc-row:not(.mc-sum)>td.mc-del{grid-column:2}
+html.mobile :is(#kidIncomeTbl,#kidOlderTbl).mc tr.mc-row:not(.mc-sum)>td.mc-del{grid-column:2}
 html.mobile table.mc .linkbtn{padding-left:0;padding-right:0;min-height:0}
 html.mobile #tbl.mc.mc tr.mc-row.mc-fold>td.mc-t.mc-t{padding:10px 0 10px 20px}
 html.mobile table.mc.mc tr.mc-row>td input:not([type=checkbox]):not(.note),html.mobile #tbl.mc.mc tr.mc-row>td input:not(.note){width:47%}
@@ -959,6 +963,7 @@ details.help>summary::before{content:'i';display:inline-grid;place-items:center;
 details>summary::-webkit-details-marker{display:none}
 details.help>p{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft)}
 details.fold{margin:14px 0 0}
+.kid-total{display:flex;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft2);font-weight:700}
 details.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--acc);font-weight:650;cursor:pointer;list-style:none}
 details.fold>summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 details.fold[open]>summary::after{transform:rotate(-135deg)}
@@ -1298,14 +1303,14 @@ html.mobile.typing .upd-bar{display:none}
 
 <div data-view="kinder-kapital" hidden>
   <div class="sec">
-    <h2 class="vh">Kapitalentwicklung und Einkünfte</h2>
-    <details class="help"><summary>Erklärung</summary><p class="hint"><b>SOLL</b> sind die Einkünfte, die dem Kind zustehen. <b>IST</b> ist das tatsächliche Kapital. Es fällt durch Aktien und ETFs meist höher aus, bei fallenden Kursen kann es auch darunter liegen. Der Unterschied steht als Wertentwicklung daneben.<br><br>Das IST kommt aus den Kontoständen des Kindes: der letzte erfasste Monat des Jahres. Für frühere Jahre ohne Stand im Dezember gelten die hier früher eingetragenen Jahreswerte.</p></details>
+    <h2 class="vh">Zustehendes Kapital</h2>
+    <details class="help"><summary>Erklärung</summary><p class="hint">Das zustehende Kapital sind die Einkünfte, die dem Kind gehören, zusammengezählt bis zum jeweiligen Jahr. Du trägst es je Jahr ein.<br><br>Der Abstand vergleicht das neueste Jahr mit dem aktuellen Kapital aus den Kontoständen. Durch Aktien und ETFs ist das aktuelle Kapital meist höher. Bei fallenden Kursen kann es auch darunter liegen.</p></details>
     <div id="kidSummary" class="hero"></div>
-    <h3>Entwicklung – SOLL und IST</h3><div id="kidChart"></div>
+    <h3>Entwicklung je Jahr</h3><div id="kidChart"></div>
     <div class="bar" style="margin-bottom:10px"><button class="p" id="kidAddYear">Jahr hinzufügen</button><button id="kidAddIncome">Einkunft hinzufügen</button></div>
     <div class="scroll"><table id="kidTbl"></table></div>
   </div>
-  <div class="sec"><h2>Erfasste Einkünfte / Geschenke</h2><div class="scroll"><table id="kidIncomeTbl"></table></div></div>
+  <div class="sec"><h2>Erfasste Einkünfte / Geschenke</h2><div class="scroll"><table id="kidIncomeTbl"></table></div><details class="fold" id="kidOlder" hidden><summary></summary><div class="scroll"><table id="kidOlderTbl"></table></div></details><p class="kid-total" id="kidTotal"></p></div>
 </div>
 
 
@@ -1714,7 +1719,7 @@ function render(){
     const first=rows.find(x=>x.k.startsWith(r.k.slice(0,4)));
     if(first&&first!==r)html+='<div class="box"><div class="l">Seit Jahresbeginn</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">seit '+label(first.k)+'</div></div>';
     const kf=prof!=='eltern'&&data.kidsFinance&&data.kidsFinance[prof];
-    if(kf&&kf.years){const ys=Object.keys(kf.years).filter(y=>+kf.years[y].soll>0).sort();if(ys.length){const ly=ys[ys.length-1],sv=+kf.years[ly].soll;html+='<div class="box"><div class="l">Einkünfte – SOLL ('+ly+')</div><div class="v">'+eur(sv)+'</div><div class="s '+cls(r.total-sv)+'">Gesamtstand '+eurS(r.total-sv)+' zum SOLL</div></div>'}}
+    if(kf&&kf.years){const ys=Object.keys(kf.years).filter(y=>+kf.years[y].soll>0).sort();if(ys.length){const ly=ys[ys.length-1],sv=+kf.years[ly].soll;html+='<div class="box"><div class="l">Zustehendes Kapital ('+ly+')</div><div class="v">'+eur(sv)+'</div><div class="s '+cls(r.total-sv)+'">Abstand zum Gesamtstand '+eurS(r.total-sv)+'</div></div>'}}
     h.innerHTML=html;
   }
   // Tabelle
@@ -1795,8 +1800,8 @@ function drawChart(rows){
   all.forEach((p,j)=>{if(j%step===0)s+='<text x="'+X(p.i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+p.y+'</text>'});
   s+='<path d="'+line(pts)+'" fill="none" stroke="var(--acc)" stroke-width="2.5"/>';
   pts.forEach(p=>{const n=Object.keys(nt()).filter(k=>k.startsWith(p.y)).sort().map(k=>label(k)+': '+nt()[k]).join('; ');s+=(n?'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="8" fill="none" stroke="var(--neg)" stroke-width="2"/>':'')+'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.5" fill="var(--acc)"><title>'+label(p.k)+': '+eur(p.v)+(n?' – '+esc(n):'')+'</title></circle>'});
-  if(sp.length){s+='<path d="'+line(sp)+'" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="7 5"/>'+sp.map(p=>'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.2" fill="var(--blue)"><title>SOLL '+p.y+': '+eur(p.v)+'</title></circle>').join('')}
-  el.innerHTML=s+'</svg>'+(sp.length?'<div class="bar" style="gap:18px;margin-top:4px"><span><span style="display:inline-block;width:22px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px"></span>IST – Gesamtstand zum Jahresende</span><span><span style="display:inline-block;width:22px;border-top:3px dashed var(--blue);vertical-align:middle;margin-right:6px"></span>SOLL – Einkünfte, die dem Kind zustehen</span></div>':'');
+  if(sp.length){s+='<path d="'+line(sp)+'" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="7 5"/>'+sp.map(p=>'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.2" fill="var(--blue)"><title>Zustehendes Kapital '+p.y+': '+eur(p.v)+'</title></circle>').join('')}
+  el.innerHTML=s+'</svg>'+(sp.length?'<div class="bar" style="gap:18px;margin-top:4px"><span><span style="display:inline-block;width:22px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px"></span>Gesamtstand zum Jahresende</span><span><span style="display:inline-block;width:22px;border-top:3px dashed var(--blue);vertical-align:middle;margin-right:6px"></span>Zustehendes Kapital</span></div>':'');
 }
 
 // Zuletzt verwendete Datei merken und beim Start wieder laden
@@ -2184,60 +2189,55 @@ function applyNav(){document.querySelector('.app').classList.toggle('nonav',!!st
 $('#fText').oninput=renderAccList;$('#fOwner').onchange=renderAccList;$('#fGroup').onchange=renderAccList;
 $('#bSortBank').onclick=()=>{data.accounts.sort(cmpAcc);persist();render()};
 
-// Kinder: Kapitalentwicklung, SOLL und Geschenke
+// Kinder: zustehendes Kapital (gespeichert als years[].soll) und Einkünfte
 function kidData(g){data.kidsFinance=data.kidsFinance||{};return data.kidsFinance[g]||(data.kidsFinance[g]={years:{},income:[]})}
 function drawKidSeries(elementId,pts){
  const el=$('#'+elementId);if(!pts.length){el.innerHTML='<p class="hint">Keine Jahreswerte vorhanden.</p>';return}
  const W=MOBILE?410:900,H=275,L=66,R=22,T=20,B=48;
- const values=pts.flatMap(p=>[p.actual,p.baseline]);
+ const values=pts.map(p=>p.v);
  let min=Math.min(0,...values),max=Math.max(...values);if(min===max)max=min+1;
  const pad=(max-min)*.1;min=Math.max(0,min-pad);max+=pad;
  const X=i=>L+(pts.length===1?(W-L-R)/2:i/(pts.length-1)*(W-L-R));
  const Y=v=>T+(1-(v-min)/(max-min))*(H-T-B);
- const makePath=key=>pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p[key])).join(' ');
- let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tatsächliches Kapital und Einkünfte, die dem Kind zustehen">';
+ const path=pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(' ');
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Zustehendes Kapital je Jahr">';
  for(let i=0;i<=4;i++){
   const v=min+(max-min)*i/4,y=Y(v);
   svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
   svg+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}).format(v)+'</text>';
  }
- svg+='<path d="'+makePath('actual')+'" fill="none" stroke="var(--acc)" stroke-width="3"/>';
- svg+='<path d="'+makePath('baseline')+'" fill="none" stroke="var(--blue)" stroke-width="2.7" stroke-dasharray="7 5"/>';
+ svg+='<path d="'+path+'" fill="none" stroke="var(--acc)" stroke-width="3"/>';
  const step=Math.max(1,Math.ceil(pts.length/(MOBILE?6:12)));
  pts.forEach((p,i)=>{
-  svg+='<circle cx="'+X(i)+'" cy="'+Y(p.actual)+'" r="3.6" fill="var(--acc)"><title>'+p.y+' IST: '+eur(p.actual)+'</title></circle>';
-  svg+='<circle cx="'+X(i)+'" cy="'+Y(p.baseline)+'" r="3.2" fill="var(--blue)"><title>'+p.y+' SOLL: '+eur(p.baseline)+'</title></circle>';
+  svg+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="3.6" fill="var(--acc)"><title>'+p.y+': '+eur(p.v)+'</title></circle>';
   if(i%step===0||i===pts.length-1)svg+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+p.y+'</text>';
  });
- svg+='</svg><div class="bar" style="gap:18px;margin-top:4px"><span><span style="display:inline-block;width:22px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px"></span>IST – mit Aktien und ETFs</span><span><span style="display:inline-block;width:22px;border-top:3px dashed var(--blue);vertical-align:middle;margin-right:6px"></span>SOLL – Einkünfte, die dem Kind zustehen</span></div>';
+ svg+='</svg>';
  el.innerHTML=svg;
 }
-// IST je Jahr aus den Kontoständen. Die früher hier eingetragenen Jahreswerte je Konto bleiben gespeichert und gelten,
-// wenn es für ein vergangenes Jahr keinen Stand im Dezember gibt.
-function kidActuals(g,kd){
- const byYear={},now=curM().slice(0,4),accs=profAccs(g);let known=false;
- for(const r of compute(g)){if(accs.some(a=>r.vals[a.id]&&!r.vals[a.id].carry&&!r.vals[a.id].closed))known=true;if(known)byYear[r.k.slice(0,4)]=r}
- return y=>{
-  const s=kd.years[y]||{},f=['account','extra','depot','trCash','trDepot'].filter(k=>s[k]!=null&&s[k]!==''),old=f.length?f.reduce((a,k)=>a+(+s[k]||0),0):null,r=byYear[y];
-  return r&&(y===now||r.k.endsWith('-12')||old===null)?{v:r.total,src:label(r.k)}:{v:old,src:y};
- };
+// Die früher hier eingetragenen Jahreswerte je Konto bleiben in years gespeichert, werden aber nicht mehr angezeigt.
+const kidIncYear=e=>String(e.date||'').slice(0,4);
+// Offen bleiben Einkünfte des neuesten Jahres und solche ohne Datum, frühere Jahre sind eingeklappt
+const kidLastIncYear=kd=>(kd.income||[]).map(kidIncYear).sort().at(-1)||'';
+function kidIncomeTable(rows,summe){
+ return '<tr><th>Datum</th><th>Von</th><th>Art / Bemerkung</th><th>Betrag</th><th></th></tr>'+rows.map(({e,i})=>'<tr><td><input type="text" placeholder="TT.MM.JJJJ" data-date-input data-kid-income="'+i+'" data-kid-infield="date" value="'+esc(dateDisplay(e.date||''))+'"></td><td><input data-kid-income="'+i+'" data-kid-infield="from" value="'+esc(e.from||'')+'"></td><td><input data-kid-income="'+i+'" data-kid-infield="note" value="'+esc(e.note||'')+'"></td><td><input inputmode="decimal" class="money" data-kid-income="'+i+'" data-kid-infield="amount" value="'+(e.amount!=null?fmt(e.amount):'')+'"></td><td><button data-kid-del-income="'+i+'">×</button></td></tr>').join('')+(summe?'<tr><td colspan="3" class="tot">'+summe+'</td><td class="tot">'+eur(kidIncSum(rows))+'</td><td></td></tr>':'');
 }
-function drawKidCharts(years,kd,actual){
- drawKidSeries('kidChart',years.filter(y=>actual(y).v!==null&&+kd.years[y].soll).map(y=>({y:+y,actual:actual(y).v,baseline:+kd.years[y].soll})));
-}
+const kidIncSum=rows=>rows.reduce((a,x)=>a+(+x.e.amount||0),0);
 function renderKids(g){
-  const kd=kidData(g), years=Object.keys(kd.years||{}).sort();
-  const actual=kidActuals(g,kd),soll=y=>+((kd.years[y]||{}).soll)||null;
-  const last=years[years.length-1],ist=last?actual(last):{v:null,src:''},ziel=last?soll(last):null;
-  const diff=(a,b)=>a===null||b===null?null:a-b,cls=v=>v===null?'':v>=0?'up':'down',show=(v,f=eur)=>v===null?'–':f(v);
-  const plus=diff(ist.v,ziel);
-  $('#kidSummary').innerHTML='<div class="box"><div class="l">Einkünfte – SOLL</div><div class="v">'+show(ziel)+'</div><div class="s">'+(last?'stehen '+esc(pname(g))+' zu · '+last:'Noch kein Jahr erfasst')+'</div></div><div class="box"><div class="l">Kapital – IST</div><div class="v">'+show(ist.v)+'</div><div class="s">'+(ist.v===null?'Noch kein Kontostand erfasst':'tatsächlich vorhanden · '+esc(ist.src))+'</div></div><div class="box"><div class="l">Wertentwicklung</div><div class="v '+cls(plus)+'">'+show(plus,eurS)+'</div><div class="s">durch Aktien und ETFs</div></div>';
-  drawKidCharts(years,kd,actual);
-  $('#kidTbl').innerHTML='<tr><th>Jahr</th><th>Einkünfte SOLL</th><th>Kapital IST</th><th>Wertentwicklung</th><th></th></tr>'+years.map(y=>{const a=actual(y).v,s=kd.years[y].soll,d=diff(a,soll(y));return '<tr><td>'+y+'</td><td><input inputmode="decimal" class="money" data-kid-year="'+y+'" data-kid-field="soll" value="'+(s!=null?fmt(s):'')+'" aria-label="Einkünfte SOLL '+y+'"></td><td class="tot">'+show(a)+'</td><td class="'+cls(d)+'">'+show(d,eurS)+'</td><td><button data-kid-del-year="'+y+'" aria-label="Jahr '+y+' löschen">×</button></td></tr>'}).join('');
-  const inc=(kd.income||[]).map((e,i)=>({e,i})).sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||''));
-  $('#kidIncomeTbl').innerHTML='<tr><th>Datum</th><th>Von</th><th>Art / Bemerkung</th><th>Betrag</th><th></th></tr>'+inc.map(({e,i})=>'<tr><td><input type="text" placeholder="TT.MM.JJJJ" data-date-input data-kid-income="'+i+'" data-kid-infield="date" value="'+esc(dateDisplay(e.date||''))+'"></td><td><input data-kid-income="'+i+'" data-kid-infield="from" value="'+esc(e.from||'')+'"></td><td><input data-kid-income="'+i+'" data-kid-infield="note" value="'+esc(e.note||'')+'"></td><td><input inputmode="decimal" class="money" data-kid-income="'+i+'" data-kid-infield="amount" value="'+(e.amount!=null?fmt(e.amount):'')+'"></td><td><button data-kid-del-income="'+i+'">×</button></td></tr>').join('')+'<tr><td colspan="3" class="tot">Summe Einkünfte</td><td class="tot">'+eur(inc.reduce((a,x)=>a+(+x.e.amount||0),0))+'</td><td></td></tr>';
+  const kd=kidData(g),years=Object.keys(kd.years||{}).sort(),soll=y=>+(kd.years[y]||{}).soll||0;
+  const last=years.filter(y=>soll(y)>0).at(-1),stand=compute(g).at(-1),plus=last&&stand?stand.total-soll(last):null;
+  $('#kidSummary').innerHTML='<div class="box"><div class="l">Zustehendes Kapital</div><div class="v">'+(last?eur(soll(last)):'–')+'</div><div class="s">'+(last?'gehört '+esc(pname(g))+' · '+last:'Noch kein Betrag erfasst')+'</div></div><div class="box"><div class="l">Abstand</div><div class="v '+(plus===null?'':plus>=0?'up':'down')+'">'+(plus===null?'–':eurS(plus))+'</div><div class="s">'+(stand?'zum aktuellen Kapital · '+esc(label(stand.k)):'Noch kein Kontostand erfasst')+'</div></div>';
+  drawKidSeries('kidChart',years.filter(y=>soll(y)>0).map(y=>({y:+y,v:soll(y)})));
+  $('#kidTbl').innerHTML=years.length?'<tr><th>Jahr</th><th>Zustehendes Kapital</th><th></th></tr>'+years.map(y=>'<tr><td>'+y+'</td><td><input inputmode="decimal" class="money" data-kid-year="'+y+'" data-kid-field="soll" value="'+(kd.years[y].soll!=null?fmt(kd.years[y].soll):'')+'" aria-label="Zustehendes Kapital '+y+'"></td><td><button data-kid-del-year="'+y+'" aria-label="Jahr '+y+' löschen">×</button></td></tr>').join(''):'';
+  const inc=(kd.income||[]).map((e,i)=>({e,i})).sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||'')),neu=kidLastIncYear(kd);
+  const offen=inc.filter(x=>!kidIncYear(x.e)||kidIncYear(x.e)===neu),alt=inc.filter(x=>!offen.includes(x));
+  $('#kidIncomeTbl').innerHTML=inc.length?kidIncomeTable(offen,alt.length?'Summe '+neu:''):'<tr><td>Noch keine Einkünfte erfasst.</td></tr>';
+  const box=$('#kidOlder');box.hidden=!alt.length;if(box.dataset.kid!==g){box.dataset.kid=g;box.open=false}
+  if(alt.length){const von=kidIncYear(alt[0].e),bis=kidIncYear(alt.at(-1).e);box.firstElementChild.innerHTML='<span>Frühere Jahre ('+(von===bis?von:von+' bis '+bis)+')</span>'}
+  $('#kidOlderTbl').innerHTML=alt.length?kidIncomeTable(alt,''):'';
+  $('#kidTotal').hidden=!inc.length;$('#kidTotal').innerHTML='<span>Summe Einkünfte</span><span>'+eur(kidIncSum(inc))+'</span>';
 }
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.kidYear){const g=prof,kid=kidData(g);kid.years[t.dataset.kidYear]=kid.years[t.dataset.kidYear]||{};kid.years[t.dataset.kidYear][t.dataset.kidField]=parse(t.value);persist();renderKids(g)}if(t.dataset.kidIncome!==undefined){const g=prof,kid=kidData(g),i=+t.dataset.kidIncome;kid.income[i][t.dataset.kidInfield]=t.dataset.kidInfield==='amount'?parse(t.value):(t.dataset.kidInfield==='date'?(parseDateInput(t.value)||''):t.value);persist();renderKids(g)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.kidYear){const g=prof,kid=kidData(g);kid.years[t.dataset.kidYear]=kid.years[t.dataset.kidYear]||{};kid.years[t.dataset.kidYear][t.dataset.kidField]=parse(t.value);persist();renderKids(g)}if(t.dataset.kidIncome!==undefined){const g=prof,kid=kidData(g),i=+t.dataset.kidIncome;kid.income[i][t.dataset.kidInfield]=t.dataset.kidInfield==='amount'?parse(t.value):(t.dataset.kidInfield==='date'?(parseDateInput(t.value)||''):t.value);persist();renderKids(g);if(t.dataset.kidInfield==='date'&&kidIncYear(kid.income[i])&&kidIncYear(kid.income[i])<kidLastIncYear(kid))$('#kidOlder').open=true}});
 document.addEventListener('click',e=>{const t=e.target;if(t.dataset.kidDelYear){if(confirm('Jahr '+t.dataset.kidDelYear+' löschen?')){delete kidData(prof).years[t.dataset.kidDelYear];persist();renderKids(prof)}}if(t.dataset.kidDelIncome!==undefined){kidData(prof).income.splice(+t.dataset.kidDelIncome,1);persist();renderKids(prof)}});
 $('#kidAddYear').onclick=()=>{const y=prompt('Jahr eingeben (z. B. 2026):');if(!y||!/^20\d{2}$/.test(y))return;kidData(prof).years[y]=kidData(prof).years[y]||{};persist();renderKids(prof)};
 $('#kidAddIncome').onclick=()=>{kidData(prof).income.push({date:'',from:'',note:'',amount:null});persist();renderKids(prof)};
@@ -4435,7 +4435,7 @@ function hubTileList(h){
     {g:'Daten und Sicherung',v:'set-backup',t:'Datei und Sicherung',d:'JSON-Datei, Sicherungsordner, Wiederherstellung',n:handle?handle.name:'Keine Datei verbunden'},
     {g:'Daten und Sicherung',v:'set-docs',t:'Dokumentenablage',d:'Ordner für Anhänge zu Versicherungen und Verträgen',n:externalAttachmentCount()+' Dokumente'},
     {g:'Daten und Sicherung',v:'import',t:'Import',d:'Kontoauszüge und Kontostände einlesen',n:lastImportShort()}];
-  const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});if(p.id!=='eltern')out.push({v:'kinder@'+p.id,t:p.name+': Einkünfte & Kapital',d:'SOLL, IST und Geschenke',n:''})});return out;
+  const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});if(p.id!=='eltern')out.push({v:'kinder@'+p.id,t:p.name+': Zustehendes Kapital',d:'Einkünfte und Geschenke des Kindes',n:''})});return out;
 }
 function hubTilesHtml(list){let g=null,out='';list.forEach(x=>{if(x.g&&x.g!==g){g=x.g;out+='<h3 class="hub-group">'+esc(g)+'</h3>'}out+=moduleTileHtml(x)});return out}
 function renderHub(h){const summary=$('#hubFinanceSummary');if(summary)summary.innerHTML=h==='hub-fin'?financeAccountOverviewHtml()+financeGrowthHtml():'';$('#hubTiles').innerHTML=hubTilesHtml(hubTileList(h).filter(x=>!(h==='hub-fin'&&data.accounts.length)))}
@@ -4536,14 +4536,14 @@ function financeAccountOverviewHtml(){
  const groups=data.profiles.map(p=>{
   const rows=compute(p.id),last=rows.at(-1),firstYear=last?rows.find(r=>r.k.startsWith(last.k.slice(0,4))):null;
   const total=last?Number(last.total)||0:null,delta=last&&firstYear&&firstYear!==last?last.total-firstYear.total:null;
-  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit Jahresbeginn <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button>${p.id==='eltern'?'':`<button type="button" data-v="kinder@${esc(p.id)}">Einkünfte &amp; Kapital</button>`}</div></section>`;
+  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit Jahresbeginn <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button>${p.id==='eltern'?'':`<button type="button" data-v="kinder@${esc(p.id)}">Zustehendes Kapital</button>`}</div></section>`;
  }).join('');
  const known=new Set(data.profiles.map(p=>p.id)),extra=accounts.filter(a=>!known.has(a.group||'eltern')).length;
  return `<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
 }
 
 function buildTree(){
-  const fin=[];data.profiles.forEach(p=>{fin.push({v:'staende@'+p.id,label:'Kontostände – '+p.name});if(p.id!=='eltern')fin.push({v:'kinder@'+p.id,label:'Einkünfte & Kapital – '+p.name})});
+  const fin=[];data.profiles.forEach(p=>{fin.push({v:'staende@'+p.id,label:'Kontostände – '+p.name});if(p.id!=='eltern')fin.push({v:'kinder@'+p.id,label:'Zustehendes Kapital – '+p.name})});
   return [
    {v:'home',label:'Start'},
    {key:'fin',label:'Finanzen',kids:fin},
@@ -4555,7 +4555,7 @@ function buildTree(){
    {key:'set',label:'Einstellungen',kids:[{v:'set-backup',label:'Datei und Sicherung'},{v:'set-docs',label:'Dokumentenablage'},{v:'import',label:'Import'}]}
   ];
 }
-const TITLES={'home':'Start','import':'Import','haushalt':'Haushaltsbuch','kinder-kapital':'Einkünfte & Kapital','vers':'Versicherungen','vertr':'Verträge','stamm-bereiche':'Bereiche','stamm-konten':'Konten','stamm-depots':'Depots','stamm-kategorien':'Haushaltsbuch-Kategorien','stamm-regeln':'Lernregeln','stamm-arten':'Versicherungs- und Vertragsarten','set-backup':'Datei und Sicherung','set-docs':'Dokumentenablage','hub-fin':'Finanzen','hub-stamm':'Stammdaten','hub-set':'Einstellungen','darlehen':'Darlehen'};
+const TITLES={'home':'Start','import':'Import','haushalt':'Haushaltsbuch','kinder-kapital':'Zustehendes Kapital','vers':'Versicherungen','vertr':'Verträge','stamm-bereiche':'Bereiche','stamm-konten':'Konten','stamm-depots':'Depots','stamm-kategorien':'Haushaltsbuch-Kategorien','stamm-regeln':'Lernregeln','stamm-arten':'Versicherungs- und Vertragsarten','set-backup':'Datei und Sicherung','set-docs':'Dokumentenablage','hub-fin':'Finanzen','hub-stamm':'Stammdaten','hub-set':'Einstellungen','darlehen':'Darlehen'};
 let closed=new Set(['fin','stamm','set']); // Beim Start bleiben alle Modulgruppen geschlossen.
 function saveClosed(){try{localStorage.setItem('myorganizer-nav-closed',JSON.stringify([...closed]))}catch(e){}}
 let view='home';
@@ -4583,7 +4583,7 @@ function applyMonthColor(m){
 }
 function renderNav(){applyMonthColor();document.documentElement.dataset.mod=modOf(view);$('#nav').innerHTML='<div class="navhead"><div><div class="brand" data-v="home" title="Zur Startseite">MyOrganizer</div>'+(APP_VERSION?'<i class="ver">Version '+APP_VERSION+'</i>':'')+'</div><div class="bar" style="gap:4px;flex-wrap:nowrap"><button class="iconbtn" id="bTreeAll" title="Menübaum ein- oder ausklappen" aria-label="Menübaum ein- oder ausklappen">⇕</button><button class="iconbtn" id="bNavHide" title="Menü ausblenden" aria-label="Menü ausblenden">«</button></div></div><button type="button" class="file-chip" id="fileChip" data-v="set-backup" title="Datei und Sicherung öffnen"></button>'+navHtml(buildTree(),0);updateFileUi()}
 function updTitle(){
-  $('#viewTitle').textContent=view.includes('@')?pname(prof)+': '+(view.startsWith('uebersicht')?'Übersicht':view.startsWith('staende')?'Kontostände':'Einkünfte & Kapital'):(TITLES[view]||'');$('.top:has(#viewTitle)').hidden=view==='home';
+  $('#viewTitle').textContent=view.includes('@')?pname(prof)+': '+(view.startsWith('uebersicht')?'Übersicht':view.startsWith('staende')?'Kontostände':'Zustehendes Kapital'):(TITLES[view]||'');$('.top:has(#viewTitle)').hidden=view==='home';
 }
 const WIDE_VIEWS=new Set(['fin-staende','vers','vertr','haushalt','darlehen','stamm-konten','stamm-depots','stamm-regeln','stamm-kategorien','stamm-arten','kinder-kapital','set-backup']);
 function showView(v){
@@ -4853,7 +4853,7 @@ if(MOBILE)(()=>{
   const kontoText=th=>{const name=[...th.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent.trim()).join(' ').trim(),bank=th.firstElementChild&&!th.firstElementChild.className?th.firstElementChild.textContent.trim():'';return name+(bank?' · '+bank:'')};
   const KURZ={'Mögliche Sondertilgung (Wert in €)':'Möglich','Restschuld (berechnet)':'Restschuld','Restschuld-Abgleich (optional)':'Abgleich mit Bank'};
   const KOMPAKT=['Verlauf','Einnahmen vorher','Noch frei','Erstattet','Restschuld (berechnet)','Nächster Export ab'];
-  const WICHTIG=['Gesamt','Stand Jahresende','Prüfung','Kapital IST','Restschuld (berechnet)','Betrag','Änderung','Ausgaben','Noch frei','Saldo','Nächster Export ab','Werte'];
+  const WICHTIG=['Gesamt','Stand Jahresende','Prüfung','Restschuld (berechnet)','Betrag','Änderung','Ausgaben','Noch frei','Saldo','Nächster Export ab','Werte'];
   function schalten(tr,auf){tr.classList.toggle('mc-open',auf);const t=tr.querySelector('.mc-t')||tr.cells[0];t.setAttribute('aria-expanded',auf);offen.set(tr.dataset.mcKey,auf)}
   function bedienbar(td,auf){td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-expanded',auf)}
   function jahre(t){ // Tilgungsplan nach Jahren gruppieren, nur das laufende Jahr ist offen
@@ -4876,7 +4876,7 @@ if(MOBILE)(()=>{
     const zeilen=[...t.rows].filter(r=>r!==kopf),falten=!kompakt&&titel.length>=5&&zeilen.length>1&&wt&&wt!=='Betrag'&&titel[0]!=='Übernehmen';
     const ort=(t.id||t.closest('[id]')?.id||'')+'|'+(t.closest('section')?.querySelector('h3')?.textContent||'')+'|'+prof+'|'+titel[0]+'|';
     const wertK=r=>(r.cells[ti]?.textContent||'').trim();
-    let start=null;if(falten&&stand)start=zeilen.reduce((a,r)=>{const k=r.querySelector('[data-k]')?.dataset.k||'';return !a||k>a.k?{k,r}:a},null)?.r;else if(falten&&t.id==='kidTbl')start=zeilen.at(-1);
+    let start=null;if(falten&&stand)start=zeilen.reduce((a,r)=>{const k=r.querySelector('[data-k]')?.dataset.k||'';return !a||k>a.k?{k,r}:a},null)?.r;
     t.classList.add('mc');t.classList.toggle('mc-compact',kompakt);
     kopf.classList.add('mc-done');
     if(stand){kopf.classList.add('mc-ops');kopf.dataset.mcKey=ort+'ops';[...kopf.cells].forEach((c,i)=>{if(i&&!c.dataset.drag)c.classList.add('mc-nocol')});bedienbar(kopf.cells[0],!!offen.get(ort+'ops'));kopf.classList.toggle('mc-open',!!offen.get(ort+'ops'))}else kopf.classList.add('mc-head');
