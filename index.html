@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 78</title>
+<title>MyOrganizer – Version 79</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1215,7 +1215,7 @@ html.mobile.typing .upd-bar{display:none}
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
-      <div id="hhDupPanel" hidden></div><div id="hhIbanPanel" hidden></div>
+      <div id="hhDupPanel" hidden></div><div id="hhIbanPanel" hidden></div><div id="hhBackPanel" hidden></div>
       <div id="hhRecheckReport" class="hh-recheck-report" hidden aria-live="polite"></div>
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
@@ -2522,9 +2522,9 @@ function householdDataInit(){data.householdBook=data.householdBook||{};const h=d
  return h}
 // Version 46: Buchungen auf eigene Konten sind immer „Intern“, Zahlungen auf das Baufinanzierungskonto sind „Tilgung“.
 function hhLoanCategory(h){let c=h.categories.find(x=>x.name==='Tilgung')||h.categories.find(x=>x.kind!=='internal'&&/tilgung/i.test(x.name));if(!c){c={id:newId('hhc'),name:'Tilgung',kind:'expense',order:h.categories.length};h.categories.push(c)}return c.name}
-function hhOwnCategory(h,t){const inf=hhOwnInfo(t.payerIban);if(!inf)return null;
- if(inf.loan&&(Number(t.amount)||0)<0)return {own:true,category:hhLoanCategory(h),reason:'Hohe Sicherheit · Empfänger ist das Baufinanzierungskonto „'+inf.name+'“ → Tilgung',confidence:'high'};
- return {own:true,category:h.categories.find(c=>c.kind==='internal')?.name||'Intern',reason:inf.loan?'Hohe Sicherheit · Eingang vom Baufinanzierungskonto → interne Buchung':'Hohe Sicherheit · Gegenkonto ist ein eigenes Konto'+(inf.name&&inf.name!=='Eigenes Konto'?' („'+inf.name+'“)':'')+' → interne Buchung',confidence:'high'}}
+function hhOwnCategory(h,t){const inf=hhTxOwnInfo(t);if(!inf)return null;const from=inf.fromText?' (IBAN aus dem Verwendungszweck)':'';
+ if(inf.loan&&(Number(t.amount)||0)<0)return {own:true,category:hhLoanCategory(h),reason:'Hohe Sicherheit · Empfänger ist das Baufinanzierungskonto „'+inf.name+'“'+from+' → Tilgung',confidence:'high'};
+ return {own:true,category:h.categories.find(c=>c.kind==='internal')?.name||'Intern',reason:inf.loan?'Hohe Sicherheit · Eingang vom Baufinanzierungskonto → interne Buchung':'Hohe Sicherheit · Gegenkonto ist ein eigenes Konto'+(inf.name&&inf.name!=='Eigenes Konto'?' („'+inf.name+'“)':'')+from+' → interne Buchung',confidence:'high'}}
 function applyOwnAccounts(h){for(const x of h.transactions){if(x.categoryConfirmed===true||x.categorySource==='manual')continue;const o=hhOwnCategory(h,x);if(!o||(x.category===o.category&&x.categoryReason===o.reason))continue;Object.assign(x,{category:o.category,categoryReason:o.reason,categoryConfidence:'high',categorySource:'rule',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}}
 const _ntc=new Map();
 function normText(s){s=String(s||'');let r=_ntc.get(s);if(r===undefined){r=(/^[\x00-\x7f]*$/.test(s)?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');if(_ntc.size>30000)_ntc.clear();_ntc.set(s,r)}return r}
@@ -2537,6 +2537,21 @@ function hhOwnMap(){const set=ownIbans();if(set.__map)return set.__map;const m=n
  (data.householdBook&&data.householdBook.transactions||[]).forEach(t=>{const i=hhNormIban(t.accountIban);if(i&&!m.has(i))m.set(i,{name:String(t.accountName||'').trim()||'Eigenes Konto',loan:false})});
  set.__map=m;return m}
 function hhOwnInfo(iban){const i=hhNormIban(iban);if(!i)return null;const x=hhOwnMap().get(i);if(x)return x;if(hhExtraOwn&&hhExtraOwn.has(i))return {name:'Eigenes Konto',loan:false};return null}
+// Version 79: Fehlt die IBAN des Gegenkontos, steht sie bei manchen Banken nur im Verwendungszweck („IBAN: DE…“).
+function ibanValid(i){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(i)||(i.startsWith('DE')&&i.length!==22))return false;let n=0;for(const c of i.slice(4)+i.slice(0,4))for(const d of String(parseInt(c,36)))n=(n*10+Number(d))%97;return n===1}
+const hhTextIbanCache=new WeakMap();
+function hhTextIban(t){
+ const s=String(t.purpose||''),c=hhTextIbanCache.get(t);if(c&&c.s===s)return c.v;
+ let v='';if(/iban/i.test(s)){const all=new Set();for(const m of s.matchAll(/IBAN\s*:?\s*(DE(?:\s*\d){20}(?!\d)|[A-Z]{2}\d{2}[A-Z0-9]{11,30})/gi)){const i=hhNormIban(m[1]);if(ibanValid(i))all.add(i)}if(all.size===1)v=[...all][0]}
+ hhTextIbanCache.set(t,{s,v});return v;
+}
+// Eigenes Gegenkonto einer Buchung. Aus dem Text nur, wenn es nicht das Auftragskonto selbst sein kann (Lastschriften nennen oft das belastete Konto).
+function hhTxOwnInfo(t){
+ if(t.payerIban&&!ibanProblem(t.payerIban))return hhOwnInfo(t.payerIban);
+ if(t.creditorId||t.mandateReference)return null;
+ const i=hhTextIban(t),own=hhNormIban(t.accountIban);if(!i||i===own)return null;
+ const x=hhOwnInfo(i);return x&&(x.loan||own)?{...x,fromText:true}:null;
+}
 function hhCategory(name){return householdData().categories.find(c=>c.name===name)}
 
 // ===== Version 27: Absender und Empfänger =====
@@ -2547,7 +2562,7 @@ function hhOwnParty(t){
 }
 function txParties(t){
  const own=hhOwnParty(t),cp={name:String(t.payerName||'').trim(),iban:String(t.payerIban||'').replace(/\s/g,'').toUpperCase()},outgoing=(Number(t.amount)||0)<0;
- const ci=hhOwnInfo(cp.iban);
+ const ci=hhTxOwnInfo(t);
  return outgoing?{senderName:own.name,senderIban:own.iban,senderOwn:true,recipientName:cp.name,recipientIban:cp.iban,recipientOwn:!!ci,recipientInfo:ci,outgoing}
   :{senderName:cp.name,senderIban:cp.iban,senderOwn:!!ci,senderInfo:ci,recipientName:own.name,recipientIban:own.iban,recipientOwn:true,outgoing};
 }
@@ -2886,6 +2901,66 @@ document.addEventListener('click',async e=>{
  else if(a==='both'){const h=householdData();h.notDuplicate=[...(h.notDuplicate||[]),x.drop.id];if(await persist()!==false)status('Beide Buchungen bleiben. Sie werden nicht mehr gemeldet.')}
  renderHhDuplicates();
 });
+// ===== Version 79: zurückgekommene und doppelt ausgeführte Überweisungen =====
+// Es wird nur gefragt. Geändert wird erst auf Knopfdruck, gelöscht wird nichts.
+const HH_BACK_BOOKING=/retoure|r(u|ue)ck ?(uberweis|ueberweis|buchung|lastschrift|gabe|ruf)|storno|storniert/,
+ HH_BACK_PURPOSE=/r(u|ue)ck ?(uberweis|ueberweis|buchung|lastschrift|gabegrund)|uberweisungsr(u|ue)ck|nicht ausgef(u|ue)hrt|unzustellbar|konto (erloschen|aufgelost|geschlossen)|iban (falsch|ungultig|fehlerhaft)|empf(a|ae)nger (unbekannt|stimmt nicht)/;
+const hhIsIntern=t=>hhCategoryIsInternal(t.category);
+function hhFindReturned(){
+ const h=householdData(),no=new Set(h.returnChecked||[]),day=t=>Date.parse(t.bookingDate+'T00:00:00Z')/864e5,cents=t=>Math.round(Math.abs(Number(t.amount)||0)*100);
+ const ins=new Map(),outs=[],out=[];
+ for(const t of h.transactions){if(!cents(t))continue;if((Number(t.amount)||0)>0){if(!t.refundFor&&!t.returnOf){const k=cents(t),l=ins.get(k);if(l)l.push(t);else ins.set(k,[t])}}else if(!t.returnedBy&&!t.notExecuted)outs.push(t)}
+ // 1. Gleicher Betrag kam innerhalb von 14 Tagen zurück
+ const cand=[];
+ for(const a of outs){const l=ins.get(cents(a));if(!l)continue;const own=hhTxOwnInfo(a);
+  for(const b of l){
+   const d=day(b)-day(a);if(!(d>=0&&d<=14)||no.has(a.id+'>'+b.id)||(hhIsIntern(a)&&hhIsIntern(b)))continue;
+   const ai=hhNormIban(a.accountIban),bi=hhNormIban(b.accountIban);if(ai&&bi?ai!==bi:a.accountName&&b.accountName&&normText(a.accountName)!==normText(b.accountName))continue;
+   const word=HH_BACK_BOOKING.test(normText(b.bookingText))||HH_BACK_PURPOSE.test(normText(b.purpose)),text=!a.creditorId&&!a.mandateReference&&hhSameText(a.purpose,b.purpose),name=hhSameText(a.payerName,b.payerName);
+   if(!word&&!text&&!(own&&own.loan))continue;
+   cand.push({kind:'back',a,b,word,text,score:(word?4:0)+(text?3:0)+(name?2:0)-d/20});
+  }}
+ cand.sort((x,y)=>y.score-x.score);const used=new Set();
+ for(const c of cand){if(used.has(c.a)||used.has(c.b))continue;used.add(c.a);used.add(c.b);out.push(c)}
+ // 2. Zwei gleiche Überweisungen am selben Tag auf dasselbe eigene Konto, ohne dass etwas zurückkam
+ const dup=new Set();for(const x of hhFindDuplicates()){dup.add(x.keep.id);dup.add(x.drop.id)}
+ const slots=new Map();for(const a of outs){if(used.has(a)||dup.has(a.id)||hhIsIntern(a)||!hhTxOwnInfo(a))continue;const iban=a.payerIban&&!ibanProblem(a.payerIban)?hhNormIban(a.payerIban):hhTextIban(a),k=[a.bookingDate,cents(a),iban].join('|'),l=slots.get(k);if(l)l.push(a);else slots.set(k,[a])}
+ for(const l of slots.values())for(let i=0;i+1<l.length;i+=2)if(!no.has(l[i].id+'>'+l[i+1].id))out.push({kind:'twin',a:l[i],b:l[i+1]});
+ return out.sort((x,y)=>String(y.a.bookingDate).localeCompare(String(x.a.bookingDate)));
+}
+// Kontostand nach der Buchung: Unterscheiden sich zwei gleiche Abgänge genau um den Betrag, wurden beide abgebucht
+function hhTwinBalance(a,b){return hhHasBalance(a)&&hhHasBalance(b)&&hhNormIban(a.accountIban)===hhNormIban(b.accountIban)&&Math.abs(Math.abs(a.balanceAfter-b.balanceAfter)-Math.abs(a.amount))<0.005}
+let hhBackOpen=false,hhBackShown=10,hhBackUndo=null;
+function renderReturned(){
+ const el=$('#hhBackPanel');if(!el)return;const list=hhFindReturned(),n=list.length,undo=hhBackUndo&&hhBackUndo.data===data;
+ el.hidden=!n&&!undo;if(el.hidden){el.innerHTML='';hhBackOpen=false;return}
+ const side=(title,t)=>`<div><b>${title}</b>${dateDisplay(t.bookingDate)} · ${eur(t.amount)}<br>${esc(hhDupParty(t))}${t.bookingText?'<br>'+esc(t.bookingText):''}<br>Kategorie: ${esc(t.category||'Sonstige')}${hhHasBalance(t)?'<br>Kontostand danach: '+eur(t.balanceAfter):''}<br><span class="hh-why">${esc(String(t.purpose||'').slice(0,140))}${t.sourceFile?'<br>Datei: '+esc(t.sourceFile):''}</span></div>`;
+ const btn=(act,x,text,p)=>`<button type="button"${p?' class="p"':''} data-hh-back="${act}" data-a="${esc(x.a.id)}" data-b="${esc(x.b.id)}">${text}</button>`;
+ el.innerHTML=`<div class="hh-prop${n?'':' ok'}"><div class="hh-dup-head"><b>${n?(n===1?'1 Überweisung':n+' Überweisungen')+' bitte prüfen: zurückgekommen oder doppelt?':'Alle Überweisungen geprüft'}</b><span class="bar">${undo?'<button type="button" data-hh-back="undo">↩ Rückgängig</button>':''}${n?`<button type="button" data-hh-back="toggle" aria-expanded="${hhBackOpen}">${hhBackOpen?'Schließen':'Ansehen'}</button>`:'<button type="button" data-hh-back="done">Fertig</button>'}</span></div>`+
+ (n&&hhBackOpen?list.slice(0,hhBackShown).map(x=>x.kind==='back'
+  ?`<div class="hh-dup-item"><div class="hh-dup-top"><span>Kam dieses Geld zurück?</span><span>${eur(Math.abs(x.a.amount))}</span></div><div class="hh-why">${x.word?'Der Eingang ist als Rückbuchung bezeichnet.':x.text?'Betrag und Verwendungszweck sind gleich.':'Nach der Zahlung auf dein Baufinanzierungskonto kam derselbe Betrag wieder an.'} Bei „Ja“ zählen beide Buchungen nicht mehr als Ausgabe oder Einnahme.</div><div class="hh-dup-two">${side('Ausgang',x.a)}${side('Eingang',x.b)}</div><div class="bar">${btn('yes',x,'Ja, kam zurück',1)}${btn('no',x,'Nein')}</div></div>`
+  :`<div class="hh-dup-item"><div class="hh-dup-top"><span>Zweimal am selben Tag überwiesen?</span><span>${eur(Math.abs(x.a.amount))}</span></div><div class="hh-why">${hhTwinBalance(x.a,x.b)?'<b>Laut Kontostand wurden beide abgebucht.</b> In deinen Buchungen steht innerhalb von 14 Tagen keine Rückbuchung.':'In deinen Buchungen steht innerhalb von 14 Tagen keine Rückbuchung. Ob beide ausgeführt wurden, zeigt der Kontoauszug.'} Eine nicht ausgeführte Buchung zählt nicht mehr als Ausgabe.</div><div class="hh-dup-two">${side('Buchung 1',x.a)}${side('Buchung 2',x.b)}</div><div class="bar">${btn('no',x,'Beide ausgeführt',1)}${btn('a',x,'Buchung 1 nicht ausgeführt')}${btn('b',x,'Buchung 2 nicht ausgeführt')}</div></div>`).join('')+
+ (n>hhBackShown?`<div class="bar" style="margin-top:12px"><button type="button" data-hh-back="more">Weitere anzeigen (${n-hhBackShown})</button></div>`:''):'')+'</div>';
+}
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-hh-back]');if(!btn||btn.disabled)return;const act=btn.dataset.hhBack;
+ if(act==='toggle'){hhBackOpen=!hhBackOpen;hhBackShown=10;renderReturned();return}
+ if(act==='more'){hhBackShown+=20;renderReturned();return}
+ if(act==='done'){hhBackUndo=null;renderReturned();return}
+ btn.disabled=true;
+ if(act==='undo'){const u=hhBackUndo;hhBackUndo=null;if(u&&u.data===data){u.run();if(await persist()!==false)status('Rückgängig gemacht.')}renderHousehold();return}
+ const h=householdData(),x=hhFindReturned().find(y=>y.a.id===btn.dataset.a&&y.b.id===btn.dataset.b);if(!x){renderReturned();return}
+ const old=[x.a,x.b].map(t=>({t,copy:{...t}})),checked=h.returnChecked,intern=h.categories.find(c=>c.kind==='internal')?.name||'Intern';
+ const set=(t,reason,more)=>Object.assign(t,{category:intern,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:reason,matchedRuleId:'',suggestedCategory:'',suggestionReason:'',...more});
+ if(act==='yes'){set(x.a,'Manuell bestätigt · Überweisung kam am '+dateDisplay(x.b.bookingDate)+' zurück',{returnedBy:x.b.id});set(x.b,'Manuell bestätigt · Rückbuchung der Überweisung vom '+dateDisplay(x.a.bookingDate),{returnOf:x.a.id})}
+ else if(act==='a'||act==='b')set(x[act],'Manuell bestätigt · Überweisung nicht ausgeführt',{notExecuted:true});
+ else h.returnChecked=[...(checked||[]),x.a.id+'>'+x.b.id];
+ const undo={data,run(){old.forEach(o=>{Object.keys(o.t).forEach(k=>delete o.t[k]);Object.assign(o.t,o.copy)});if(checked)h.returnChecked=checked;else delete h.returnChecked}};
+ const ok=await persist();if(data!==undo.data){renderHousehold();return}
+ if(ok===false&&!localSaved){undo.run();await persist();renderHousehold();status('Nichts geändert, weil die Daten nicht gespeichert werden konnten.');return}
+ hhBackUndo=undo;renderHousehold();
+ if(ok!==false)status(act==='yes'?'Beide Buchungen zählen nicht mehr als Ausgabe oder Einnahme.':act==='no'?'Gemerkt. Diese Buchungen werden nicht mehr gemeldet.':'Die Buchung zählt nicht mehr als Ausgabe.');
+});
 function wrongIbanHtml(r){
  const l=r.wrongIban||[];if(!l.length)return '';
  return `<div class="hh-prop"><b>Bei ${hhCount(l.length)} steht im IBAN-Feld der Bankdatei keine IBAN</b><p class="hint">Die Buchungen werden übernommen, die falschen Werte nicht.${r.ibanColumn?` Betroffen ist die Spalte „${esc(r.ibanColumn)}“.`:''}</p><details><summary>Ansehen</summary><ul>${l.slice(0,50).map(x=>`<li>Zeile ${x.row} · ${dateDisplay(x.date)} · ${esc(x.name||'ohne Namen')}: <mark>${esc(x.value)}</mark> (${esc(x.what)})</li>`).join('')}${l.length>50?`<li>… und ${l.length-50} weitere</li>`:''}</ul></details></div>`;
@@ -3170,7 +3245,7 @@ function renderHhBody(){
   const rfMap=refundMap();
   $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}"${open?' class="hh-open-row"':''}><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select></td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   if(hhJump&&hhJump.rec)updateHhJumpBar();
-  renderHhDuplicates();renderWrongIbans();
+  renderHhDuplicates();renderWrongIbans();renderReturned();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
   requestAnimationFrame(updateHhStickyHeaders);
@@ -3913,7 +3988,7 @@ async function quickRuleDialog(id){
 let hhRuleEdit=null;
 // Regel, die zu dieser Buchung gehört: gespeicherte Zuordnung, sonst die beste passende Regel mit derselben Kategorie
 function hhRuleOf(t){
- const h=householdData();if(hhOwnInfo(t.payerIban))return null;
+ const h=householdData();if(hhTxOwnInfo(t))return null;
  if(t.matchedRuleId){const x=h.rules.find(r=>r.id===t.matchedRuleId&&!r.draft);if(x)return x}
  if(!t.category||t.category==='Sonstige')return null;
  return h.rules.filter(r=>!r.draft&&r.enabled!==false&&r.category===t.category&&householdRuleMatchesTransaction(r,t)).sort((a,b)=>hhRuleScore(b)-hhRuleScore(a))[0]||null;
