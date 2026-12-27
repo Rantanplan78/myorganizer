@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 67</title>
+<title>MyOrganizer – Version 68</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1065,6 +1065,12 @@ html.mobile #status{left:12px;right:12px;max-width:none}
 html.mobile .hh-rule-form{padding:14px 12px;scroll-margin-top:84px}
 html.mobile .rf-field input,html.mobile .rf-field select{max-width:none}
 html.mobile .uiask .bar button{white-space:normal;min-width:0}
+/* Version 68: Fundstelle einer Lernregel */
+mark{padding:0 2px;border-radius:4px;background:#ffe08a;color:inherit;font-weight:700}
+.hit-rule{margin:0 0 12px!important;padding:9px 12px;border-radius:10px;background:var(--soft);overflow-wrap:anywhere}
+.hit-extra{display:block;margin-top:4px;font-size:13px;color:#46565e;overflow-wrap:anywhere}
+.uiask-body .hh-iban{white-space:normal}
+.uiask.qr .qr-item .l1,.uiask.qr .qr-item .l2{white-space:normal;overflow-wrap:anywhere}
 html.mobile .rf-actions{flex-direction:column;margin-bottom:56px}
 html.mobile .rf-actions button{width:100%;min-height:48px;margin:0;white-space:normal}
 html.mobile .master-rules.rule-form-open>:not(#hhRuleReturnBar):not(h2){display:none!important}
@@ -2492,8 +2498,47 @@ function txParties(t){
  return outgoing?{senderName:own.name,senderIban:own.iban,senderOwn:true,recipientName:cp.name,recipientIban:cp.iban,recipientOwn:!!ci,recipientInfo:ci,outgoing}
   :{senderName:cp.name,senderIban:cp.iban,senderOwn:!!ci,senderInfo:ci,recipientName:own.name,recipientIban:own.iban,recipientOwn:true,outgoing};
 }
-function partyHtml(name,iban,own,info){const n=String(name||'').trim(),i=String(iban||'').replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();if(!n&&!i)return '<span class="hh-why">–</span>';return `<div class="hh-party${own?' own':''}"><div class="n">${esc(n||'(ohne Name)')}</div>${i?`<div class="hh-iban">${esc(i)}</div>`:''}${info?`<div class="hh-own-badge${info.loan?' loan':''}">${info.loan?'Eigenes Konto · Baufinanzierung':'Eigenes Konto'}${!info.loan&&info.name&&info.name!=='Eigenes Konto'?': '+esc(info.name):''}</div>`:''}</div>`}
-function partyCells(t){const p=txParties(t);return `<td>${partyHtml(p.senderName,p.senderIban,p.senderOwn,p.senderInfo)}</td><td>${partyHtml(p.recipientName,p.recipientIban,p.recipientOwn,p.recipientInfo)}</td>`}
+function partyHtml(name,iban,own,info,hit={}){const n=String(name||'').trim(),i=String(iban||'').replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();if(!n&&!i)return '<span class="hh-why">–</span>';return `<div class="hh-party${own?' own':''}"><div class="n">${n&&hit.name?hit.name(n):esc(n||'(ohne Name)')}</div>${i?`<div class="hh-iban">${hit.iban?`<mark>${esc(i)}</mark>`:esc(i)}</div>`:''}${info?`<div class="hh-own-badge${info.loan?' loan':''}">${info.loan?'Eigenes Konto · Baufinanzierung':'Eigenes Konto'}${!info.loan&&info.name&&info.name!=='Eigenes Konto'?': '+esc(info.name):''}</div>`:''}</div>`}
+function partyCells(t,rule){const p=txParties(t),h=rule?ruleHits(rule,t):{};return `<td>${partyHtml(p.senderName,p.senderIban,p.senderOwn,p.senderInfo,h.sender)}</td><td>${partyHtml(p.recipientName,p.recipientIban,p.recipientOwn,p.recipientInfo,h.recipient)}</td>`}
+// ===== Version 68: zeigen, warum eine Lernregel auf eine Buchung passt =====
+// Fundstellen im Originaltext. Verglichen wird wie in normText: ohne Akzente, Groß-/Kleinschreibung und Satzzeichen.
+function findHits(text,query){
+ const q=normText(query);if(!q)return [];let n='';const at=[];
+ for(let i=0;i<text.length;i++){const c=text[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!c)continue;
+  for(const x of c.replace(/[^a-z0-9]/g,' ')){if(x===' '&&(!n||n.endsWith(' ')))continue;n+=x;at.push(i)}}
+ const out=[];for(let k=n.indexOf(q);k>=0;k=n.indexOf(q,k+q.length))out.push([at[k],at[k+q.length-1]+1]);return out;
+}
+function markHits(text,queries,max=0){
+ const hits=[];queries.flatMap(q=>findHits(text,q)).sort((a,b)=>a[0]-b[0]).forEach(h=>{const l=hits.at(-1);if(l&&h[0]<=l[1])l[1]=Math.max(l[1],h[1]);else hits.push([...h])});
+ // Langer Text: Ausschnitte um die Fundstellen (die ersten drei) statt nur des Anfangs
+ let parts=[[0,text.length]];
+ if(max&&text.length>max){parts=[];const pad=Math.max(20,Math.floor(max/3));
+  (hits.length?hits.slice(0,3).map(h=>[h[0]-pad,h[1]+pad]):[[0,max]]).forEach(([a,b])=>{a=Math.max(0,a);b=Math.min(text.length,b);if(a>0){const w=text.indexOf(' ',a);if(w>=0&&w<a+15)a=w+1}if(b<text.length){const w=text.lastIndexOf(' ',b);if(w>b-15)b=w}const l=parts.at(-1);if(l&&a<=l[1])l[1]=Math.max(b,l[1]);else parts.push([a,b])});
+  hits.forEach(h=>parts.forEach(t=>{if(h[0]<t[0]&&h[1]>t[0])t[0]=h[0];if(h[0]<t[1]&&h[1]>t[1])t[1]=h[1]}))}
+ return parts.map(([a,b])=>{let o=a>0?'… ':'',i=a;hits.forEach(h=>{if(h[0]>=a&&h[1]<=b){o+=esc(text.slice(i,h[0]))+'<mark>'+esc(text.slice(h[0],h[1]))+'</mark>';i=h[1]}});return o+esc(text.slice(i,b))+(b<text.length?' …':'')}).join(' ');
+}
+const ruleConds=r=>[[r.field,r.match],...(r.field2&&r.match2?[[r.field2,r.match2]]:[])];
+// Was an der Buchung zur Regel passt: je Seite Name/IBAN, Suchtexte im Buchungstext und nicht angezeigte Kennungen
+function ruleHits(rule,t){
+ const o={sender:{},recipient:{},text:[],ids:[]};if(!householdRuleMatchesTransaction({...rule,category:rule.category||'x'},t))return o;
+ const other=(Number(t.amount)||0)<0?'recipient':'sender',own=other==='sender'?'recipient':'sender',names={sender:[],recipient:[]};
+ ruleConds(rule).forEach(([f,m])=>{
+  if(['combined','purpose','bookingText'].includes(f))o.text.push(m);
+  else if(f==='senderName'||f==='recipientName'||f==='payerName')names[f==='payerName'?other:f.slice(0,-4)].push(m);
+  else if(f==='senderIban'||f==='recipientIban'||f==='payerIban'||f==='accountIban')o[f==='payerIban'?other:f==='accountIban'?own:f.slice(0,-4)].iban=true;
+  else o.ids.push([f,t[f]]);
+ });
+ for(const k in names)if(names[k].length)o[k].name=n=>markHits(n,names[k]);
+ return o;
+}
+// Buchungstext mit Fundstelle; Kennungen, die sonst nirgends stehen, als eigene Zeile
+function ruleTextHtml(rule,t,max=110){
+ const h=ruleHits(rule,t),clean=v=>String(v||'').replace(/\s+/g,' ').trim(),p=clean(t.purpose),b=clean(t.bookingText),all=[b,p].filter(Boolean).join(' ');
+ const only=h.text.length&&h.text.every(q=>findHits(p,q).length)?p:h.text.length?all:(p||b);
+ return markHits(only,h.text,max)+h.ids.map(([f,v])=>`<span class="hit-extra">${esc(hhFieldLabel(f))}: <mark>${esc(v)}</mark></span>`).join('')+
+  (householdRuleMatchesTransaction({...rule,category:rule.category||'x'},t)?'':'<span class="hit-extra">Passt nicht mehr zur geänderten Regel.</span>');
+}
+const ruleSentence=r=>`Die Regel sucht: ${ruleConds(r).map(([f,m],i)=>`${esc(hhFieldLabel(f))} ${(i?r.exact2:r.exact)?'ist genau':'enthält'} <mark>${esc(m)}</mark>`).join(' und ')}`;
 function partyMatch(name,iban,q){const qn=normText(q),qi=String(q).replace(/\s/g,'').toUpperCase();return normText(name||'').includes(qn)||(qi.length>=4&&String(iban||'').replace(/\s/g,'').toUpperCase().includes(qi))}
 function idsLine(t){const a=[];if(t.creditorId)a.push('Gläubiger-ID: '+esc(t.creditorId));if(t.mandateReference)a.push('Mandat: '+esc(t.mandateReference));return a.length?`<div class="hh-ids">${a.join(' · ')}</div>`:''}
 const fieldOpts=sel=>HH_RULE_FIELDS.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('');
@@ -3292,21 +3337,21 @@ document.addEventListener('click',async e=>{
  if(b.dataset.apDel){const r=h.rules.find(x=>x.id===b.dataset.apDel);if(!r)return;if(!await uiAsk(`Regel „${r.match}“ → ${r.category} löschen?`,'Ja, löschen','Nein'))return;h.rules=h.rules.filter(x=>x.id!==r.id);runRuleCheck();await persist();renderMasterSettings();status('Regel gelöscht.');return}
  if(b.dataset.apGoto){apCheck=null;renderMasterSettings();requestAnimationFrame(()=>{document.querySelector(`[data-rule-row="${CSS.escape(b.dataset.apGoto)}"]`)?.scrollIntoView({block:'center'})});return}
 });
-function impactListHtml(imp,max=4){
+function impactListHtml(imp,rule,max=4){
  const all=imp.out.slice().sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0)),n=all.length,rows=qrExpanded?all.slice(0,300):all.slice(0,max);
  if(!n)return '<p class="qr-ok">Es ändert sich keine vorhandene Buchung'+(imp.ids.size?` (${imp.ids.size} passen bereits).`:'.')+'</p>';
- const nm=s=>esc(String(s||'–').trim()||'–');
- return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName)} → ${nm(p.recipientName)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${esc(String(x.t.purpose||x.t.bookingText||'').replace(/\s+/g,' ').slice(0,90))}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${n-max} weitere Buchung(en) anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
+ const nm=(s,hit,iban)=>{const n=String(s||'').trim()||'–';return (hit.name?hit.name(n):esc(n))+(hit.iban?` <mark>${esc(iban)}</mark>`:'')};
+ return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t),hit=ruleHits(rule,x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName,hit.sender,p.senderIban)} → ${nm(p.recipientName,hit.recipient,p.recipientIban)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${ruleTextHtml(rule,x.t,90)}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${n-max} weitere Buchung(en) anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
 }
 // Version 67 (Wunsch Frank): Regeln werden sofort gespeichert. Gefragt wird nur, wenn schon zugeordnete Buchungen die Kategorie wechseln.
 const impactSwitches=imp=>imp.out.filter(x=>x.from!=='Sonstige');
-async function confirmSwitches(imp,yes,no){
+async function confirmSwitches(imp,rule,yes,no){
  const sw=impactSwitches(imp).sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0));if(!sw.length)return true;
- const open=imp.out.length-sw.length,html=`<p><b>${hhCount(sw.length)}</b> ${sw.length===1?'hat schon eine Kategorie und wechselt':'haben schon eine Kategorie und wechseln'} durch diese Regel:</p><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>bisher</th><th>neu</th></tr>${sw.slice(0,300).map(x=>`<tr><td>${dateDisplay(x.t.bookingDate)}</td>${partyCells(x.t)}<td>${esc(String(x.t.purpose||x.t.bookingText||'').slice(0,60))}</td><td>${eur(x.t.amount)}</td><td>${esc(x.from)}</td><td><b>${esc(x.to)}</b></td></tr>`).join('')}</table>${sw.length>300?'<p class="hint">Es werden die 300 betragshöchsten Buchungen gezeigt.</p>':''}${open?`<p class="hint">Außerdem ${open===1?'bekommt':'bekommen'} ${hhCount(open)} ohne Kategorie jetzt eine.</p>`:''}`;
+ const open=imp.out.length-sw.length,html=`<p><b>${hhCount(sw.length)}</b> ${sw.length===1?'hat schon eine Kategorie und wechselt':'haben schon eine Kategorie und wechseln'} durch diese Regel.</p><p class="hit-rule">${ruleSentence(rule)}</p><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>bisher</th><th>neu</th></tr>${sw.slice(0,300).map(x=>`<tr><td>${dateDisplay(x.t.bookingDate)}</td>${partyCells(x.t,rule)}<td>${ruleTextHtml(rule,x.t)}</td><td>${eur(x.t.amount)}</td><td>${esc(x.from)}</td><td><b>${esc(x.to)}</b></td></tr>`).join('')}</table>${sw.length>300?'<p class="hint">Es werden die 300 betragshöchsten Buchungen gezeigt.</p>':''}${open?`<p class="hint">Außerdem ${open===1?'bekommt':'bekommen'} ${hhCount(open)} ohne Kategorie jetzt eine.</p>`:''}`;
  return await uiPreview('Kategorie dieser Buchungen ändern?',html,[{label:yes,val:'yes',primary:true},{label:no,val:'no'}])==='yes';
 }
 async function applyRuleCategoryChange(rl,newCat){
- const before={...rl};rl.category=newCat;const imp=ruleImpact(rl),ch=await confirmSwitches(imp,'Ja, ändern','Nein, Regel nicht ändern')?'yes':'no';
+ const before={...rl};rl.category=newCat;const imp=ruleImpact(rl),ch=await confirmSwitches(imp,rl,'Ja, ändern','Nein, Regel nicht ändern')?'yes':'no';
  if(ch==='no'){Object.keys(rl).forEach(k=>delete rl[k]);Object.assign(rl,before);await persist();return false}
  rl.updatedAt=new Date().toISOString();if(ch==='yes')refreshExistingHouseholdAssignments('',rl,imp.ids);await persist();return true;
 }
@@ -3318,7 +3363,7 @@ async function quickRecipientRule(id){
  const bg=document.createElement('div');bg.className='uiask-back';
  qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>${who} als Lernregel</h3><div class="uiask-body"><p class="qr-lead">Alle Buchungen mit dem ${who} <b>${esc(payer)}</b> erhalten die gewählte Kategorie.</p><div class="qr-form one"><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Abbrechen</button><button type="button" data-d>Nicht mehr vorschlagen</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
  const impFor=cat=>{const rule={id:'__tmp',...base,field2:'',match2:'',category:cat,exact2:true,enabled:true,source:'manual',locked:true};h.rules.push(rule);try{return ruleImpact(rule)}finally{h.rules.pop()}};
- const upd=()=>{const cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');if(!cat){pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true})+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(cat);pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true,category:cat})+impactListHtml(imp)};
+ const upd=()=>{const cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');if(!cat){pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true})+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(cat);pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true,category:cat})+impactListHtml(imp,base)};
  const ok=await new Promise(res=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
   bg.querySelector('[data-y]').onclick=()=>{const c=bg.querySelector('#qrCat').value;if(!c){alert('Bitte zuerst eine Kategorie wählen.');return}done(c)};bg.querySelector('[data-n]').onclick=()=>done(false);bg.__upd=upd;bg.querySelector('#qrCat').onchange=upd;bg.querySelector('[data-d]').onclick=()=>{dismissParty(payer);persist();done(false);renderHousehold();status(`„${payer}“ wird nicht mehr als Regel vorgeschlagen. Rückgängig unter Lernregeln.`)};document.body.appendChild(bg);upd()});
  if(!ok)return;const cat=ok;
@@ -3538,7 +3583,7 @@ async function quickRuleDialog(id){
  qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Lernregel für diese Buchung</h3><div class="uiask-body"><p class="qr-lead">Ausgangsbuchung: <b>${esc(hhPayerLabel(tx))}</b> · ${esc(dateDisplay(tx.bookingDate||''))} · ${esc(eur(Number(tx.amount)||0))}</p><div class="qr-form"><label>Woran erkennen? <select id="qrFeat">${cands.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.label)} (${hhCount(c.total)})</option>`).join('')}</select><small id="qrNote"></small></label><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Ablehnen</button><button type="button" data-adj>Anpassen in Lernregeln</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
  const baseOf=()=>{const c=cands[+bg.querySelector('#qrFeat').value];return {field:c.field,match:c.match,exact:c.exact!==false,field2:'',match2:'',exact2:true,priority:rulePriority(tx,c.field,c.exact)}};
  const impFor=(base,cat)=>{const rule={id:'__tmp',...base,category:cat,enabled:true,source:'manual',locked:true};h.rules.push(rule);try{return ruleImpact(rule)}finally{h.rules.pop()}};
- const upd=()=>{const base=baseOf(),cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');bg.querySelector('#qrNote').textContent=cands[+bg.querySelector('#qrFeat').value].note;if(!cat){pv.innerHTML=reachHtml(base)+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(base,cat);pv.innerHTML=reachHtml({...base,category:cat})+impactListHtml(imp)};
+ const upd=()=>{const base=baseOf(),cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');bg.querySelector('#qrNote').textContent=cands[+bg.querySelector('#qrFeat').value].note;if(!cat){pv.innerHTML=reachHtml(base)+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(base,cat);pv.innerHTML=reachHtml({...base,category:cat})+impactListHtml(imp,base)};
  let adj=false;
  const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
   bg.querySelector('[data-y]').onclick=()=>{const c=bg.querySelector('#qrCat').value;if(!c){alert('Bitte zuerst eine Kategorie wählen.');return}done({cat:c,base:baseOf()})};
@@ -3589,7 +3634,7 @@ async function returnFromHhRule(applyRule,goNext){
   if(!rule||!String(rule.match||'').trim()||!rule.category||rule.category==='Sonstige'){alert(rule&&String(rule.match||'').trim()?'Bitte zuerst eine Kategorie wählen.':'Bitte zuerst den gesuchten Text eintragen.');return}
   {const d0=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
    if(!d0){const w={e:rule.enabled,d:rule.draft};rule.enabled=true;delete rule.draft;const imp=ruleImpact(rule);rule.enabled=w.e;if(w.d)rule.draft=true;
-    if(!await confirmSwitches(imp,'Ja, Regel speichern','Zurück'))return}}
+    if(!await confirmSwitches(imp,rule,'Ja, Regel speichern','Zurück'))return}}
   createSafetyBackupThrottled('vor-lernregel-aus-buchung');
   let eff=rule;const dupe=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
   if(dupe){if(dupe.category!==rule.category){const rp=await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupe.category}“.\n\nSoll sie auf „${rule.category}“ geändert werden? Doppelte Regeln werden nicht angelegt.`,'Ja, Kategorie ändern','Nein, behalten');if(rp)dupe.category=rule.category}h.rules=h.rules.filter(x=>x.id!==rule.id);eff=dupe;dupe.enabled=true;if((Number(rule.priority)||0)>(Number(dupe.priority)||0))dupe.priority=rule.priority;dupe.updatedAt=new Date().toISOString();status('Diese Lernregel gibt es bereits. Es wurde keine doppelte Regel angelegt.')}
@@ -3610,7 +3655,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.typeKind){c
 const hh0=householdData(),dupR=(f==='enabled'||r.draft||!String(r.match||'').trim())?null:hh0.rules.find(x=>x.id!==r.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(r));
 if(dupR){(async()=>{const same=dupR.category===r.category;const keepNew=same?false:await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupR.category}“. Soll sie durch diese Regel (Kategorie „${r.category}“) ersetzt werden?\n\nDoppelte Lernregeln sind nicht möglich.`,'Ja, ersetzen','Nein, neue Regel löschen');hh0.rules=hh0.rules.filter(x=>x.id!==(keepNew?dupR.id:r.id));status(same?'Diese Lernregel gibt es bereits. Die doppelte Regel wurde gelöscht.':(keepNew?'Die vorhandene gleiche Regel wurde ersetzt.':'Die neue Regel wurde nicht übernommen.'));persist();renderMasterSettings();renderHousehold()})();return}
 if(r.draft){persist();renderMasterSettings();renderHousehold()}
-else{(async()=>{const imp=ruleImpact(r),ch=await confirmSwitches(imp,'Ja, ändern','Nein, Änderung verwerfen')?'yes':'no';
+else{(async()=>{const imp=ruleImpact(r),ch=await confirmSwitches(imp,r,'Ja, ändern','Nein, Änderung verwerfen')?'yes':'no';
  if(ch==='no'){Object.keys(r).forEach(k=>delete r[k]);Object.assign(r,before);renderMasterSettings();status('Änderung der Lernregel verworfen.');return}
  let n=0;if(ch==='yes'){n=refreshExistingHouseholdAssignments('',r,imp.ids).applied}
  persist();renderMasterSettings();renderHousehold();status('Lernregel geändert.'+(ch==='yes'?` ${n} Buchung(en) überarbeitet.`:''))})()}
@@ -4393,6 +4438,11 @@ if(MOBILE)(()=>{
   new MutationObserver(alle).observe(document.body,{childList:true,subtree:true});alle();
 })();
 
+// Version 68: War die Seite am Handy versehentlich leicht vergrößert, ragte jedes Fenster über den Rand. Beim Öffnen gilt wieder die normale Größe.
+if(MOBILE)new MutationObserver(()=>{
+ const m=document.querySelector('meta[name=viewport]'),open=!!document.querySelector('body>.uiask-back'),was=m.content.includes(',maximum-scale=1');
+ if(open!==was)m.content=open?m.content+',maximum-scale=1':m.content.replace(',maximum-scale=1','');
+}).observe(document.body,{childList:true});
 </script>
 </body>
 </html>
