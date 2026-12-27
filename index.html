@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 74</title>
+<title>MyOrganizer – Version 75</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -3599,7 +3599,11 @@ function openBookingCount(){return householdData().transactions.reduce((n,t)=>n+
 function hhPayerLabel(tx){const P=txParties(tx);return P.outgoing?'Empfänger '+(P.recipientName||'unbekannt'):'Absender '+(P.senderName||'unbekannt')}
 // Zahlungsdienste stehen als Empfänger bei Einkäufen in ganz verschiedenen Läden. Der eigentliche Händler steckt im Buchungstext.
 const PAY_SERVICE=/\b(paypal|klarna|adyen|mollie|stripe|sumup|ratepay|riverty|unzer|nexi|worldline|zettle)\b/;
-const isPayService=tx=>PAY_SERVICE.test(normText(tx.payerName));
+// Kartenterminals setzen sich vor den Laden: „SumUp *Café“, „SumUp .Café“
+const TERMINAL=/^\s*(?:sum\s?up|i?zettle|sq|stripe)\s*[.*:_-]+\s*(?=\S)/i;
+const isPayService=tx=>PAY_SERVICE.test(normText(tx.payerName))&&!TERMINAL.test(tx.payerName);
+// Terminal davor und abgeschnittenen Rest dahinter („ - E“) weglassen, damit alle Buchungen des Ladens passen
+function shopName(v){const c=v.replace(TERMINAL,'').replace(/\s+-\s*\S{0,3}$/,'').trim();return normText(c).length>=3&&/[a-z]/i.test(c)?c:v}
 // Text für Zahlungsdienste: muss vor Regeln für den Zahlungsdienst selbst greifen (Name, IBAN, Gläubiger-ID)
 const PAY_TEXT_PRIORITY=1800;
 const rulePriority=(tx,field,exact)=>field==='combined'&&!exact&&tx&&isPayService(tx)?PAY_TEXT_PRIORITY:100;
@@ -3607,7 +3611,7 @@ function payMerchant(tx){
  if(!isPayService(tx))return '';
  const text=[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ');
  const m=text.match(/\bPP\s*\.\s*\d+\s*\.\s*PP\b[\s./]*(.+?)\s*,?\s*Ihre?\s*(?:E|Z|R|K)/i)||text.match(/\/\.\s+(.+?)\s*,?\s*Ihre?\s*(?:E|Z|R|K)/i)||text.match(/\bIhr\s+Einkauf\s+bei\s+([^,;/]+)/i)||text.match(/\bPP\s*\.\s*\d+\s*\.\s*PP\b[\s./]*([^,;/]+)/i);
- const name=m?m[1].replace(/^[\s.,/]+|[\s,/]+$/g,''):'',n=normText(name);
+ const name=m?shopName(m[1].replace(/^[\s.,/]+|[\s,/]+$/g,'')):'',n=normText(name);
  if(n.length<3||n.length>50||!/[a-z]/.test(n)||n.startsWith('ihr '))return '';
  // Kurze Namen stecken manchmal in anderen Wörtern (Otto in Lotto). Dann hilft „bei“ davor.
  const bei='bei '+name,inWord=householdData().transactions.some(t=>{const v=hhRuleValue(t,'combined');return v.includes(n)&&!(' '+v+' ').includes(' '+n+' ')});
@@ -3649,27 +3653,51 @@ let hhRuleReturnState=null;
 try{const saved=sessionStorage.getItem('myorganizer-hh-rule-return');if(saved)hhRuleReturnState=JSON.parse(saved)}catch(e){}
 function saveHhRuleReturnState(){try{if(hhRuleReturnState)sessionStorage.setItem('myorganizer-hh-rule-return',JSON.stringify(hhRuleReturnState));else sessionStorage.removeItem('myorganizer-hh-rule-return')}catch(e){}}
 const hhCount=n=>n===1?'1 Buchung':n.toLocaleString('de-DE')+' Buchungen';
+let ruleFormCands=[]; // zuletzt gezeigte Vorschläge samt Trefferzahl
+const ruleTextEmpty=r=>!String(r.match||'').trim(),ruleIsCand=(c,r)=>c.field===r.field&&normText(c.match)===normText(r.match);
+const ruleCurrent=(cands,r)=>cands.find(c=>ruleIsCand(c,r))||cands.find(c=>c.field===r.field&&!!c.exact===!!r.exact)||cands.find(c=>c.field===r.field);
+const ruleTextHint=r=>r.exact?'Muss genau übereinstimmen. Kürzt du ihn, genügt es, wenn er vorkommt.':'Es genügt, wenn dieser Text vorkommt.';
+// Inhalt einer Auswahlkarte. Wurde der Text geändert, zeigt die gewählte Karte den eigenen Text und dessen Trefferzahl.
+function ruleOptHtml(c,rule,reach){
+ const own=rule&&!ruleIsCand(c,rule),total=own?(reach?reach.total:0):c.total,open=own?(reach?reach.open:0):c.hits;
+ return `<b>${own?'Eigener Text: '+esc(rule.match||'…'):esc(c.label)}</b><small>${own?`Vorschlag war: ${esc(c.label)}. Antippen stellt ihn wieder her.`:esc(c.note)}</small><small>${hhCount(total)}${open?`, davon ${open.toLocaleString('de-DE')} ohne Kategorie`:''}</small>`;
+}
+function ruleReachText(rule,x){
+ if(!x)return 'Bitte einen Text eingeben.';if(!x.total)return '<b>Diese Regel passt auf keine vorhandene Buchung.</b>';
+ return `Diese Regel passt auf <b>${hhCount(x.total)}</b>.${x.locked?` ${x.locked===x.total?'Alle':x.locked.toLocaleString('de-DE')} davon hast du selbst zugeordnet, das bleibt so.`:''}`;
+}
 function renderHhRuleReturnBar(){
  const bar=$('#hhRuleReturnBar');if(!bar)return;const st=hhRuleReturnState,h=householdData(),rule=st&&h.rules.find(r=>r.id===st.draftId),tx=st&&h.transactions.find(x=>x.id===st.txId),on=!!(rule&&tx);
  bar.hidden=!on;bar.parentElement.classList.toggle('rule-form-open',on);if(!on)return;
  const text=[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),P=txParties(tx);
  $('#hhRuleReturnText').innerHTML=`<div><b>${esc((P.outgoing?P.recipientName:P.senderName)||'Ohne Namen')}</b><b>${esc(eur(Number(tx.amount)||0))}</b></div><small>${esc(dateDisplay(tx.bookingDate||''))}${text?' · '+esc(text.length>140?text.slice(0,140)+'…':text):''}</small>`;
- const cands=ruleCandidates(tx),same=c=>c.field===rule.field&&normText(c.match)===normText(rule.match),cur=cands.find(same)||cands.find(c=>c.field===rule.field&&!!c.exact===!!rule.exact)||cands.find(c=>c.field===rule.field);
- const opt=c=>`<button type="button" class="rf-opt${c===cur?' on':''}" role="radio" aria-checked="${c===cur}" data-hh-cand="${cands.indexOf(c)}"><i></i><span><b>${esc(c.label)}</b><small>${esc(c.note)}</small><small>${hhCount(c.total)}${c.hits?`, davon ${c.hits.toLocaleString('de-DE')} ohne Kategorie`:''}</small></span></button>`;
+ const cands=ruleCandidates(tx),x=ruleTextEmpty(rule)?null:ruleReach(rule),cur=ruleCurrent(cands,rule);
+ ruleFormCands=cands;
+ const opt=c=>`<button type="button" class="rf-opt${c===cur?' on':''}" role="radio" aria-checked="${c===cur}" data-hh-cand="${cands.indexOf(c)}"><i></i><span>${ruleOptHtml(c,c===cur?rule:null,x)}</span></button>`;
  const main=cands.filter(c=>!c.more),more=cands.filter(c=>c.more),textual=['combined','recipientName','senderName','payerName'].includes(rule.field);
- const x=String(rule.match||'').trim()?ruleReach(rule):null;
  $('#hhRuleCandidates').innerHTML=`<div class="rf-q">Woran soll die Buchung erkannt werden?</div><div role="radiogroup" aria-label="Erkennungsmerkmal"><div class="rf-opts">${main.map(opt).join('')}</div>${more.length?`<details class="rf-more"${!main.length||more.includes(cur)?' open':''}><summary>Weitere Möglichkeiten</summary><div class="rf-opts">${more.map(opt).join('')}</div></details>`:''}</div>
- ${textual?`<label class="rf-field">Gesuchter Text<input data-rf="match" value="${esc(rule.match)}"><small>${rule.exact?'Muss genau übereinstimmen. Kürzt du ihn, genügt es, wenn er vorkommt.':'Es genügt, wenn dieser Text vorkommt.'}</small></label>`:''}
+ ${textual?`<label class="rf-field">Gesuchter Text<input data-rf="match" value="${esc(rule.match)}"><small data-rf-hint>${ruleTextHint(rule)}</small></label>`:''}
  <label class="rf-field">Kategorie<select data-rf="category" data-cat-tx="${esc(tx.id)}"${rule.category==='Sonstige'?' class="needs"':''}><option value="Sonstige"${rule.category==='Sonstige'?' selected':''}>Bitte wählen …</option>${h.categories.filter(c=>c.name!=='Sonstige').map(c=>`<option value="${esc(c.name)}"${c.name===rule.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
- ${x?`<p class="rf-reach">${x.total?`Diese Regel passt auf <b>${hhCount(x.total)}</b>.${x.locked?` ${x.locked===x.total?'Alle':x.locked.toLocaleString('de-DE')} davon hast du selbst zugeordnet, das bleibt so.`:''}`:'<b>Diese Regel passt auf keine vorhandene Buchung.</b>'}</p>`:''}`;
+ <p class="rf-reach" aria-live="polite">${ruleReachText(rule,x)}</p>`;
  $('#bHhRuleSaveNext').hidden=!nextOpenTx(st.txId,st.origin);
 }
+function ruleFormState(){
+ const st=hhRuleReturnState;if(!st)return null;const h=householdData(),rule=h.rules.find(r=>r.id===st.draftId),tx=h.transactions.find(x=>x.id===st.txId);return rule&&tx?{rule,tx}:null;
+}
 document.addEventListener('change',e=>{
- const f=e.target.dataset&&e.target.dataset.rf;if(!f||!hhRuleReturnState)return;
- const h=householdData(),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId);if(!rule||!tx)return;
- if(f==='category')rule.category=e.target.value;
- else{rule.match=e.target.value.trim();rule.exact=ruleCandidates(tx,true).some(c=>c.field===rule.field&&c.exact&&normText(c.match)===normText(rule.match));rule.priority=rulePriority(tx,rule.field,rule.exact)}
- rule.updatedAt=new Date().toISOString();renderHhRuleReturnBar();
+ if(!e.target.dataset||e.target.dataset.rf!=='category')return;const s=ruleFormState();if(!s)return;
+ s.rule.category=e.target.value;s.rule.updatedAt=new Date().toISOString();renderHhRuleReturnBar();
+});
+// Version 75: Beim Tippen laufen Trefferzahl und gewählte Karte mit. Das Eingabefeld selbst bleibt unberührt, damit Tastatur und Schreibmarke stehen bleiben.
+let ruleTypeFrame=0;
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el.dataset||el.dataset.rf!=='match')return;const s=ruleFormState();if(!s)return;
+ const {rule,tx}=s;rule.match=el.value.trim();rule.exact=ruleCandidates(tx,true).some(c=>c.field===rule.field&&c.exact&&normText(c.match)===normText(rule.match));rule.priority=rulePriority(tx,rule.field,rule.exact);rule.updatedAt=new Date().toISOString();
+ cancelAnimationFrame(ruleTypeFrame);ruleTypeFrame=requestAnimationFrame(()=>{
+  const box=$('#hhRuleCandidates'),on=box.querySelector('.rf-opt.on'),x=ruleTextEmpty(rule)?null:ruleReach(rule);
+  box.querySelector('.rf-reach').innerHTML=ruleReachText(rule,x);box.querySelector('[data-rf-hint]').textContent=ruleTextHint(rule);
+  if(on){const c=ruleFormCands[+on.dataset.hhCand];if(c)on.querySelector('span').innerHTML=ruleOptHtml(c,rule,x)}
+ });
 });
 function draftRuleCandidate(tx){
  const examples=confirmedHouseholdExamples().filter(x=>x.id!==tx.id&&x.category&&x.category!=='Sonstige'),cands=ruleCandidates(tx,true);
