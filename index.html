@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 65</title>
+<title>MyOrganizer – Version 66</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -453,10 +453,6 @@ nav .navopen{background:#b45309}
 .hh-open-select{border-color:#d97706;background:#fff7ed}
 /* Lernregeln: Rückkehr-Leiste, Alternativen, Vorschläge */
 .hh-rule-return{position:sticky;top:8px;z-index:30;box-shadow:0 6px 18px #0f172a22}
-.hh-cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.hh-cand-btn{font-size:12px;padding:5px 9px;text-align:left;background:#fff}
-.hh-cand-btn span{color:var(--mute)}
-.hh-cand-btn.active{border-color:var(--acc);background:var(--soft);box-shadow:0 0 0 1px var(--acc) inset}
 .hh-prop{border:1px solid #f3d48a;border-left:4px solid #d97706;border-radius:11px;background:#fffbf2;padding:12px 14px;margin:0 0 14px}
 .hh-dup-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .hh-dup-item{border-top:1px solid #f1e3bd;margin-top:12px;padding-top:12px}
@@ -577,6 +573,7 @@ td .linkbtn[data-hh-kind]{font-variant-numeric:tabular-nums}
 .qr-form.one{grid-template-columns:1fr}
 .qr-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.03em;min-width:0}
 .qr-form select{width:100%;min-width:0;font-size:15px;font-weight:500;text-transform:none;letter-spacing:0;color:#0f172a;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.qr-form label small{font-size:13px;font-weight:400;text-transform:none;letter-spacing:0}
 .qr-form select:focus{outline:2px solid #0b647755;border-color:var(--acc)}
 .uiask.qr .hh-reach{margin:0 0 12px}
 .qr-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 6px;font-size:13px;font-weight:700;color:#334155}
@@ -1046,6 +1043,31 @@ html.mobile.typing .save-bar{display:none}
 /* Version 62: Nichts ragt am Handy seitlich über den Bildschirm hinaus */
 html.mobile,html.mobile body{overflow-x:clip}
 html.mobile #status{left:12px;right:12px;max-width:none}
+/* Version 66: Lernregel festlegen, alles in einem Kasten */
+.hh-rule-form{margin:10px 0 18px;padding:16px 18px;border:1px solid var(--soft2);border-left:4px solid var(--acc);border-radius:12px;background:var(--soft);scroll-margin-top:12px}
+.hh-rule-form h3{margin:0 0 8px}
+.rf-tx{padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+.rf-tx>div{display:flex;justify-content:space-between;gap:12px}.rf-tx>div b:last-child{white-space:nowrap}
+.rf-tx small{display:block;margin-top:2px;color:#46565e;font-size:13px;line-height:1.4}
+.rf-q{margin:16px 0 7px;font-weight:700}
+.rf-opts{display:grid;gap:8px}
+.rf-opt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:11px 12px;text-align:left;white-space:normal;background:#fff;border:1px solid var(--line);border-radius:10px}
+.rf-opt>i{width:18px;height:18px;margin-top:1px;border:2px solid #8a9aa2;border-radius:50%;background:#fff}
+.rf-opt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.rf-opt.on>i{border:6px solid var(--acc)}
+.rf-opt b,.rf-opt small{display:block;overflow-wrap:anywhere}.rf-opt small{margin-top:2px;color:#46565e;font-size:13px;font-weight:400;line-height:1.35}
+.rf-more{margin-top:8px}.rf-more>summary{padding:8px 0;cursor:pointer;color:var(--acc);font-weight:600}
+.rf-field{display:block;margin-top:16px;font-weight:700}
+.rf-field input,.rf-field select{display:block;width:100%;max-width:460px;min-width:0;margin-top:7px;font-size:16px;font-weight:400}
+.rf-field select.needs{border-color:#d97706;background:#fff7ed}
+.rf-field small{display:block;margin-top:4px;color:#46565e;font-size:13px;font-weight:400}
+.rf-reach{margin:16px 0 0;line-height:1.45}
+.rf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+html.mobile .hh-rule-form{padding:14px 12px;scroll-margin-top:84px}
+html.mobile .rf-field input,html.mobile .rf-field select{max-width:none}
+html.mobile .uiask .bar button{white-space:normal;min-width:0}
+html.mobile .rf-actions{flex-direction:column;margin-bottom:56px}
+html.mobile .rf-actions button{width:100%;min-height:48px;margin:0;white-space:normal}
+html.mobile .master-rules.rule-form-open>:not(#hhRuleReturnBar):not(h2){display:none!important}
 </style>
 </head>
 <body>
@@ -1302,7 +1324,12 @@ html.mobile #status{left:12px;right:12px;max-width:none}
   <h2 class="vh">Haushaltsbuch – Lernregeln</h2>
   <details class="help"><summary>Erklärung</summary><p class="hint">Regeln aus deinen Korrekturen werden hier angezeigt. Spezifische Kennungen wie IBAN, Gläubiger-ID oder Mandatsreferenz haben Vorrang. Buchungstext und Verwendungszweck werden als ein gemeinsames Erkennungsmerkmal behandelt. Bestehende manuelle Zuordnungen bleiben geschützt.</p></details>
   <div id="hhRuleEditBar" class="hh-rule-return" hidden><div style="min-width:0;flex:1 1 380px"><strong>Lernregel bearbeiten</strong><p id="hhRuleEditText" class="hint"></p></div><div class="hh-rule-return-actions"><button type="button" class="p" id="bHhRuleEditBack">‹ Zurück zur Buchung</button></div></div>
-  <div id="hhRuleReturnBar" class="hh-rule-return" hidden><div style="min-width:0;flex:1 1 380px"><strong id="hhRuleReturnTitle">Lernregel aus einer Buchung</strong><p id="hhRuleReturnText" class="hint"></p><div id="hhRuleCandidates" class="hh-cand"></div></div><div class="hh-rule-return-actions"><button type="button" id="bHhRuleCancelReturn">Abbrechen</button><button type="button" class="p" id="bHhRuleSaveNext">Speichern und nächste offene Buchung</button><button type="button" class="p" id="bHhRuleSaveReturn">Regel speichern und zurück zu Buchungen</button></div></div>
+  <div id="hhRuleReturnBar" class="hh-rule-form" hidden>
+    <h3>Lernregel festlegen</h3>
+    <div id="hhRuleReturnText" class="rf-tx"></div>
+    <div id="hhRuleCandidates"></div>
+    <div class="rf-actions"><button type="button" class="p" id="bHhRuleSaveReturn">Regel speichern</button><button type="button" id="bHhRuleSaveNext">Speichern und nächste offene Buchung</button><button type="button" id="bHhRuleCancelReturn">Abbrechen</button></div>
+  </div>
   <div id="hhAutoProp"></div>
   <div id="hhRuleDupes"></div>
   <details class="help hh-fieldhint"><summary>Was die Merkmale bedeuten</summary><p class="hint">Die Erkennungsmerkmale heißen wie die Spalten im Haushaltsbuch. „Empfänger“ und „Absender“ gelten nur für Ausgaben bzw. Einnahmen. „Absender oder Empfänger“ prüft die jeweils andere Seite der Buchung, also bei Ausgaben den Empfänger und bei Einnahmen den Absender. Das gilt auch für ältere Regeln.</p></details>
@@ -3376,7 +3403,7 @@ function renderMasterSettings(){
  if(view==='stamm-arten')$('#contractTypeManager').innerHTML=con.map((x,i)=>`<div class="master-row tp"><button data-type-move="con" data-index="${i}" data-delta="-1" title="Nach oben">↑</button><button data-type-move="con" data-index="${i}" data-delta="1" title="Nach unten">↓</button><input data-type-kind="con" data-index="${i}" value="${esc(x)}"><button data-type-del="con" data-index="${i}">Löschen</button></div>`).join('');
  const h=householdData();
  if(view==='stamm-kategorien')$('#hhCategoryManager').innerHTML=h.categories.map((c,i)=>`<div class="master-row cat"><button data-cat-move="${esc(c.id)}" data-delta="-1" title="Nach oben">↑</button><input data-cat-id="${esc(c.id)}" value="${esc(c.name)}"><select data-cat-kind="${esc(c.id)}" title="Interne Umbuchungen zählen weder als Einnahme noch als Ausgabe"><option value="auto"${['internal','refund','special','tax'].includes(c.kind)?'':' selected'}>Normal</option><option value="internal"${c.kind==='internal'?' selected':''}>Intern (Umbuchung)</option><option value="refund"${c.kind==='refund'?' selected':''}>Erstattung</option><option value="special"${c.kind==='special'?' selected':''}>Sondereinnahme</option><option value="tax"${c.kind==='tax'?' selected':''}>Steuer</option></select><button data-cat-move="${esc(c.id)}" data-delta="1" title="Nach unten">↓</button><button data-cat-del="${esc(c.id)}">Löschen</button></div>`).join('');
- if(view==='stamm-regeln')$('#hhRuleManager').innerHTML=(h.rules.length?RULE_HEAD:'')+filterHhRules(h.rules).map(r=>{
+ if(view==='stamm-regeln')$('#hhRuleManager').innerHTML=(h.rules.length?RULE_HEAD:'')+filterHhRules(h.rules).filter(r=>!(hhRuleReturnState&&r.id===hhRuleReturnState.draftId)).map(r=>{
   const currentMatches=h.transactions.filter(t=>householdRuleMatchesTransaction(r,t)).length;
   const legacySecond=!!(r.field2&&r.match2);
   const visibleField=legacySecond?'combined':(r.field==='purpose'||r.field==='bookingText'?'combined':r.field);
@@ -3407,17 +3434,44 @@ function dedupeHhRules(h){
 }
 function openBookingCount(){return householdData().transactions.reduce((n,t)=>n+(t.category==='Sonstige'?1:0),0)}
 function hhPayerLabel(tx){const P=txParties(tx);return P.outgoing?'Empfänger '+(P.recipientName||'unbekannt'):'Absender '+(P.senderName||'unbekannt')}
+// Zahlungsdienste stehen als Empfänger bei Einkäufen in ganz verschiedenen Läden. Der eigentliche Händler steckt im Buchungstext.
+const PAY_SERVICE=/\b(paypal|klarna|adyen|mollie|stripe|sumup|ratepay|riverty|unzer|nexi|worldline|zettle)\b/;
+const isPayService=tx=>PAY_SERVICE.test(normText(tx.payerName));
+// Text für Zahlungsdienste: muss vor Regeln für den Zahlungsdienst selbst greifen (Name, IBAN, Gläubiger-ID)
+const PAY_TEXT_PRIORITY=1800;
+const rulePriority=(tx,field,exact)=>field==='combined'&&!exact&&tx&&isPayService(tx)?PAY_TEXT_PRIORITY:100;
+function payMerchant(tx){
+ if(!isPayService(tx))return '';
+ const text=[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ');
+ const m=text.match(/\bPP\s*\.\s*\d+\s*\.\s*PP\b[\s./]*(.+?)\s*,?\s*Ihre?\s*(?:E|Z|R|K)/i)||text.match(/\/\.\s+(.+?)\s*,?\s*Ihre?\s*(?:E|Z|R|K)/i)||text.match(/\bIhr\s+Einkauf\s+bei\s+([^,;/]+)/i)||text.match(/\bPP\s*\.\s*\d+\s*\.\s*PP\b[\s./]*([^,;/]+)/i);
+ const name=m?m[1].replace(/^[\s.,/]+|[\s,/]+$/g,''):'',n=normText(name);
+ if(n.length<3||n.length>50||!/[a-z]/.test(n)||n.startsWith('ihr '))return '';
+ // Kurze Namen stecken manchmal in anderen Wörtern (Otto in Lotto). Dann hilft „bei“ davor.
+ const bei='bei '+name,inWord=householdData().transactions.some(t=>{const v=hhRuleValue(t,'combined');return v.includes(n)&&!(' '+v+' ').includes(' '+n+' ')});
+ return inWord&&hhRuleMatch(hhRuleValue(tx,'combined'),bei,false)?bei:name;
+}
 function ruleCandidates(tx,noHits){
- const out=[],mk=(field,match,label)=>{if(match)out.push({field,match,exact:true,label})},P=txParties(tx),side=P.outgoing?'recipient':'sender',sl=P.outgoing?'Empfänger':'Absender';
- mk(side+'Name',String(P[side+'Name']||'').trim(),sl+' – Name');
- mk(side+'Iban',String(P[side+'Iban']||'').replace(/\s/g,'').toUpperCase(),sl+' – IBAN');
- mk('payerName',String(tx.payerName||'').trim(),'Absender oder Empfänger – Name');
- mk('payerIban',String(tx.payerIban||'').replace(/\s/g,'').toUpperCase(),'Absender oder Empfänger – IBAN');
- mk('creditorId',String(tx.creditorId||'').trim(),'Gläubiger-ID');
- mk('mandateReference',String(tx.mandateReference||'').trim(),'Mandatsreferenz');
- mk('combined',[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),'Buchungstext / Verwendungszweck');
- if(!noHits){const all=householdData().transactions;out.forEach(c=>{const r={field:c.field,match:c.match,exact:true,category:'x'};let tot=0,op=0;all.forEach(x=>{if(householdRuleMatchesTransaction(r,x)){tot++;if(x.category==='Sonstige')op++}});c.total=tot;c.hits=op})}
- return out;
+ const P=txParties(tx),out=[],pay=isPayService(tx),dir=P.outgoing?'Ausgaben an':'Einnahmen von',who=P.outgoing?'Empfänger':'Absender',side=P.outgoing?'recipient':'sender';
+ const short=v=>v.length>60?v.slice(0,60)+'…':v,wide=pay?'Zahlungsdienst: trifft Einkäufe in ganz verschiedenen Läden':'';
+ const mk=(field,match,title,note,more,exact=true,shown=match)=>{if(match)out.push({field,match,exact,label:title+' '+short(shown),title,note,more:!!more})};
+ const name=String(P[side+'Name']||'').trim(),iban=String(P[side+'Iban']||'').replace(/\s/g,'').toUpperCase(),shop=payMerchant(tx);
+ mk('combined',shop,'Händler','Alle Buchungen, in deren Text dieser Name steht',false,false,shop.replace(/^bei /,''));
+ mk(side+'Name',name,who,wide||`Alle ${dir} diesen Namen`.replace('von diesen','von diesem'),!!shop);
+ mk(side+'Iban',iban,'IBAN',wide||`Alle ${dir} dieses Konto`.replace('von dieses','von diesem'),!!shop);
+ mk('payerName',String(tx.payerName||'').trim(),'Ausgaben und Einnahmen:','Beide Richtungen mit diesem Namen',true);
+ mk('payerIban',String(tx.payerIban||'').replace(/\s/g,'').toUpperCase(),'Ausgaben und Einnahmen:','Beide Richtungen mit diesem Konto',true);
+ mk('creditorId',String(tx.creditorId||'').trim(),'Gläubiger-ID',wide||'Alle Lastschriften dieses Unternehmens',true);
+ mk('mandateReference',String(tx.mandateReference||'').trim(),'Mandat',pay?wide:'Nur Lastschriften zu genau diesem Vertrag',true);
+ mk('combined',[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),'Genau dieser Text:','Nur Buchungen mit völlig gleichem Buchungstext',true);
+ if(noHits)return out;
+ const all=householdData().transactions;
+ out.forEach(c=>{const r={field:c.field,match:c.match,exact:c.exact,category:'x'};let tot=0,op=0;all.forEach(x=>{if(householdRuleMatchesTransaction(r,x)){tot++;if(x.category==='Sonstige')op++}});c.total=tot;c.hits=op});
+ // Beim Zahlungsdienst meinen IBAN, Gläubiger-ID und Mandat alle dasselbe: der Name genügt
+ if(pay&&name)return out.filter(c=>c.field===side+'Name'||c.field==='combined');
+ // Merkmale mit derselben Wirkung nicht doppelt anbieten; beide Richtungen nur, wenn es beide gibt
+ const base=f=>out.find(c=>c.field===f),same=(a,b)=>!!(a&&b&&a.total===b.total);
+ const sn=base(side+'Name'),si=base(side+'Iban');if(same(sn,si))si.more=true;
+ return out.filter(c=>!(c.field==='payerName'&&same(c,sn))&&!(c.field==='payerIban'&&same(c,si)));
 }
 function suggestRuleCategory(tx,c){
  const ex=confirmedHouseholdExamples().filter(x=>x.id!==tx.id&&!hhCategoryIsInternal(x.category)&&householdRuleMatchesTransaction({field:c.field,match:c.match,exact:c.exact,category:'x'},x));
@@ -3430,16 +3484,32 @@ function nextOpenTx(afterId,origin){
 let hhRuleReturnState=null;
 try{const saved=sessionStorage.getItem('myorganizer-hh-rule-return');if(saved)hhRuleReturnState=JSON.parse(saved)}catch(e){}
 function saveHhRuleReturnState(){try{if(hhRuleReturnState)sessionStorage.setItem('myorganizer-hh-rule-return',JSON.stringify(hhRuleReturnState));else sessionStorage.removeItem('myorganizer-hh-rule-return')}catch(e){}}
-function renderHhRuleReturnBar(){const bar=$('#hhRuleReturnBar');if(!bar)return;bar.hidden=!hhRuleReturnState;if(!hhRuleReturnState)return;
- const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),fromRules=hhRuleReturnState.origin==='rules';
- $('#hhRuleReturnTitle').textContent='Lernregel für eine Buchung prüfen';
- $('#hhRuleReturnText').textContent=`Ausgangsbuchung: ${hhRuleReturnState.payer||'Unbekannt'} · ${hhRuleReturnState.date||''} · ${hhRuleReturnState.amount||''}. ${rule&&rule.category==='Sonstige'?'Bitte noch eine Kategorie wählen. ':''}Prüfe Erkennungsmerkmal, Suchwert und Kategorie. Erst mit „Speichern“ wird die Regel aktiv.`;
- const cands=tx?ruleCandidates(tx):[];
- $('#hhRuleCandidates').innerHTML=cands.length?'<div class="hh-why" style="flex:1 1 100%"><b>Erkennungsmerkmal wählen:</b></div>'+cands.map((c,i)=>`<button type="button" class="hh-cand-btn${rule&&rule.field===c.field&&normText(rule.match)===normText(c.match)?' active':''}" data-hh-cand="${i}"><b>${esc(c.label)}</b>: ${esc(c.match.length>44?c.match.slice(0,44)+'…':c.match)}<span> · ${c.total} Buchung(en), ${c.hits} offen</span></button>`).join(''):'';
- $('#bHhRuleSaveReturn').textContent=fromRules?'Regel speichern':'Regel speichern und zurück zu Buchungen';
- $('#bHhRuleSaveNext').hidden=!nextOpenTx(hhRuleReturnState.txId,hhRuleReturnState.origin)}
+const hhCount=n=>n===1?'1 Buchung':n.toLocaleString('de-DE')+' Buchungen';
+function renderHhRuleReturnBar(){
+ const bar=$('#hhRuleReturnBar');if(!bar)return;const st=hhRuleReturnState,h=householdData(),rule=st&&h.rules.find(r=>r.id===st.draftId),tx=st&&h.transactions.find(x=>x.id===st.txId),on=!!(rule&&tx);
+ bar.hidden=!on;bar.parentElement.classList.toggle('rule-form-open',on);if(!on)return;
+ const text=[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),P=txParties(tx);
+ $('#hhRuleReturnText').innerHTML=`<div><b>${esc((P.outgoing?P.recipientName:P.senderName)||'Ohne Namen')}</b><b>${esc(eur(Number(tx.amount)||0))}</b></div><small>${esc(dateDisplay(tx.bookingDate||''))}${text?' · '+esc(text.length>140?text.slice(0,140)+'…':text):''}</small>`;
+ const cands=ruleCandidates(tx),same=c=>c.field===rule.field&&normText(c.match)===normText(rule.match),cur=cands.find(same)||cands.find(c=>c.field===rule.field&&!!c.exact===!!rule.exact)||cands.find(c=>c.field===rule.field);
+ const opt=c=>`<button type="button" class="rf-opt${c===cur?' on':''}" role="radio" aria-checked="${c===cur}" data-hh-cand="${cands.indexOf(c)}"><i></i><span><b>${esc(c.label)}</b><small>${esc(c.note)}</small><small>${hhCount(c.total)}${c.hits?`, davon ${c.hits.toLocaleString('de-DE')} ohne Kategorie`:''}</small></span></button>`;
+ const main=cands.filter(c=>!c.more),more=cands.filter(c=>c.more),textual=['combined','recipientName','senderName','payerName'].includes(rule.field);
+ const x=String(rule.match||'').trim()?ruleReach(rule):null;
+ $('#hhRuleCandidates').innerHTML=`<div class="rf-q">Woran soll die Buchung erkannt werden?</div><div role="radiogroup" aria-label="Erkennungsmerkmal"><div class="rf-opts">${main.map(opt).join('')}</div>${more.length?`<details class="rf-more"${!main.length||more.includes(cur)?' open':''}><summary>Weitere Möglichkeiten</summary><div class="rf-opts">${more.map(opt).join('')}</div></details>`:''}</div>
+ ${textual?`<label class="rf-field">Gesuchter Text<input data-rf="match" value="${esc(rule.match)}"><small>${rule.exact?'Muss genau übereinstimmen. Kürzt du ihn, genügt es, wenn er vorkommt.':'Es genügt, wenn dieser Text vorkommt.'}</small></label>`:''}
+ <label class="rf-field">Kategorie<select data-rf="category"${rule.category==='Sonstige'?' class="needs"':''}><option value="Sonstige"${rule.category==='Sonstige'?' selected':''}>Bitte wählen …</option>${h.categories.filter(c=>c.name!=='Sonstige').map(c=>`<option value="${esc(c.name)}"${c.name===rule.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ ${x?`<p class="rf-reach">${x.total?`Diese Regel passt auf <b>${hhCount(x.total)}</b>.${x.locked?` ${x.locked===x.total?'Alle':x.locked.toLocaleString('de-DE')} davon hast du selbst zugeordnet, das bleibt so.`:''}`:'<b>Diese Regel passt auf keine vorhandene Buchung.</b>'}</p>`:''}`;
+ $('#bHhRuleSaveNext').hidden=!nextOpenTx(st.txId,st.origin);
+}
+document.addEventListener('change',e=>{
+ const f=e.target.dataset&&e.target.dataset.rf;if(!f||!hhRuleReturnState)return;
+ const h=householdData(),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId);if(!rule||!tx)return;
+ if(f==='category')rule.category=e.target.value;
+ else{rule.match=e.target.value.trim();rule.exact=ruleCandidates(tx,true).some(c=>c.field===rule.field&&c.exact&&normText(c.match)===normText(rule.match));rule.priority=rulePriority(tx,rule.field,rule.exact)}
+ rule.updatedAt=new Date().toISOString();persist();renderHhRuleReturnBar();
+});
 function draftRuleCandidate(tx){
  const examples=confirmedHouseholdExamples().filter(x=>x.id!==tx.id&&x.category&&x.category!=='Sonstige'),cands=ruleCandidates(tx,true);
+ if(cands[0]&&cands[0].field==='combined'&&!cands[0].exact)return cands[0];
  for(const c of cands){const v=hhRuleValue(tx,c.field),cats=new Set(examples.filter(x=>hhRuleValue(x,c.field)===v).map(x=>x.category));if(cats.size<=1)return c}
  return cands[0]||{field:'combined',match:'',exact:false};
 }
@@ -3449,11 +3519,11 @@ async function openHhRuleForTransaction(id,presetCategory,chain){
  const keep=chain&&hhRuleReturnState?hhRuleReturnState:null,scroll=$('#hhBookingScroll');
  hhRuleReturnState=keep?{...keep,txId:id,payer:hhPayerLabel(tx),date:dateDisplay(tx.bookingDate||''),amount:eur(Number(tx.amount)||0),draftId:''}:{txId:id,origin:view==='stamm-regeln'?'rules':'bookings',scrollTop:scroll?.scrollTop||0,pageY:window.scrollY||0,filters:{...hhF},bookMonth:$('#hhBookMonth')?.value||'',bookYear:$('#hhBookYear')?.value||'',panel:'bookings',payer:hhPayerLabel(tx),date:dateDisplay(tx.bookingDate||''),amount:eur(Number(tx.amount)||0),draftId:''};
  const c=draftRuleCandidate(tx),idRule=newId('hhr'),category=presetCategory||tx.suggestedCategory||suggestRuleCategory(tx,c)||'Sonstige';
- h.rules.push({id:idRule,field:c.field,match:c.match,field2:'',match2:'',category,exact:c.exact,exact2:true,enabled:false,draft:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()});
+ h.rules.push({id:idRule,field:c.field,match:c.match,field2:'',match2:'',category,exact:c.exact,exact2:true,enabled:false,draft:true,source:'manual',priority:rulePriority(tx,c.field,c.exact),hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()});
  hhRuleReturnState.draftId=idRule;saveHhRuleReturnState();
  if(view==='stamm-regeln')renderMasterSettings();else showView('stamm-regeln');
  persist();
- requestAnimationFrame(()=>{document.querySelector(`[data-rule-row="${CSS.escape(idRule)}"]`)?.scrollIntoView({block:'center'})});
+ requestAnimationFrame(()=>$('#hhRuleReturnBar').scrollIntoView({block:'start',behavior:'instant'}));
 }
 
 async function quickRuleDialog(id){
@@ -3463,10 +3533,10 @@ async function quickRuleDialog(id){
  const dc=draftRuleCandidate(tx);let ci=Math.max(0,cands.findIndex(c=>c.field===dc.field&&c.match===dc.match));
  const preset=(tx.category&&tx.category!=='Sonstige'&&!hhCategoryIsInternal(tx.category))?tx.category:(tx.suggestedCategory||suggestRuleCategory(tx,cands[ci])||'');
  const bg=document.createElement('div');bg.className='uiask-back';
- qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Lernregel für diese Buchung</h3><div class="uiask-body"><p class="qr-lead">Ausgangsbuchung: <b>${esc(hhPayerLabel(tx))}</b> · ${esc(dateDisplay(tx.bookingDate||''))} · ${esc(eur(Number(tx.amount)||0))}</p><div class="qr-form"><label>Erkennungsmerkmal <select id="qrFeat">${cands.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.label)}: ${esc(c.match.length>46?c.match.slice(0,46)+'…':c.match)} (${c.total})</option>`).join('')}</select></label><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Ablehnen</button><button type="button" data-adj>Anpassen in Lernregeln</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
- const baseOf=()=>{const c=cands[+bg.querySelector('#qrFeat').value];return {field:c.field,match:c.match,exact:c.exact!==false,field2:'',match2:'',exact2:true}};
+ qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Lernregel für diese Buchung</h3><div class="uiask-body"><p class="qr-lead">Ausgangsbuchung: <b>${esc(hhPayerLabel(tx))}</b> · ${esc(dateDisplay(tx.bookingDate||''))} · ${esc(eur(Number(tx.amount)||0))}</p><div class="qr-form"><label>Woran erkennen? <select id="qrFeat">${cands.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.label)} (${hhCount(c.total)})</option>`).join('')}</select><small id="qrNote"></small></label><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Ablehnen</button><button type="button" data-adj>Anpassen in Lernregeln</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
+ const baseOf=()=>{const c=cands[+bg.querySelector('#qrFeat').value];return {field:c.field,match:c.match,exact:c.exact!==false,field2:'',match2:'',exact2:true,priority:rulePriority(tx,c.field,c.exact)}};
  const impFor=(base,cat)=>{const rule={id:'__tmp',...base,category:cat,enabled:true,source:'manual',locked:true};h.rules.push(rule);try{return ruleImpact(rule)}finally{h.rules.pop()}};
- const upd=()=>{const base=baseOf(),cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');if(!cat){pv.innerHTML=reachHtml(base)+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(base,cat);pv.innerHTML=reachHtml({...base,category:cat})+impactListHtml(imp)};
+ const upd=()=>{const base=baseOf(),cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');bg.querySelector('#qrNote').textContent=cands[+bg.querySelector('#qrFeat').value].note;if(!cat){pv.innerHTML=reachHtml(base)+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(base,cat);pv.innerHTML=reachHtml({...base,category:cat})+impactListHtml(imp)};
  let adj=false;
  const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
   bg.querySelector('[data-y]').onclick=()=>{const c=bg.querySelector('#qrCat').value;if(!c){alert('Bitte zuerst eine Kategorie wählen.');return}done({cat:c,base:baseOf()})};
@@ -3475,8 +3545,8 @@ async function quickRuleDialog(id){
  if(adj){openHhRuleForTransaction(id,bg.querySelector('#qrCat')?.value||'');return}
  if(!res)return;const {cat,base}=res;
  const dp=h.rules.find(x=>!x.draft&&hhRuleKey(x)===hhRuleKey({...base,category:cat}));let eff;
- if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine gleiche Regel mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;eff=dp}
- else{eff={id:newId('hhr'),...base,category:cat,enabled:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
+ if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine gleiche Regel mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;if(base.priority>(Number(dp.priority)||0))dp.priority=base.priority;eff=dp}
+ else{eff={id:newId('hhr'),...base,category:cat,enabled:true,source:'manual',hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
  createSafetyBackupThrottled('vor-lernregel-aus-buchung');const st=refreshExistingHouseholdAssignments('',eff);persist();renderHousehold();renderMasterSettings();
  status(`Lernregel gespeichert und angewendet: ${st.applied} Buchung(en) zugeordnet.`);
 }
@@ -3514,13 +3584,13 @@ async function returnFromHhRule(applyRule,goNext){
  const state=hhRuleReturnState;if(!state)return;
  const h=householdData(),rule=h.rules.find(r=>r.id===state.draftId);
  if(applyRule){
-  if(!rule||!String(rule.match||'').trim()||!rule.category||rule.category==='Sonstige'){alert('Bitte zuerst einen Suchwert eintragen und eine konkrete Kategorie auswählen.');return}
+  if(!rule||!String(rule.match||'').trim()||!rule.category||rule.category==='Sonstige'){alert(rule&&String(rule.match||'').trim()?'Bitte zuerst eine Kategorie wählen.':'Bitte zuerst den gesuchten Text eintragen.');return}
   {const d0=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
    if(!d0){const w={e:rule.enabled,d:rule.draft};rule.enabled=true;delete rule.draft;const imp=ruleImpact(rule);rule.enabled=w.e;if(w.d)rule.draft=true;
     if(imp.out.length){const ch=await uiPreview('Neue Lernregel: betroffene Buchungen',reachHtml(rule)+impactHtml(imp,'Mit dieser Regel werden '),[{label:'Regel annehmen: speichern und anwenden',val:'yes',primary:true},{label:'Regel nicht annehmen',val:'no'}]);if(ch!=='yes')return}}}
   createSafetyBackupThrottled('vor-lernregel-aus-buchung');
   let eff=rule;const dupe=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
-  if(dupe){if(dupe.category!==rule.category){const rp=await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupe.category}“.\n\nSoll sie auf „${rule.category}“ geändert werden? Doppelte Regeln werden nicht angelegt.`,'Ja, Kategorie ändern','Nein, behalten');if(rp)dupe.category=rule.category}h.rules=h.rules.filter(x=>x.id!==rule.id);eff=dupe;dupe.enabled=true;dupe.updatedAt=new Date().toISOString();status('Diese Lernregel gibt es bereits. Es wurde keine doppelte Regel angelegt.')}
+  if(dupe){if(dupe.category!==rule.category){const rp=await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupe.category}“.\n\nSoll sie auf „${rule.category}“ geändert werden? Doppelte Regeln werden nicht angelegt.`,'Ja, Kategorie ändern','Nein, behalten');if(rp)dupe.category=rule.category}h.rules=h.rules.filter(x=>x.id!==rule.id);eff=dupe;dupe.enabled=true;if((Number(rule.priority)||0)>(Number(dupe.priority)||0))dupe.priority=rule.priority;dupe.updatedAt=new Date().toISOString();status('Diese Lernregel gibt es bereits. Es wurde keine doppelte Regel angelegt.')}
   else{rule.enabled=true;delete rule.draft;rule.locked=true;rule.updatedAt=new Date().toISOString()}
   const stats=refreshExistingHouseholdAssignments('',eff);
   persist().then(ok=>{if(ok===false)status('Achtung: Die Lernregel wurde nur im Browser gespeichert, nicht in der Datei. Bitte Datei prüfen.')});
@@ -3532,7 +3602,7 @@ async function returnFromHhRule(applyRule,goNext){
 }
 document.addEventListener('click',async e=>{if(e.target.closest('#bHhDedupe')){const hh=householdData(),r=dedupeHhRules(hh);await persist();renderMasterSettings();status(r.removed+' doppelte Lernregel(n) gelöscht.'+(r.conflicts?' '+r.conflicts+' Konflikt(e) mit unterschiedlicher Kategorie bleiben zur Prüfung bestehen.':''));return}
  const b=e.target.closest('[data-hh-open-rule]');if(b){if(b.closest('#hhBody'))quickRuleDialog(b.dataset.hhOpenRule);else openHhRuleForTransaction(b.dataset.hhOpenRule);return}if(e.target.closest('#bHhRuleSaveNext')){returnFromHhRule(true,true);return}if(e.target.closest('#bHhRuleSaveReturn')){returnFromHhRule(true);return}if(e.target.closest('#bHhRuleCancelReturn')){returnFromHhRule(false);return}
- const cb=e.target.closest('[data-hh-cand]');if(cb&&hhRuleReturnState){const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),c=tx&&ruleCandidates(tx)[+cb.dataset.hhCand];if(rule&&c){rule.field=c.field;rule.match=c.match;rule.exact=c.exact;delete rule.field2;delete rule.match2;if(rule.category==='Sonstige')rule.category=suggestRuleCategory(tx,c)||'Sonstige';rule.updatedAt=new Date().toISOString();persist();renderMasterSettings()}}});
+ const cb=e.target.closest('[data-hh-cand]');if(cb&&hhRuleReturnState){const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),c=tx&&ruleCandidates(tx)[+cb.dataset.hhCand];if(rule&&c){rule.field=c.field;rule.match=c.match;rule.exact=c.exact;rule.priority=rulePriority(tx,c.field,c.exact);delete rule.field2;delete rule.match2;if(rule.category==='Sonstige')rule.category=suggestRuleCategory(tx,c)||'Sonstige';rule.updatedAt=new Date().toISOString();persist();renderHhRuleReturnBar()}}});
 
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.typeKind){const kind=t.dataset.typeKind,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],i=+t.dataset.index,v=t.value.trim();if(v&&!list.some((x,j)=>x===v&&j!==i)){const old=list[i];list[i]=v;st()[key]=list;(kind==='ins'?data.insurances:data.contracts).forEach(x=>{if(x.type===old)x.type=v});persist();renderMasterSettings()}}if(t.dataset.catId){const h=householdData(),c=h.categories.find(x=>x.id===t.dataset.catId),v=t.value.trim();if(c&&v){if(h.categories.some(x=>x.id!==c.id&&normText(x.name)===normText(v))){alert('Diese Kategorie gibt es bereits. Bitte einen anderen Namen wählen.');t.value=c.name;return}const old=c.name;c.name=v;h.transactions.forEach(x=>{if(x.category===old)x.category=v});h.rules.forEach(r=>{if(r.category===old)r.category=v});persist();renderMasterSettings();renderHousehold()}}if(t.dataset.catKind){const h=householdData(),c=h.categories.find(x=>x.id===t.dataset.catKind);if(c){if(c.kind==='internal'&&t.value!=='internal'&&!h.categories.some(x=>x.id!==c.id&&x.kind==='internal')){alert('Mindestens eine Kategorie muss als Intern gekennzeichnet bleiben.');t.value='internal';return}c.kind=t.value;persist();renderHousehold();renderMasterSettings()}}if(t.dataset.rule){const r=householdData().rules.find(x=>x.id===t.dataset.rule);if(r){const f=t.dataset.field;const before=JSON.parse(JSON.stringify(r));r[f]=f==='enabled'?!!t.checked:((f==='exact'||f==='exact2')?t.value==='true':t.value);if(f==='field'||f==='match'){delete r.field2;delete r.match2;delete r.exact2}if(f==='field'){const ex=ruleExampleTx(before),nv=ex&&ruleSearchValue(ex,r.field);if(nv){r.match=nv.match;r.exact=nv.exact}}r.source=r.source||'manual';r.updatedAt=new Date().toISOString();
 const hh0=householdData(),dupR=(f==='enabled'||r.draft||!String(r.match||'').trim())?null:hh0.rules.find(x=>x.id!==r.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(r));
