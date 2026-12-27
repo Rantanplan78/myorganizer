@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 81</title>
+<title>MyOrganizer – Version 82</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1164,6 +1164,7 @@ html.mobile.typing .upd-bar{display:none}
 <div data-view="fin-staende" hidden>
 <div class="sec">
   <h2 class="vh">Kontostände nach Monaten und Jahren</h2>
+  <div class="bar" id="kidLink" style="margin-bottom:14px" hidden><button type="button" id="bKidLink">Zustehendes Kapital ›</button></div>
   <div class="bar" style="margin-bottom:10px">
     <input id="newMonth" placeholder="MM.JJJJ" aria-label="Monat" style="width:110px">
     <button class="p" id="bAddMonth">Monat hinzufügen</button>
@@ -4435,11 +4436,12 @@ function hubTileList(h){
     {g:'Daten und Sicherung',v:'set-backup',t:'Datei und Sicherung',d:'JSON-Datei, Sicherungsordner, Wiederherstellung',n:handle?handle.name:'Keine Datei verbunden'},
     {g:'Daten und Sicherung',v:'set-docs',t:'Dokumentenablage',d:'Ordner für Anhänge zu Versicherungen und Verträgen',n:externalAttachmentCount()+' Dokumente'},
     {g:'Daten und Sicherung',v:'import',t:'Import',d:'Kontoauszüge und Kontostände einlesen',n:lastImportShort()}];
-  const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});if(p.id!=='eltern')out.push({v:'kinder@'+p.id,t:p.name+': Zustehendes Kapital',d:'Einkünfte und Geschenke des Kindes',n:''})});return out;
+  const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});});return out;
 }
 function hubTilesHtml(list){let g=null,out='';list.forEach(x=>{if(x.g&&x.g!==g){g=x.g;out+='<h3 class="hub-group">'+esc(g)+'</h3>'}out+=moduleTileHtml(x)});return out}
 function renderHub(h){const summary=$('#hubFinanceSummary');if(summary)summary.innerHTML=h==='hub-fin'?financeAccountOverviewHtml()+financeGrowthHtml():'';$('#hubTiles').innerHTML=hubTilesHtml(hubTileList(h).filter(x=>!(h==='hub-fin'&&data.accounts.length)))}
-function renderCrumb(v){const p=HUB_PARENT[v]||(v.includes('@')?'hub-fin':'');$('#crumb').innerHTML=p?'<button data-v="'+p+'">‹ Zurück zu '+esc(HUB_TITLE[p])+'</button>':''}
+function renderCrumb(v){if(v.startsWith('kinder@')){$('#crumb').innerHTML='<button data-v="staende@'+esc(v.split('@')[1])+'">‹ Zurück zu den Kontoständen</button>';return}const p=HUB_PARENT[v]||(v.includes('@')?'hub-fin':'');$('#crumb').innerHTML=p?'<button data-v="'+p+'">‹ Zurück zu '+esc(HUB_TITLE[p])+'</button>':''}
+$('#bKidLink').onclick=()=>showView('kinder@'+prof);
 document.addEventListener('click',e=>{const t=e.target.closest('.tile[data-v],#crumb [data-v],.fin-sum [data-v]');if(t)showView(t.dataset.v)});
 const pname=id=>(data.profiles.find(p=>p.id===id)||{name:id}).name;
 function financeSparkline(values){
@@ -4536,14 +4538,14 @@ function financeAccountOverviewHtml(){
  const groups=data.profiles.map(p=>{
   const rows=compute(p.id),last=rows.at(-1),firstYear=last?rows.find(r=>r.k.startsWith(last.k.slice(0,4))):null;
   const total=last?Number(last.total)||0:null,delta=last&&firstYear&&firstYear!==last?last.total-firstYear.total:null;
-  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit Jahresbeginn <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button>${p.id==='eltern'?'':`<button type="button" data-v="kinder@${esc(p.id)}">Zustehendes Kapital</button>`}</div></section>`;
+  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit Jahresbeginn <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
  }).join('');
  const known=new Set(data.profiles.map(p=>p.id)),extra=accounts.filter(a=>!known.has(a.group||'eltern')).length;
  return `<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
 }
 
 function buildTree(){
-  const fin=[];data.profiles.forEach(p=>{fin.push({v:'staende@'+p.id,label:'Kontostände – '+p.name});if(p.id!=='eltern')fin.push({v:'kinder@'+p.id,label:'Zustehendes Kapital – '+p.name})});
+  const fin=[];data.profiles.forEach(p=>{fin.push({v:'staende@'+p.id,label:'Kontostände – '+p.name});});
   return [
    {v:'home',label:'Start'},
    {key:'fin',label:'Finanzen',kids:fin},
@@ -4567,7 +4569,7 @@ function navHtml(nodes,depth){
     const pad=' style="padding-left:'+(10+depth*16)+'px"',icon='<span class="nav-symbol" aria-hidden="true">'+navIcon(n)+'</span>';
     if(n.kids){const key=n.key,o=!closed.has(key);
       const hub=HUB_OF_GROUP[key];return '<button class="grp'+(hub&&view===hub?' on':'')+'" data-mod="'+modOf(key)+'" data-grp="'+esc(key)+'"'+(hub?' data-hub="'+hub+'"':'')+' aria-expanded="'+o+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span></span><span data-toggle="'+esc(key)+'" title="Auf- oder zuklappen">'+(o?'▾':'▸')+'</span></button>'+(o?navHtml(n.kids,depth+1):'');}
-    const dot='';const oc=(n.v==='stamm-regeln'||n.v==='haushalt')?openBookingCount():0,openB=oc?'<i class="navcount navopen" title="'+oc+' Buchung(en) ohne Kategorie">'+oc+'</i>':'';const sc=n.v==='vers'?suggestionCount('ins'):(n.v==='vertr'?suggestionCount('con'):0),sugB=sc?'<i class="navsug" title="'+sc+' Vorschläge aus dem Haushaltsbuch">'+sc+'</i>':'';const cnt=n.v==='vers'?openActionCount(data.insurances):(n.v==='vertr'?openActionCount(data.contracts):0);const badge=cnt?'<i class="navcount" title="'+cnt+' Kündigungsfrist(en) beachten">'+cnt+'</i>':'';return '<button class="'+(depth?'kid':'grp')+(n.v===view?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+badge+sugB+openB+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
+    const dot='';const oc=(n.v==='stamm-regeln'||n.v==='haushalt')?openBookingCount():0,openB=oc?'<i class="navcount navopen" title="'+oc+' Buchung(en) ohne Kategorie">'+oc+'</i>':'';const sc=n.v==='vers'?suggestionCount('ins'):(n.v==='vertr'?suggestionCount('con'):0),sugB=sc?'<i class="navsug" title="'+sc+' Vorschläge aus dem Haushaltsbuch">'+sc+'</i>':'';const cnt=n.v==='vers'?openActionCount(data.insurances):(n.v==='vertr'?openActionCount(data.contracts):0);const badge=cnt?'<i class="navcount" title="'+cnt+' Kündigungsfrist(en) beachten">'+cnt+'</i>':'';return '<button class="'+(depth?'kid':'grp')+(n.v===view.replace(/^kinder@/,'staende@')?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+badge+sugB+openB+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
   }).join('');
 }
 function groupKeys(nodes,out){out=out||[];nodes.forEach(n=>{if(n.kids){out.push(n.key);groupKeys(n.kids,out)}});return out}
@@ -4597,6 +4599,8 @@ function showView(v){
   document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==key);
   document.querySelector('main').classList.toggle('wide',WIDE_VIEWS.has(key));
   document.querySelector('.app').classList.toggle('record-fullscreen',key==='vers'||key==='vertr');
+  // Zustehendes Kapital steht nicht im Menü, der Weg führt über die Kontostände des Kindes
+  $('#kidLink').hidden=!pid||pid==='eltern';
   updTitle();renderNav();applyNav();renderCrumb(v);if(v.startsWith('hub-'))renderHub(v);
   if(pid){if(v.startsWith('kinder@'))renderKids(pid);else render();}
   if(v==='set-backup')backupInfo();if(v==='set-docs')renderDocStorageInfo();if(v==='import')renderImport();if(v==='set-backup'){renderSafetyList();renderFileHandleInfo();renderStorageDiag()}if(v==='darlehen')renderLoan();if(v==='vers'){renderInsurance();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vers')renderInsurance()})}if(v==='vertr'){renderContracts();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vertr')renderContracts()})}if(v==='home')renderHome();if(v==='haushalt'){setHouseholdMainPanel(hhMainPanel,false);renderHousehold()}if(v.startsWith('stamm-'))renderMasterSettings();
