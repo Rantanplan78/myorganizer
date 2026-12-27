@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 87</title>
+<title>MyOrganizer – Version 88</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -524,6 +524,10 @@ nav .grp span[data-toggle]{margin-left:auto!important}
 .as-card.on{border-color:var(--acc)}
 .as-top{display:flex;gap:10px;font-weight:700;align-items:flex-start;cursor:pointer}.as-top input{flex:none;width:20px;height:20px;margin:1px 0 0}
 .as-top span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.as-top span:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.as-ai{margin:4px 0 12px!important}.as-ai .bar{margin-top:10px}
+.ai-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.ai-row input{flex:none;width:20px;height:20px;margin:1px 0 0}
+.ai-row span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.ai-row span:last-child{flex:none;color:#64748b;font-size:13px;white-space:nowrap}.ai-row small{display:block;color:#64748b}
+.uiask-body h4{margin:14px 0 4px}.uiask-body textarea{width:100%;font-size:16px}.ai-file{margin:0 0 10px}
 .as-part{display:block;margin:2px 0 0 30px;overflow-wrap:anywhere}
 .as-why{display:block;margin:2px 0 0 30px;font-size:12.5px;color:#64748b}
 .as-card>select{margin-top:10px;max-width:100%}html.mobile .as-card>select{width:100%}
@@ -3651,6 +3655,7 @@ function asGroups(){
    const own=p.past.filter(x=>x.own),e=asEvidence(own.length?own:p.past),topic=!parts&&b.key[0]==='r'?topicCategory(b.known):'';
    if(e.cat&&e.same>=Math.max(2,g.txs.length/20)){g.sure=e.cat;g.why=e.same===1?'Wie eine frühere Buchung':`Wie ${e.same.toLocaleString('de-DE')} frühere Buchungen`}
    else if(topic&&(!e.n||e.cat===topic)){g.sure=topic;g.why='Bekannter Händler'}
+   else{const c=(householdData().aiCats||{})[aiId(g)];if(c&&aiFits(g,c)){g.sure=c;g.why='Vorschlag der KI';g.ai=true}}
   }
  }
  list.sort((a,b)=>!!b.sure-!!a.sure||b.txs.length-a.txs.length||Math.abs(b.sum)-Math.abs(a.sum));
@@ -3703,6 +3708,7 @@ function renderAssign(){
  const first=shown.findIndex(g=>!g.sure);
  el.innerHTML=`<div class="as-head"><b>Offene Buchungen zuordnen</b><button type="button" data-as-close aria-label="Schließen">✕</button></div>
  <p class="hint">${hhCount(total)} in ${nf(list.length)} Gruppen nach Händler, Person oder Zweck.${sure.length?` Für ${hhCount(sure.reduce((n,g)=>n+g.txs.length,0))} gibt es schon einen Vorschlag.`:''}</p>
+ ${list.length?aiBoxHtml(list):''}
  ${asUndo?'<div class="bar"><button type="button" data-as-undo>↩ Letzte Zuordnung rückgängig</button></div>':''}`+
  (shown.length?shown.map((g,i)=>(i===0&&g.sure?'<h4>Mit Vorschlag: kurz prüfen, unten bestätigen</h4>':'')+(i===first?'<h4>Ohne Vorschlag: Kategorie wählen</h4>':'')+card(g,i)).join('')+
  `<div class="as-foot"><label><input type="checkbox" data-as-rules${asKeepRules?' checked':''}><span>Neue Buchungen künftig genauso zuordnen</span></label><button type="button" class="p" data-as-go></button><small>Ohne Haken bleibt eine Gruppe offen.</small></div>`:'<p class="hint">Alles erledigt: Es gibt keine offenen Buchungen mit Namen.</p>')+
@@ -3768,6 +3774,90 @@ document.addEventListener('click',async e=>{
   if(items.length){b.textContent='Wird zugeordnet …';await new Promise(r=>setTimeout(r,30))}
   try{if(items.length)await assignGroups(items,asKeepRules);el._list.forEach(g=>{if(!done.has(g.key)&&(g.sure||!items.length))asSkip.add(g.key)})}finally{renderAssign();top()}
  }
+});
+
+// ===== Version 88: Liste für eine KI erstellen und deren Zuordnungen als Vorschläge einlesen =====
+// Das Programm selbst sendet nichts. In die Liste kommen nur Name, Wörter aus dem Zweck, Richtung und Anzahl, nie Beträge, Datum, IBAN oder Nummern.
+function aiId(g){let a=2166136261,b=5381;for(const c of g.key){const x=c.charCodeAt(0);a=Math.imul(a^x,16777619);b=Math.imul(b,33)^x}return 'k'+(a>>>0).toString(36).padStart(7,'0')+(b>>>0).toString(36).padStart(7,'0').slice(-3)}
+const aiFits=(g,name)=>{const c=hhCategory(name);return !!c&&name!=='Sonstige'&&c.kind!=='internal'&&!(c.kind==='income'&&g.key[0]==='r')};
+const aiCategories=()=>householdData().categories.filter(c=>c.name!=='Sonstige'&&c.kind!=='internal').map(c=>c.name);
+const AI_FIRM=/\b(gmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|se|eg|ev|e v|inc|ltd|limited|llc|bv|b v|sarl|s a r l|sa|spa|srl|stiftung|verein|verband|stadt|gemeinde|markt|landkreis|landratsamt|amt|kasse|bank|sparkasse|schule|gymnasium|universitat|hochschule|akademie|kita|kindergarten|hort|versicherung|versicherungen|apotheke|praxis|klinik|klinikum|krankenhaus|restaurant|gasthof|gaststatte|hotel|cafe|pizzeria|baeckerei|backerei|metzgerei|tankstelle|autohaus|werkstatt|verlag|shop|store|online|service|services|com|de|net|eu|stadtwerke|energie|strom|telekom|fitness|sport|sportverein|club|reisen|touristik|immobilien|hausverwaltung|theater|museum|kino|drogerie|baumarkt|handel|international|deutschland|europe|bayern)\b|\w{3,}(amt|kasse|bank|schule|werke|markt|versicherung|verein|verband|apotheke|stiftung|zentrum|shop|verlag)\b/;
+const AI_NAMES=new Set('achim alexander alexandra alfred andrea andreas angela angelika anja anke anna anne annette anton antonia barbara bastian beate bernd bernhard bettina bianca birgit bjorn brigitte britta carina carl carola caroline christa christian christiane christina christine christoph claudia clara cornelia daniel daniela david dennis dieter dirk dominik doris eberhard elena elisabeth elke emil emma erika erna ernst erich eva fabian felix ferdinand florian frank franz franziska frieda friedrich gabi gabriele georg gerald gerd gerda gerhard gisela gunter guenter gunther guenther hanna hannah hannes hans harald heidi heike heiko heinrich heinz helga helmut hermann herbert holger horst hubert ina ines ingo ingrid irene iris jakob jan jana janina jens jessica joachim johanna johannes jonas jorg joerg josef julia julian jurgen juergen jutta kai karin karl karla katharina kathrin katja katrin kerstin kevin klaus konrad kurt lara lars laura lea lena leon leonie lisa lothar ludwig luisa lukas lutz manfred manuel manuela marc marcel marco marcus maria marie marina mario marion markus martin martina mathias matthias max maximilian melanie michael michaela miriam monika moritz nadine natalie nicole nina norbert olaf oliver oma opa otto patrick paul paula peter petra philipp rainer ralf ralph regina reinhard renate rene richard robert roland rolf rosa rudolf ruth sabine sabrina sandra sara sarah sascha sebastian silke silvia simon simone sofia sonja sophie stefan stefanie steffen stephan stephanie susanne sven svenja sybille tanja theresa thomas thorsten tim tina tobias tom torsten udo ulrich ulrike ursula ute uwe vanessa vera verena veronika victoria volker walter werner wilhelm wolfgang yvonne'.split(' '));
+// Im Zweifel privat: Ohne Zeichen für ein Unternehmen kommt der Name nur in die Liste, wenn der Nutzer ihn anhakt
+function aiPrivate(g){
+ if(g.known||g.base[2]==='#')return false;const n=normText(asName(g));if(AI_FIRM.test(n))return false;
+ if(n.split(' ').some(w=>AI_NAMES.has(w)))return true;if(g.shops.size&&!g.names.size)return false;
+ return !g.txs.some(t=>t.creditorId||/karten|girocard|\belv\d/i.test(t.bookingText+' '+t.purpose));
+}
+const aiClean=v=>String(v||'').replace(/\S*@\S*/g,' ').split(/[\s;|,"]+/).filter(w=>w&&!/\d.*\d.*\d/.test(w)&&!/^[A-Z]{2}\d{2}$/i.test(w)).join(' ').trim();
+function aiRow(g,people){
+ const name=aiClean(asName(g)),skip=new Set(normText(name+' '+g.label).split(' ')),cnt=new Map();
+ // Eigene Namen auch dann weglassen, wenn die Bank sie zerteilt hat
+ const own=k=>people.some(p=>p.includes(k)||k.includes(p));
+ g.txs.forEach(t=>{const seen=new Set();aiClean(t.purpose).split(/[^\p{L}\d]+/u).forEach(raw=>{const n=normText(raw);if(n.length<4||/\d/.test(n)||HH_STOP.has(n)||AS_NOISE.has(n)||skip.has(n)||seen.has(n)||AI_NAMES.has(n)||own(asFold(n)))return;seen.add(n);const e=cnt.get(n)||{raw,n:0};e.n++;cnt.set(n,e)})});
+ const min=g.txs.length>3?2:1,words=[...cnt.values()].filter(e=>e.n>=min).sort((a,b)=>b.n-a.n).slice(0,6).map(e=>e.raw);
+ return {id:aiId(g),name,words:[aiClean(g.label),...words].filter(Boolean).join(' '),out:g.key[0]==='r',n:g.txs.length,priv:aiPrivate(g)};
+}
+// „andere Zwecke“ und PayPal ohne Händler sagen einer KI nichts
+const aiOpen=list=>list.filter(g=>!g.sure&&!g.pay&&g.part!=='');
+function aiBoxHtml(list){
+ const n=aiOpen(list).length,k=list.filter(g=>g.ai).length;
+ return `<details class="fold as-ai"><summary>Mit KI zuordnen</summary><div><p class="hint">Liste ohne Beträge und IBANs einer KI geben, Antwort einlesen, Vorschläge bestätigen.</p><div class="bar">${n?`<button type="button" data-ai-out>1. Liste erstellen</button>`:''}<button type="button" data-ai-in>${n?'2. ':''}Antwort einlesen</button>${k?`<button type="button" data-ai-del>${zahl(k,'KI-Vorschlag','KI-Vorschläge')} entfernen</button>`:''}</div></div></details>`;
+}
+function aiText(rows){
+ return `MyOrganizer: Buchungen einer Kategorie zuordnen
+
+Aufgabe: Jede Zeile unten ist ein Händler oder Empfänger. Trage in die zweite Spalte genau eine Kategorie aus dieser Liste ein, in genau dieser Schreibweise:
+${aiCategories().join('; ')}
+
+Regeln:
+- Bist du unsicher, lass die Kategorie leer. Ein leeres Feld ist besser als eine falsche Kategorie.
+- Ändere die Kennung in der ersten Spalte nicht.
+- Antworte mit allen Zeilen im selben Format, getrennt durch Semikolon. Kennung und Kategorie genügen.
+
+Kennung;Kategorie;Richtung;Name;Wörter aus dem Verwendungszweck;Anzahl Buchungen
+${rows.map(r=>[r.id,'',r.out?'Ausgabe':'Eingang',r.name,r.words,r.n].join(';')).join('\n')}
+`;
+}
+async function aiExport(){
+ const people=[...(data.profiles||[]).map(p=>p.name),...(data.accounts||[]).map(a=>a.owner)].flatMap(v=>normText(v).split(' ')).filter(w=>w.length>2).map(asFold);
+ const rows=aiOpen(asGroups().list).map(g=>aiRow(g,people)).filter(r=>r.name),firm=rows.filter(r=>!r.priv),priv=rows.filter(r=>r.priv);
+ const row=r=>`<label class="ai-row"><input type="checkbox" data-ai-row="${r.id}"${r.priv?'':' checked'}><span><b>${esc(r.name)}</b>${r.words?`<small>${esc(r.words)}</small>`:''}</span><span>${r.out?'':'Eingang · '}${r.n}×</span></label>`;
+ const job=uiPreview('Liste für die KI',`<p>Genau das steht in der Liste, dazu die Namen deiner Kategorien. Nimm den Haken weg, was niemand sehen soll.</p>${firm.length?`<h4>Händler und Einrichtungen (${firm.length})</h4>${firm.map(row).join('')}`:''}${priv.length?`<details class="fold"${firm.length?'':' open'}><summary>Nicht dabei: ${zahl(priv.length,'Name','Namen')}, vielleicht privat</summary><div><p class="hint">Hake an, was ein Händler ist und mit in die Liste soll.</p>${priv.map(row).join('')}</div></details>`:''}`,[{label:'Als Datei speichern',val:'file',primary:true},{label:'Text kopieren',val:'copy'},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
+ const pick=await job;if(pick==='no')return;const on=new Set([...bg.querySelectorAll('[data-ai-row]:checked')].map(x=>x.dataset.aiRow)),out=rows.filter(r=>on.has(r.id));
+ if(!out.length){status('Es war nichts angehakt, deshalb gibt es keine Liste.');return}
+ const text=aiText(out);
+ if(pick==='copy')try{await navigator.clipboard.writeText(text);status(`${zahl(out.length,'Zeile','Zeilen')} kopiert. Füge den Text bei der KI ein.`);return}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MyOrganizer-KI-Liste-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+ status(`${zahl(out.length,'Zeile','Zeilen')} gespeichert als „${a.download}“.`);
+}
+// Liest „Kennung;Kategorie;…“, auch als Tabelle mit | oder Tab oder mit Text drumherum
+function aiParse(text){
+ const names=new Map(aiCategories().map(c=>[normText(c),c])),out=[];
+ for(const line of String(text).split(/\r?\n/)){
+  const id=(line.match(/\bk[0-9a-z]{10}\b/)||[])[0];if(!id)continue;const sep=[';','\t','|',','].find(x=>line.includes(x));
+  const cells=(sep?line.split(sep):[line]).map(c=>c.replace(/[*"`]/g,'').trim()),v=cells[cells.findIndex(c=>c.includes(id))+1]||'';
+  out.push({id,raw:v,cat:v?names.get(normText(v))||'':''});
+ }
+ return out;
+}
+async function aiImport(){
+ const job=uiPreview('Antwort der KI einlesen',`<p>Wähle die Datei mit der Antwort oder füge den Text ein.</p><div class="ai-file"><button type="button" data-ai-file>Datei wählen</button><input type="file" accept=".txt,.csv,.md,text/plain,text/csv" hidden></div><textarea rows="8" aria-label="Antwort der KI" placeholder="Hier einfügen"></textarea>`,[{label:'Vorschläge übernehmen',val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild,area=bg.querySelector('textarea'),inp=bg.querySelector('input');
+ bg.querySelector('[data-ai-file]').onclick=()=>inp.click();
+ inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);area.value=t};
+ if(await job!=='yes')return;
+ const found=aiParse(area.value);if(!found.length){await uiPreview('Nichts erkannt','<p>In dem Text steht keine Kennung aus deiner Liste. Die Antwort muss die erste Spalte unverändert enthalten.</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
+ const h=householdData(),groups=new Map(asGroups().list.map(g=>[aiId(g),g])),next={};let empty=0,gone=0,n=0;const bad=new Set(),take=new Set();
+ for(const [id,c] of Object.entries(h.aiCats||{}))if(groups.has(id))next[id]=c;
+ for(const x of found){const g=groups.get(x.id);if(!g){gone++;continue}if(!x.raw){empty++;continue}if(!x.cat||!aiFits(g,x.cat)){bad.add(x.raw);continue}next[x.id]=x.cat;if(!take.has(x.id)){take.add(x.id);n+=g.txs.length}}
+ if(take.size){h.aiCats=next;asSkip.clear();if(await persist()===false)return;renderAssign();$('#hhAssignPanel').scrollIntoView({block:'start',behavior:'instant'})}
+ const more=[empty&&`${zahl(empty,'Zeile hat','Zeilen haben')} keine Kategorie und ${empty===1?'bleibt':'bleiben'} offen.`,gone&&`${zahl(gone,'Zeile gehört','Zeilen gehören')} zu Buchungen, die nicht mehr offen sind.`,bad.size&&`Diese Kategorien gibt es bei dir nicht oder sie passen nicht zur Richtung: ${[...bad].slice(0,8).map(esc).join(', ')}${bad.size>8?' …':''}.`].filter(Boolean);
+ await uiPreview(take.size?'Vorschläge übernommen':'Keine Vorschläge übernommen',`${take.size?`<p><b>${zahl(take.size,'Gruppe','Gruppen')}</b> mit ${hhCount(n)} haben jetzt einen Vorschlag. Zugeordnet ist noch nichts: Prüfe die Vorschläge und bestätige sie unten auf jeder Seite.</p>`:''}${more.map(x=>`<p>${x}</p>`).join('')}`,[{label:'Verstanden',val:'ok',primary:true}]);
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest&&e.target.closest('#hhAssignPanel button');if(!b)return;
+ if(b.dataset.aiOut!==undefined)aiExport();else if(b.dataset.aiIn!==undefined)aiImport();
+ else if(b.dataset.aiDel!==undefined){if(!await uiAsk('Alle noch nicht bestätigten Vorschläge der KI entfernen? Schon zugeordnete Buchungen bleiben.','Entfernen','Abbrechen'))return;delete householdData().aiCats;await persist();renderAssign()}
 });
 
 // ===== Version 22: Auswirkungen von Regeländerungen anzeigen =====
