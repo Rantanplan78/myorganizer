@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 89</title>
+<title>MyOrganizer – Version 90</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -527,7 +527,7 @@ nav .grp span[data-toggle]{margin-left:auto!important}
 .as-ai{margin:4px 0 12px!important}.as-ai .bar{margin-top:10px}
 .ai-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.ai-row input{flex:none;width:20px;height:20px;margin:1px 0 0}
 .ai-row span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.ai-row span:last-child{flex:none;color:#64748b;font-size:13px;white-space:nowrap}.ai-row small{display:block;color:#64748b}
-.uiask-body h4{margin:14px 0 4px}.uiask-body textarea{width:100%;font-size:16px}.ai-file{margin:0 0 10px}
+.au-sec{margin:8px 0!important}.au-all{display:flex;gap:8px;margin:4px 0}.au-sec .ai-row small{overflow-wrap:anywhere}.uiask-body h4{margin:14px 0 4px}.uiask-body textarea{width:100%;font-size:16px}.ai-file{margin:0 0 10px}
 .as-part{display:block;margin:2px 0 0 30px;overflow-wrap:anywhere}
 .as-why{display:block;margin:2px 0 0 30px;font-size:12.5px;color:#64748b}
 .as-card>select{margin-top:10px;max-width:100%}html.mobile .as-card>select{width:100%}
@@ -1498,6 +1498,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
     <div id="hhRuleCandidates"></div>
     <div class="rf-actions"><button type="button" class="p" id="bHhRuleSaveReturn">Regel speichern</button><button type="button" id="bHhRuleSaveNext">Speichern und nächste offene Buchung</button><button type="button" id="bHhRuleCancelReturn">Abbrechen</button></div>
   </div>
+  <details class="fold as-ai" id="auBox"><summary>Alles prüfen lassen</summary><div><p class="hint">Liste ohne Beträge und IBANs erstellen, prüfen lassen, Korrekturen einlesen.</p><div class="bar"><button type="button" id="bAuOut">1. Liste erstellen</button><button type="button" id="bAuIn">2. Korrekturen einlesen</button></div></div></details>
   <div id="hhAutoProp"></div>
   <div id="hhRuleDupes"></div>
   <details class="help hh-fieldhint"><summary>Was die Merkmale bedeuten</summary><p class="hint">Die Erkennungsmerkmale heißen wie die Spalten im Haushaltsbuch. „Empfänger“ und „Absender“ gelten nur für Ausgaben bzw. Einnahmen. „Absender oder Empfänger“ prüft die jeweils andere Seite der Buchung, also bei Ausgaben den Empfänger und bei Einnahmen den Absender. Das gilt auch für ältere Regeln.</p></details>
@@ -1617,7 +1618,7 @@ function addSafetyCopy(reason,obj){
   safetyQueue=job.catch(()=>{});
   return job.catch(()=>false);
 }
-const SAFETY_LABEL={'vor-laden':'Vor dem Laden einer Datei','vor-wiederherstellung':'Vor dem Wiederherstellen','vor-backup-wiederherstellung':'Vor dem Wiederherstellen','vor-dateiverbindung':'Vor dem Verbinden der Datei','vor-dateiwechsel':'Vor dem Wechsel der Datei','vor-ueberschreiben-eigene':'Stand dieses Geräts bei zwei Fassungen','vor-ueberschreiben-datei':'Stand der Datei bei zwei Fassungen','vor-doppelte-entfernen':'Vor dem Entfernen doppelter Buchungen','vor-haushaltsbuch-import':'Vor einem Bankimport','vor-kontostands-import':'Vor einem Import von Kontoständen','vor-kategoriekorrektur':'Vor dem Ändern einer Kategorie','vor-erstattung':'Vor dem Verknüpfen einer Erstattung','vor-monatsloeschung':'Vor dem Löschen eines Monats','vor-kontoloeschung':'Vor dem Löschen eines Kontos','vor-darlehensloeschung':'Vor dem Löschen des Darlehens','vor-bereichsloeschung':'Vor dem Löschen eines Bereichs'};
+const SAFETY_LABEL={'vor-laden':'Vor dem Laden einer Datei','vor-wiederherstellung':'Vor dem Wiederherstellen','vor-backup-wiederherstellung':'Vor dem Wiederherstellen','vor-dateiverbindung':'Vor dem Verbinden der Datei','vor-dateiwechsel':'Vor dem Wechsel der Datei','vor-ueberschreiben-eigene':'Stand dieses Geräts bei zwei Fassungen','vor-ueberschreiben-datei':'Stand der Datei bei zwei Fassungen','vor-doppelte-entfernen':'Vor dem Entfernen doppelter Buchungen','vor-haushaltsbuch-import':'Vor einem Bankimport','vor-kontostands-import':'Vor einem Import von Kontoständen','vor-kategoriekorrektur':'Vor dem Ändern einer Kategorie','vor-erstattung':'Vor dem Verknüpfen einer Erstattung','vor-gesamtpruefung':'Vor den Korrekturen der Gesamtprüfung','vor-monatsloeschung':'Vor dem Löschen eines Monats','vor-kontoloeschung':'Vor dem Löschen eines Kontos','vor-darlehensloeschung':'Vor dem Löschen des Darlehens','vor-bereichsloeschung':'Vor dem Löschen eines Bereichs'};
 const safetyLabel=k=>SAFETY_LABEL[k]||(/dokument/.test(k)?'Vor einer Änderung an Dokumenten':/regel|zuordnung/.test(k)?'Vor einer automatischen Zuordnung':'Vor einer größeren Änderung');
 const safetyCount=t=>{const m=String(t||'').match(/(\d+) Buchungen/);return m?(+m[1]).toLocaleString('de-DE')+' Buchungen':''};
 let safetyAll=false;
@@ -3636,7 +3637,7 @@ function asSplit(b,people){
  const names=[...skip],own=k=>names.some(w=>w.startsWith(k)||w.length>6&&k.startsWith(w.slice(0,7))),cache=new Map(),isOwn=k=>{if(!cache.has(k))cache.set(k,own(k));return cache.get(k)};
  const count=new Map();for(const x of all)if(x.kind!=='shop')for(const k of new Set(asWords(x.t).map(w=>w.k)))if(!isOwn(k))count.set(k,(count.get(k)||0)+1);
  const min=Math.max(3,Math.ceil(n*.02)),parts=new Map();
- for(const x of all){const w=x.kind==='shop'?null:asWords(x.t).find(w=>(count.get(w.k)||0)>=min),k=x.kind==='shop'?'+paypal':w?w.k:'';x.w=w;let p=parts.get(k);if(!p){p={k,open:[],past:[]};parts.set(k,p)}(x.t.category==='Sonstige'?p.open:p.past).push(x)}
+ for(const x of all){const w=x.kind==='shop'?null:asWords(x.t).find(w=>(count.get(w.k)||0)>=min),k=x.kind==='shop'?'+paypal':w?w.k:'';x.w=w;let p=parts.get(k);if(!p){p={k,open:[],past:[]};parts.set(k,p)}(b.all||x.t.category==='Sonstige'?p.open:p.past).push(x)}
  // Zu kleine Teile gehören zu „andere Zwecke“
  const rest=parts.get('')||{k:'',open:[],past:[]};for(const [k,p] of parts)if(k&&k!=='+paypal'&&p.open.length+p.past.length<min){rest.open.push(...p.open);rest.past.push(...p.past);parts.delete(k)}
  if(rest.open.length+rest.past.length)parts.set('',rest);
@@ -3652,9 +3653,17 @@ function asEvidence(list){
  const c={};list.forEach(x=>c[x.t.category]=(c[x.t.category]||0)+1);const b=Object.entries(c).sort((a,d)=>d[1]-a[1])[0];
  return {n:list.length,same:b?b[1]:0,cat:b&&b[1]>=list.length*.9&&hhCategory(b[0])?b[0]:''};
 }
+function asBuild(b,p,parts){
+ const g={key:b.key+(parts?'|~'+p.k:''),base:b.key,known:b.known,name:b.open[0].name,names:new Map(),shops:new Map(),text:'',pay:false,part:parts?p.k:null,words:new Map(),label:'',txs:[],sum:0,sure:''};
+ for(const x of p.open){const t=x.t;
+  if(x.kind==='shop')g.shops.set(normText(x.name),t);else if(x.kind==='text')g.text=x.name;else{if(x.kind==='pay')g.pay=true;const r=String(t.payerName).trim();g.names.set(normText(r),r)}
+  if(x.w)g.words.set(x.w.n,(g.words.get(x.w.n)||0)+1);g.txs.push(t);g.sum+=Number(t.amount)||0}
+ if(parts)asPartLabel(g);return g;
+}
+const asPeople=()=>[...(data.profiles||[]).map(p=>p.name),...(data.accounts||[]).map(a=>a.owner)].flatMap(v=>normText(v).split(' ')).filter(w=>w.length>2).map(asFold);
 function asGroups(){
  const base=new Map(),list=[];let nameless=0;
- const people=[...(data.profiles||[]).map(p=>p.name),...(data.accounts||[]).map(a=>a.owner)].flatMap(v=>normText(v).split(' ')).filter(w=>w.length>2).map(asFold);
+ const people=asPeople();
  for(const t of householdData().transactions){
   const open=t.category==='Sonstige';if(open&&t.categoryConfirmed)continue;const x=asInfo(t);if(!x){if(open)nameless++;continue}
   if(!open&&hhCategoryIsInternal(t.category))continue;
@@ -3663,11 +3672,7 @@ function asGroups(){
  for(const b of base.values()){
   if(!b.open.length)continue;const parts=asSplit(b,people);
   for(const p of parts||[{open:b.open,past:b.past}]){
-   const g={key:b.key+(parts?'|~'+p.k:''),base:b.key,known:b.known,name:b.open[0].name,names:new Map(),shops:new Map(),text:'',pay:false,part:parts?p.k:null,words:new Map(),label:'',txs:[],sum:0,sure:''};
-   for(const x of p.open){const t=x.t;
-    if(x.kind==='shop')g.shops.set(normText(x.name),t);else if(x.kind==='text')g.text=x.name;else{if(x.kind==='pay')g.pay=true;const r=String(t.payerName).trim();g.names.set(normText(r),r)}
-    if(x.w)g.words.set(x.w.n,(g.words.get(x.w.n)||0)+1);g.txs.push(t);g.sum+=Number(t.amount)||0}
-   if(parts)asPartLabel(g);list.push(g);
+   const g=asBuild(b,p,parts);list.push(g);
    if(g.pay||parts&&!p.k)continue;
    // Wenige bisherige Buchungen genügen nicht für Hunderte offene: mindestens zwei und eine je zwanzig offene
    const own=p.past.filter(x=>x.own),e=asEvidence(own.length?own:p.past),topic=!parts&&b.key[0]==='r'?topicCategory(b.known):'';
@@ -3838,7 +3843,7 @@ ${rows.map(r=>[r.id,'',r.out?'Ausgabe':'Eingang',r.name,r.words,r.n].join(';')).
 `;
 }
 async function aiExport(){
- const people=[...(data.profiles||[]).map(p=>p.name),...(data.accounts||[]).map(a=>a.owner)].flatMap(v=>normText(v).split(' ')).filter(w=>w.length>2).map(asFold);
+ const people=asPeople();
  const rows=aiOpen(asGroups().list).map(g=>aiRow(g,people)).filter(r=>r.name),firm=rows.filter(r=>!r.priv),priv=rows.filter(r=>r.priv);
  const row=r=>`<label class="ai-row"><input type="checkbox" data-ai-row="${r.id}"${r.priv?'':' checked'}><span><b>${esc(r.name)}</b>${r.words?`<small>${esc(r.words)}</small>`:''}</span><span>${r.out?'':'Eingang · '}${r.n}×</span></label>`;
  const job=uiPreview('Liste für die KI',`<p>Genau das steht in der Liste, dazu die Namen deiner Kategorien. Nimm den Haken weg, was niemand sehen soll.</p>${firm.length?`<h4>Händler und Einrichtungen (${firm.length})</h4>${firm.map(row).join('')}`:''}${priv.length?`<details class="fold"${firm.length?'':' open'}><summary>Nicht dabei: ${zahl(priv.length,'Name','Namen')}, vielleicht privat</summary><div><p class="hint">Hake an, was ein Händler ist und mit in die Liste soll.</p>${priv.map(row).join('')}</div></details>`:''}`,[{label:'Als Datei speichern',val:'file',primary:true},{label:'Text kopieren',val:'copy'},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
@@ -3846,9 +3851,10 @@ async function aiExport(){
  if(!out.length){status('Es war nichts angehakt, deshalb gibt es keine Liste.');return}
  const text=aiText(out);
  if(pick==='copy')try{await navigator.clipboard.writeText(text);status(`${zahl(out.length,'Zeile','Zeilen')} kopiert. Füge den Text bei der KI ein.`);return}catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MyOrganizer-KI-Liste-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
- status(`${zahl(out.length,'Zeile','Zeilen')} gespeichert als „${a.download}“.`);
+ const name='MyOrganizer-KI-Liste-'+new Date().toISOString().slice(0,10)+'.txt';saveTextFile(name,text);
+ status(`${zahl(out.length,'Zeile','Zeilen')} gespeichert als „${name}“.`);
 }
+function saveTextFile(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 // Liest „Kennung;Kategorie;…“, auch als Tabelle mit | oder Tab oder mit Text drumherum
 function aiParse(text){
  const names=new Map(aiCategories().map(c=>[normText(c),c])),out=[];
@@ -3859,12 +3865,16 @@ function aiParse(text){
  }
  return out;
 }
-async function aiImport(){
- const job=uiPreview('Antwort der KI einlesen',`<p>Wähle die Datei mit der Antwort oder füge den Text ein.</p><div class="ai-file"><button type="button" data-ai-file>Datei wählen</button><input type="file" accept=".txt,.csv,.md,text/plain,text/csv" hidden></div><textarea rows="8" aria-label="Antwort der KI" placeholder="Hier einfügen"></textarea>`,[{label:'Vorschläge übernehmen',val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild,area=bg.querySelector('textarea'),inp=bg.querySelector('input');
+// Fragt nach einer Datei oder eingefügtem Text; null: abgebrochen
+async function askTextFile(title,what,yes){
+ const job=uiPreview(title,`<p>Wähle die Datei mit ${what} oder füge den Text ein.</p><div class="ai-file"><button type="button" data-ai-file>Datei wählen</button><input type="file" accept=".txt,.csv,.md,text/plain,text/csv" hidden></div><textarea rows="8" aria-label="Inhalt der Datei" placeholder="Hier einfügen"></textarea>`,[{label:yes,val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild,area=bg.querySelector('textarea'),inp=bg.querySelector('input');
  bg.querySelector('[data-ai-file]').onclick=()=>inp.click();
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);area.value=t};
- if(await job!=='yes')return;
- const found=aiParse(area.value);if(!found.length){await uiPreview('Nichts erkannt','<p>In dem Text steht keine Kennung aus deiner Liste. Die Antwort muss die erste Spalte unverändert enthalten.</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
+ return await job==='yes'?area.value:null;
+}
+async function aiImport(){
+ const text=await askTextFile('Antwort der KI einlesen','der Antwort','Vorschläge übernehmen');if(text===null)return;
+ const found=aiParse(text);if(!found.length){await uiPreview('Nichts erkannt','<p>In dem Text steht keine Kennung aus deiner Liste. Die Antwort muss die erste Spalte unverändert enthalten.</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
  const h=householdData(),groups=new Map(asGroups().list.map(g=>[aiId(g),g])),next={};let empty=0,gone=0,n=0;const bad=new Set(),take=new Set();
  for(const [id,c] of Object.entries(h.aiCats||{}))if(groups.has(id))next[id]=c;
  for(const x of found){const g=groups.get(x.id);if(!g){gone++;continue}if(!x.raw){empty++;continue}if(!x.cat||!aiFits(g,x.cat)){bad.add(x.raw);continue}next[x.id]=x.cat;if(!take.has(x.id)){take.add(x.id);n+=g.txs.length}}
@@ -3877,6 +3887,192 @@ document.addEventListener('click',async e=>{
  if(b.dataset.aiOut!==undefined)aiExport();else if(b.dataset.aiIn!==undefined)aiImport();
  else if(b.dataset.aiDel!==undefined){if(!await uiAsk('Alle noch nicht bestätigten Vorschläge der KI entfernen? Schon zugeordnete Buchungen bleiben.','Entfernen','Abbrechen'))return;delete householdData().aiCats;await persist();renderAssign()}
 });
+
+// ===== Version 90: Alle Buchungen, Kategorien und Lernregeln prüfen lassen =====
+// Das Programm sendet nichts. Die Liste nennt nie Beträge, genaue Tage, IBANs oder lange Nummern. Korrekturen gelten erst nach Vorschau und Bestätigung.
+const AU_FORMAT='myorganizer-korrektur';
+const auKind=t=>/^Geprüft/.test(t.categoryReason||'')?'P':t.categoryConfirmed===true||t.categorySource==='manual'?/als Gruppe/.test(t.categoryReason||'')?'G':'H':t.category==='Sonstige'?'O':'A';
+// Fest geregelt sind eigene Konten, Tilgung, Rückbuchungen und verknüpfte Erstattungen
+const auFixed=t=>hhReturnedTx(t)||!!t.refundFor||!!hhTxOwnInfo(t);
+// Gruppen hängen nicht von der Kategorie ab, damit die Kennungen auch nach weiteren Zuordnungen noch stimmen
+function auGroups(){
+ const base=new Map(),people=asPeople(),list=[];let fixed=0;
+ for(const t of householdData().transactions){
+  if(auFixed(t)){fixed++;continue}
+  const x=asInfo(t)||{key:((Number(t.amount)||0)<0?'r|':'s|')+'?',known:null,kind:'name',name:''};x.t=t;
+  let b=base.get(x.key);if(!b){b={key:x.key,known:x.known,open:[],past:[],all:true};base.set(x.key,b)}b.open.push(x)}
+ for(const b of base.values()){const parts=asSplit(b,people);for(const p of parts||[b]){const g=asBuild(b,p,parts);g.id=aiId(g);list.push(g)}}
+ list.sort((a,b)=>b.txs.length-a.txs.length);return {list,fixed,people};
+}
+const auCell=v=>String(v??'').replace(/[;\r\n]+/g,' ').trim();
+const auName=g=>g.base[2]==='?'?'(ohne Namen)':asName(g);
+function auMonths(txs,all){
+ const m=new Map();txs.forEach(t=>{const k=String(t.bookingDate||'').slice(0,7);if(k)m.set(k,(m.get(k)||0)+1)});const l=[...m.keys()].sort();
+ return l.length>24&&!all?`${l[0]} bis ${l.at(-1)}`:l.map(k=>k+(m.get(k)>1?'x'+m.get(k):'')).join(' ');
+}
+const auTally=l=>{const c={};l.forEach(v=>c[v]=(c[v]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+const AU_TRAVEL=/hotel|hostel|pension|gasthof|gastehaus|booking|airbnb|expedia|hrs|motel|ibis|novotel|mercure|marriott|hilton|resort|ferien|camping|reise|\bbahn\b|lufthansa|ryanair|eurowings/;
+// Eine Zeile je Händler und Zweck und je heutiger Kategorie
+function auGroupLines(g,people){
+ const by=new Map();g.txs.forEach(t=>{const l=by.get(t.category);if(l)l.push(t);else by.set(t.category,[t])});
+ return [...by].sort((a,b)=>b[1].length-a[1].length).map(([cat,txs])=>{
+  const r=aiRow({...g,txs},people),name=auName(g),words=r.words.split(' ').filter(w=>!AI_NAMES.has(normText(w))).join(' ');
+  return [g.id,cat,auTally(txs.map(auKind)).map(([k,n])=>k+n).join(' '),txs.length,auMonths(txs,AU_TRAVEL.test(normText(name))),r.out?'Ausgabe':'Eingang',g.base[2]==='?'?name:r.name,words].map(auCell).join(';')});
+}
+const auRuleId=r=>'r'+aiId({key:String(r.id)}).slice(1);
+function auRuleLines(shown,people){
+ const pub=[...new Set(shown.flatMap(g=>[...g.names.keys(),...g.shops.keys()]))].filter(Boolean),pubTx=new Map(shown.flatMap(g=>g.txs.map(t=>[t,g])));
+ const text=(field,match)=>{
+  if(!match)return '';if(RULE_ID_FIELDS.has(field))return '(Kennung verborgen)';const n=normText(match),w=n.split(' ');
+  if(w.some(x=>people.includes(asFold(x))))return '(privater Name)';
+  if(!AI_FIRM.test(n)&&!pub.includes(n)&&(w.some(x=>AI_NAMES.has(x))||field!=='combined'&&!knownShop(n)&&!pub.some(p=>p.includes(n))))return '(privater Name)';
+  return aiClean(match)||'(Nummer verborgen)'};
+ return householdData().rules.filter(r=>!r.draft).map(r=>{
+  const hit=householdData().transactions.filter(t=>householdRuleMatchesTransaction(r,t)),names=auTally(hit.filter(t=>pubTx.has(t)).map(t=>aiClean(auName(pubTx.get(t))))).slice(0,3).map(x=>x[0]);
+  return [auRuleId(r),r.category,r.enabled===false?'aus':'an',hhFieldLabel(r.field),r.exact?'exakt':'enthält',text(r.field,r.match),r.field2&&r.match2?`${hhFieldLabel(r.field2)} ${r.exact2?'exakt':'enthält'} ${text(r.field2,r.match2)}`:'',hit.length,hit.filter(t=>t.matchedRuleId===r.id).length,auTally(hit.map(t=>t.category)).slice(0,5).map(([c,n])=>c+'='+n).join(', '),names.join(', ')].map(auCell).join(';')});
+}
+function auText(shown,a,hidden){
+ const h=householdData(),tx=h.transactions,rules=h.rules.filter(r=>!r.draft);
+ return `MyOrganizer: Gesamtprüfung (Version 1)
+Erstellt: ${new Date().toISOString().slice(0,10)}
+Buchungen gesamt: ${tx.length}; davon in dieser Liste: ${shown.reduce((n,g)=>n+g.txs.length,0)}; fest geregelt (eigene Konten, Tilgung, Rückbuchung, verknüpfte Erstattung): ${a.fixed}; nicht dabei, weil vielleicht privat: ${hidden.reduce((n,g)=>n+g.txs.length,0)}
+
+[KATEGORIEN]
+Kategorie;Art;Buchungen;davon einzeln von Hand;Lernregeln;Zeitraum
+${h.categories.map(c=>{const l=tx.filter(t=>t.category===c.name),d=l.map(t=>String(t.bookingDate||'').slice(0,7)).filter(Boolean).sort();return [c.name,c.kind,l.length,l.filter(t=>auKind(t)==='H').length,rules.filter(r=>r.category===c.name).length,d.length?d[0]+' bis '+d.at(-1):''].map(auCell).join(';')}).join('\n')}
+
+[BUCHUNGEN]
+Herkunft: A = automatisch, G = als Gruppe bestätigt, H = einzeln von Hand, O = offen, P = nach einer Prüfung korrigiert
+Kennung;Kategorie;Herkunft;Anzahl;Monate;Richtung;Name;Wörter aus dem Verwendungszweck
+${shown.flatMap(g=>auGroupLines(g,a.people)).join('\n')}
+
+[LERNREGELN]
+Kennung;Kategorie;Status;Merkmal;Vergleich;Suchwert;zweite Bedingung;passende Buchungen;davon durch diese Regel zugeordnet;heutige Kategorien der passenden;häufigste Namen
+${auRuleLines(shown,a.people).join('\n')}
+`;
+}
+async function auExport(){
+ if(!householdData().transactions.length){status('Es gibt noch keine Buchungen.');return}
+ status('Liste wird vorbereitet …');await new Promise(r=>setTimeout(r,30));
+ const a=auGroups(),priv=g=>aiPrivate(g)||g.base[2]!=='#'&&normText(auName(g)).split(' ').some(w=>a.people.includes(asFold(w))),firm=[],hid=[];a.list.forEach(g=>(priv(g)?hid:firm).push(g));status('');
+ const cats=g=>auTally(g.txs.map(t=>t.category)).slice(0,3).map(x=>x[0]).join(', '),label=g=>[auName(g),g.label].filter(Boolean).join(' · ');
+ const row=on=>g=>`<label class="ai-row"><input type="checkbox" data-ai-row="${g.id}"${on?' checked':''}><span><b>${esc(label(g))}</b><small>${esc(cats(g))}</small></span><span>${g.key[0]==='r'?'':'Eingang · '}${g.txs.length}×</span></label>`;
+ const job=uiPreview('Liste für die Prüfung',`<p>In der Liste stehen Namen von Händlern und Einrichtungen, Wörter aus dem Verwendungszweck, Monate, Kategorien und Lernregeln. Beträge, genaue Tage, IBANs und lange Nummern fehlen.</p><p><b>Die Liste zeigt viel über euren Alltag.</b> Gib sie nur weiter, wo du das möchtest.</p>
+ ${firm.length?`<details class="fold au-sec"><summary>Dabei: ${zahl(firm.length,'Gruppe','Gruppen')}</summary><div><p class="hint">Nimm den Haken weg, was niemand sehen soll.</p>${firm.map(row(true)).join('')}</div></details>`:''}
+ ${hid.length?`<details class="fold au-sec"><summary>Nicht dabei: ${zahl(hid.length,'Gruppe','Gruppen')}, vielleicht privat</summary><div><p class="hint">Hake an, was mit geprüft werden soll.</p>${hid.map(row(false)).join('')}</div></details>`:''}`,[{label:'Als Datei speichern',val:'file',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
+ if(await job!=='file')return;const on=new Set([...bg.querySelectorAll('[data-ai-row]:checked')].map(x=>x.dataset.aiRow)),shown=a.list.filter(g=>on.has(g.id));
+ if(!shown.length){status('Es war nichts angehakt, deshalb gibt es keine Liste.');return}
+ status('Liste wird erstellt …');await new Promise(r=>setTimeout(r,30));
+ const name='MyOrganizer-Gesamtpruefung-'+new Date().toISOString().slice(0,10)+'.txt';saveTextFile(name,auText(shown,a,a.list.filter(g=>!on.has(g.id))));status(`Gespeichert als „${name}“.`);
+}
+// Korrekturdatei: {"format":"myorganizer-korrektur",
+//  "kategorien":[{"neu":"Name","art":"expense"},{"von":"Alt","zu":"Neu oder vorhanden"},{"loeschen":"Name"}],
+//  "buchungen":[{"id":"k…","von":"heutige Kategorie","zu":"Kategorie","monate":["2026-08"],"wort":"optional"}],
+//  "regeln":[{"id":"r…","loeschen":true},{"id":"r…","zu":"Kategorie","suchwert":"…","exakt":false,"aktiv":true},{"neu":{"merkmal":"recipientName","suchwert":"…","exakt":false,"merkmal2":"","suchwert2":"","exakt2":false},"zu":"Kategorie"}]}
+function auParse(text){
+ let d;try{d=JSON.parse(firstJson(String(text).replace(/^\uFEFF/,'')))}catch(e){return null}
+ if(!d||d.format!==AU_FORMAT)return null;const l=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+ return {kategorien:l(d.kategorien),buchungen:l(d.buchungen),regeln:l(d.regeln)};
+}
+// Welche Buchungen meint die Datei? Nur solche, die noch die erwartete Kategorie haben.
+function auRows(d){
+ const groups=new Map(auGroups().list.map(g=>[g.id,g])),seen=new Set(),rows=[];let gone=0;
+ for(const x of d.buchungen){
+  const g=groups.get(x.id),word=normText(x.wort||''),mon=Array.isArray(x.monate)?new Set(x.monate):null,to=String(x.zu||'');
+  const txs=g?g.txs.filter(t=>!seen.has(t)&&t.category===x.von&&(!mon||mon.has(String(t.bookingDate||'').slice(0,7)))&&(!word||normText([t.purpose,t.bookingText].join(' ')).includes(word))):[];
+  if(!txs.length){gone++;continue}
+  const by={auto:[],group:[],hand:[]};txs.forEach(t=>{seen.add(t);const k=auKind(t);by[k==='H'?'hand':k==='G'||k==='P'?'group':'auto'].push(t)});
+  for(const kind of ['auto','group','hand'])if(by[kind].length)rows.push({key:rows.length,kind,from:x.von,to,txs:by[kind],out:g.key[0]==='r',label:[auName(g),g.label,mon?[...mon].join(', '):''].filter(Boolean).join(' · ')});
+ }
+ return {rows,gone};
+}
+// Rechnet alles an einer Kopie durch. Was die Vorschau zeigt, ist damit genau das, was später gilt.
+function auSimulate(d,rows,off){
+ const h0=householdData(),h=structuredClone(h0),byId=new Map(h.transactions.map(t=>[t.id,t])),notes=[],cats=[],rules=[],fail=(what,why)=>notes.push(`${what}: ${why}`),moved=new Map();
+ const reset=()=>{ownIbanCache=null;hhKinds=null;hhFreq=null;hhFreqTried=new WeakSet()};
+ hhDone.add(h);data.householdBook=h;reset();
+ try{
+  const til=hhLoanName(h),fixedCat=n=>n==='Sonstige'||n===til||hhCategoryIsInternal(n),now=new Date().toISOString();
+  const add=(name,kind)=>h.categories.push({id:newId('hhc'),name,kind:['income','expense','both','refund','special','tax'].includes(kind)?kind:'expense',order:h.categories.length});
+  for(const k of d.kategorien){
+   if(k.neu){const name=String(k.neu).trim();if(!name||h.categories.some(c=>normText(c.name)===normText(name)))continue;add(name,k.art);cats.push(`Neu: ${name}`)}
+   else if(k.von&&k.zu){
+    const c=hhCategory(k.von),to=String(k.zu).trim(),t=h.categories.find(x=>x!==c&&normText(x.name)===normText(to));if(!c){fail(k.von,'Diese Kategorie gibt es nicht mehr.');continue}
+    if(!to||c===t||c.name===to)continue;if(fixedCat(c.name)||t&&hhCategoryIsInternal(t.name)){fail(k.von,'Diese Kategorie hat eine feste Aufgabe und bleibt.');continue}
+    const old=c.name,next=t?t.name:to;let n=0;
+    h.transactions.forEach(x=>{if(x.category===old){x.category=next;n++}if(x.suggestedCategory===old)x.suggestedCategory=next});h.rules.forEach(r=>{if(r.category===old)r.category=next});
+    for(const id in h.aiCats||{})if(h.aiCats[id]===old)h.aiCats[id]=next;
+    if(t)h.categories=h.categories.filter(x=>x!==c);else c.name=next;for(const [a,b] of moved)if(b===old)moved.set(a,next);moved.set(old,next);
+    cats.push(`${old} → ${next} (${t?'zusammengelegt':'umbenannt'}, ${hhCount(n)})`)}
+  }
+  const touched=new Set(),live=[];
+  for(const x of d.regeln){
+   const cat=x.zu===undefined?null:String(x.zu);if(cat!==null&&(!hhCategory(cat)||cat==='Sonstige')){fail(cat||'Regel','Diese Kategorie gibt es nicht, die Regel bleibt unverändert.');continue}
+   if(x.neu){
+    const q=x.neu,okField=f=>HH_RULE_FIELDS.some(y=>y[0]===f);if(!cat||!okField(q.merkmal)||normText(q.suchwert).length<3||q.suchwert2&&!okField(q.merkmal2)){fail(q.suchwert||'Neue Regel','Die Angaben sind unvollständig.');continue}
+    const r={id:newId('hhr'),field:q.merkmal,match:String(q.suchwert).trim(),field2:q.suchwert2?q.merkmal2:'',match2:q.suchwert2?String(q.suchwert2).trim():'',category:cat,exact:!!q.exakt,exact2:!!q.exakt2,enabled:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:now};
+    if(r.field==='combined'&&!r.exact&&h.transactions.some(t=>isPayService(t)&&householdRuleMatchesTransaction(r,t)))r.priority=PAY_TEXT_PRIORITY;
+    const dupe=h.rules.find(y=>!y.draft&&hhRuleKey(y)===hhRuleKey(r));
+    if(dupe){if(dupe.category===cat&&dupe.enabled!==false)continue;rules.push(`Geändert: ${dupe.match}: ${dupe.category} → ${cat}`);Object.assign(dupe,{category:cat,enabled:true,updatedAt:now});touched.add(dupe.id);live.push(dupe);continue}
+    h.rules.push(r);live.push(r);touched.add(r.id);rules.push(`Neu: ${hhFieldLabel(r.field)} „${r.match}“${r.match2?` und „${r.match2}“`:''} → ${cat}`);continue}
+   const r=h.rules.find(y=>!y.draft&&auRuleId(y)===x.id);if(!r){fail('Eine Lernregel','Sie ist nicht mehr vorhanden.');continue}
+   touched.add(r.id);if(x.loeschen){h.rules=h.rules.filter(y=>y!==r);rules.push(`Gelöscht: ${r.match}${r.match2?' + '+r.match2:''} → ${r.category}`);continue}
+   const was=`${r.match} → ${r.category}`;if(cat)r.category=cat;if(normText(x.suchwert||''))r.match=String(x.suchwert).trim();if(typeof x.exakt==='boolean')r.exact=x.exakt;if(typeof x.aktiv==='boolean')r.enabled=x.aktiv;
+   r.updatedAt=now;live.push(r);rules.push(`Geändert: ${was}, jetzt ${r.match} → ${r.category}${r.enabled===false?' (aus)':''}`);
+  }
+  const dd=dedupeHhRules(h);if(dd.removed)rules.push(`${zahl(dd.removed,'doppelte Regel','doppelte Regeln')} gelöscht`);
+  // Beste Regel anwenden; ohne passende Regel bleibt die Buchung, wie sie ist
+  const byRule=t=>{if(!h.rules.some(r=>r.enabled!==false&&householdRuleMatchesTransaction(r,t)))return null;const c=classifyHousehold(t);return c.ruleId?c:null};
+  const setRule=(t,c)=>Object.assign(t,{category:c.category,categoryReason:c.reason,categoryConfidence:'high',categorySource:'rule',categoryConfirmed:false,matchedRuleId:c.ruleId,suggestedCategory:'',suggestionReason:''});
+  const inRow=new Set(rows.flatMap(r=>r.txs.map(t=>t.id)));
+  for(const t of h.transactions){
+   if(inRow.has(t.id)||t.categoryConfirmed===true||t.categorySource==='manual'||auFixed(t))continue;
+   if(!touched.has(t.matchedRuleId)&&!live.some(r=>r.enabled!==false&&householdRuleMatchesTransaction(r,t)))continue;const c=byRule(t);if(c)setRule(t,c)}
+  const refused=new Map();let done=0;
+  for(const r of rows){
+   const c=hhCategory(r.to),why=!c||r.to==='Sonstige'?'Diese Kategorie gibt es nicht.':r.to===til?'Getilgt wird nur auf das Baufinanzierungskonto.':c.kind==='income'&&r.out?'Diese Kategorie ist nur für Eingänge.':'';
+   if(why){refused.set(r.to,why);r.bad=true;continue}
+   if(off.has(r.key))continue;
+   for(const o of r.txs){const t=byId.get(o.id);if(t.category===r.to)continue;done++;const m=r.kind==='auto'?byRule(t):null;if(m&&m.category===r.to){setRule(t,m);continue}
+    Object.assign(t,{category:r.to,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Geprüft · Korrektur übernommen',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}
+  }
+  refused.forEach((why,n)=>fail(n||'Ohne Kategorie',why));
+  for(const k of d.kategorien)if(k.loeschen){const c=hhCategory(k.loeschen);if(!c)continue;
+   if(fixedCat(c.name)||h.transactions.some(t=>t.category===c.name)||h.rules.some(r=>r.category===c.name)){fail(c.name,'Diese Kategorie wird noch gebraucht und bleibt.');continue}
+   h.categories=h.categories.filter(x=>x!==c);cats.push(`Gelöscht: ${c.name}`)}
+  h.categories.forEach((c,i)=>c.order=i);
+  const side=h0.transactions.filter(t=>!inRow.has(t.id)).map(t=>({t,from:t.category,to:byId.get(t.id).category})).filter(x=>x.to!==(moved.get(x.from)||x.from));
+  return {h,cats,rules,notes,side,done};
+ }finally{data.householdBook=h0;reset()}
+}
+async function auImport(){
+ const text=await askTextFile('Korrekturen einlesen','den Korrekturen','Vorschau zeigen');if(text===null)return;
+ const d=auParse(text);if(!d){await uiPreview('Nichts erkannt','<p>Das ist keine vollständige Korrekturdatei für MyOrganizer. Geändert wurde nichts.</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
+ status('Vorschau wird berechnet …');await new Promise(r=>setTimeout(r,30));
+ const book=householdData(),{rows,gone}=auRows(d),sim=auSimulate(d,rows,new Set(rows.filter(r=>r.kind==='hand').map(r=>r.key))),good=rows.filter(r=>!r.bad);status('');
+ const note=[...sim.notes.map(esc),gone?`${zahl(gone,'Korrektur passt','Korrekturen passen')} nicht mehr, weil sich die Buchungen inzwischen geändert haben.`:''].filter(Boolean);
+ const fold=(t,html,open)=>`<details class="fold au-sec"${open?' open':''}><summary>${t}</summary><div>${html}</div></details>`,list=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`,sum=l=>l.reduce((n,r)=>n+r.txs.length,0);
+ const line=r=>`<label class="ai-row"><input type="checkbox" data-au-row="${r.key}"${r.kind==='hand'?'':' checked'}><span><b>${esc(r.label)}</b><small>${esc(r.from)} → ${esc(r.to)}</small></span><span>${r.txs.length}×</span></label>`;
+ const part=(kind,title,hint)=>{const l=good.filter(r=>r.kind===kind).sort((a,b)=>a.from.localeCompare(b.from,'de')||a.to.localeCompare(b.to,'de')||b.txs.length-a.txs.length);return l.length?fold(`${title}: ${hhCount(sum(l))}`,`<p class="hint">${hint}</p><div class="au-all"><button type="button" data-au-all="1">Alle anhaken</button><button type="button" data-au-all="">Keine</button></div>${l.map(line).join('')}`):''};
+ const html=(note.length?`<h4>Nicht übernommen</h4>${list(note)}`:'')+(sim.cats.length?fold(`Kategorien: ${zahl(sim.cats.length,'Änderung','Änderungen')}`,list(sim.cats.map(esc)),true):'')+
+  part('auto','Automatisch zugeordnet oder offen','Ohne Haken bleibt die Zuordnung, wie sie ist.')+part('group','Von dir als Gruppe bestätigt','Ohne Haken bleibt die Zuordnung, wie sie ist.')+part('hand','Einzeln von dir zugeordnet','Hier ändert sich nur, was du selbst anhakst.')+
+  (sim.rules.length?fold(`Lernregeln: ${zahl(sim.rules.length,'Änderung','Änderungen')}`,list(sim.rules.map(esc))):'')+
+  (sim.side.length?fold(`Durch die Lernregeln ändern sich außerdem: ${hhCount(sim.side.length)}`,list(sim.side.slice(0,300).map(x=>`${dateDisplay(x.t.bookingDate)} · ${esc(x.t.payerName||'ohne Namen')} · ${eur(x.t.amount)}: ${esc(x.from)} → <b>${esc(x.to)}</b>`))+(sim.side.length>300?`<p class="hint">… und ${sim.side.length-300} weitere.</p>`:'')):'');
+ if(!good.length&&!sim.cats.length&&!sim.rules.length){await uiPreview('Keine Änderungen',`<p>Aus dieser Datei gibt es nichts zu übernehmen.</p>${note.length?list(note):''}`,[{label:'Verstanden',val:'ok',primary:true}]);return}
+ const job=uiPreview('Korrekturen prüfen',`<p>Noch ist nichts geändert. Vorher wird eine Sicherheitskopie angelegt.</p>${html}`,[{label:'Übernehmen',val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
+ bg.addEventListener('click',e=>{const b=e.target.closest('[data-au-all]');if(b)b.closest('.au-sec').querySelectorAll('[data-au-row]').forEach(x=>x.checked=!!b.dataset.auAll)});
+ if(await job!=='yes')return;const off=new Set([...bg.querySelectorAll('[data-au-row]:not(:checked)')].map(x=>+x.dataset.auRow));
+ const expired=()=>{if(householdData()===book)return false;status('Inzwischen wurden andere Daten geladen. Bitte die Korrekturen neu einlesen.');return true};
+ if(expired())return;status('Korrekturen werden übernommen …');await new Promise(r=>setTimeout(r,30));
+ if(!await createSafetyBackup('vor-gesamtpruefung',true)&&!window.__MO_DEMO&&!await uiAsk('Die Sicherheitskopie konnte nicht angelegt werden. Trotzdem übernehmen?','Trotzdem','Abbrechen'))return;
+ if(expired())return;const res=auSimulate(d,rows,off),show=async()=>{asUndo=null;asSkip.clear();const ok=await persist();renderHousehold();renderAssign();renderMasterSettings();return ok};
+ data.householdBook=res.h;const ok=await show();
+ const pick=await uiPreview(ok===false?'Nicht gespeichert':'Korrekturen übernommen',`${ok===false?'<p>Die Korrekturen sind nur in diesem Fenster aktiv und konnten nicht gespeichert werden.</p>':''}<p><b>${hhCount(res.done+res.side.length)}</b> neu zugeordnet, ${zahl(res.rules.length,'Änderung','Änderungen')} an Lernregeln, ${zahl(res.cats.length,'Änderung','Änderungen')} an Kategorien.</p><p class="hint">Den Stand davor findest du auch später unter Einstellungen bei den Sicherheitskopien.</p>`,[{label:'Fertig',val:'ok',primary:true},{label:'Rückgängig machen',val:'undo'}]);
+ if(pick!=='undo'){status('');return}
+ if(data.householdBook!==res.h){status('Rückgängig ist hier nicht mehr möglich. Bitte die Sicherheitskopie in den Einstellungen verwenden.');return}
+ data.householdBook=book;if(await show()!==false)status('Korrekturen rückgängig gemacht.');
+}
+$('#bAuOut').onclick=auExport;$('#bAuIn').onclick=auImport;
 
 // ===== Version 22: Auswirkungen von Regeländerungen anzeigen =====
 function uiPreview(title,html,choices){return new Promise(res=>{const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML='<div class="uiask wide" role="dialog" aria-modal="true"><h3></h3><div class="uiask-body"></div><div class="bar"></div></div>';bg.querySelector('h3').textContent=title;bg.querySelector('.uiask-body').innerHTML=html;const bar=bg.querySelector('.bar');
