@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 68</title>
+<title>MyOrganizer – Version 69</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -2474,7 +2474,7 @@ function hhOwnCategory(h,t){const inf=hhOwnInfo(t.payerIban);if(!inf)return null
  return {own:true,category:h.categories.find(c=>c.kind==='internal')?.name||'Intern',reason:inf.loan?'Hohe Sicherheit · Eingang vom Baufinanzierungskonto → interne Buchung':'Hohe Sicherheit · Gegenkonto ist ein eigenes Konto'+(inf.name&&inf.name!=='Eigenes Konto'?' („'+inf.name+'“)':'')+' → interne Buchung',confidence:'high'}}
 function applyOwnAccounts(h){for(const x of h.transactions){if(x.categoryConfirmed===true||x.categorySource==='manual')continue;const o=hhOwnCategory(h,x);if(!o||(x.category===o.category&&x.categoryReason===o.reason))continue;Object.assign(x,{category:o.category,categoryReason:o.reason,categoryConfidence:'high',categorySource:'rule',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}}
 const _ntc=new Map();
-function normText(s){s=String(s||'');let r=_ntc.get(s);if(r===undefined){r=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');if(_ntc.size>30000)_ntc.clear();_ntc.set(s,r)}return r}
+function normText(s){s=String(s||'');let r=_ntc.get(s);if(r===undefined){r=(/^[\x00-\x7f]*$/.test(s)?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');if(_ntc.size>30000)_ntc.clear();_ntc.set(s,r)}return r}
 let ownIbanCache=null,hhExtraOwn=null;
 function ownIbans(){if(!ownIbanCache){ownIbanCache=new Set((data.accounts||[]).map(a=>String(a.iban||'').replace(/\s/g,'').toUpperCase()).filter(Boolean));for(const t of (data.householdBook&&data.householdBook.transactions||[])){const i=String(t.accountIban||'').replace(/\s/g,'').toUpperCase();if(i)ownIbanCache.add(i)}}return ownIbanCache}
 
@@ -2547,7 +2547,27 @@ const HH_RULE_FIELDS=[['recipientName','Empfänger – Name'],['recipientIban','
 const hhNormCache=new WeakMap();
 function hhRuleValue(t,field){let c=hhNormCache.get(t);if(!c){c={};hhNormCache.set(t,c)}if(c[field]!==undefined)return c[field];let v;if(field==='combined')v=normText([t.bookingText,t.purpose].join(' '));else if(field==='senderName'||field==='recipientName')v=normText(txParties(t)[field]||'');else if(field==='senderIban'||field==='recipientIban')v=String(txParties(t)[field]||'').replace(/\s/g,'').toUpperCase();else if(field==='payerIban'||field==='accountIban')v=String(t[field]||'').replace(/\s/g,'').toUpperCase();else v=normText(t[field]||'');c[field]=v;return v}
 function hhRuleMatch(value,match,exact){const q=String(match||'').trim();if(!q||!value)return false;if(exact){const a=String(value).replace(/\s/g,'').toUpperCase(),b=q.replace(/\s/g,'').toUpperCase();return String(value).toUpperCase()===q.toUpperCase()||normText(value)===normText(q)||(a===b&&/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(a))}return normText(value).includes(normText(q))}
-function householdRuleMatchesTransaction(r,t){const v=hhRuleValue(t,r.field),v2=r.field2&&r.match2?hhRuleValue(t,r.field2):null;return !!(r.match&&r.category&&hhRuleMatch(v,r.match,!!r.exact)&&(!r.field2||!r.match2||hhRuleMatch(v2,r.match2,!!r.exact2)))}
+// Version 69: gleiche Regeln wie hhRuleMatch, aber Suchwert und Buchungswerte werden nur einmal aufbereitet
+const HH_IBAN_FIELDS=new Set(['payerIban','senderIban','recipientIban','accountIban']),hhQueries=new Map();
+function hhQuery(match){
+ let q=hhQueries.get(match);if(q)return q;const t=String(match||'').trim(),flat=t.replace(/\s/g,'').toUpperCase();
+ q={empty:!t,norm:normText(t),up:t.toUpperCase(),low:t.toUpperCase().toLowerCase(),flat,iban:/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(flat)};
+ if(hhQueries.size>5000)hhQueries.clear();hhQueries.set(match,q);return q;
+}
+function hhFieldMatch(t,field,q,exact){
+ const v=hhRuleValue(t,field);if(q.empty||!v)return false;
+ if(HH_IBAN_FIELDS.has(field)){const c=hhNormCache.get(t),k=field+'~',n=c[k]!==undefined?c[k]:(c[k]=normText(v));return exact?v===q.up||n===q.norm||(q.iban&&v===q.flat):n.includes(q.norm)}
+ return exact?v===q.norm||v===q.low||(q.iban&&v.replace(/ /g,'').toUpperCase()===q.flat):v.includes(q.norm);
+}
+function householdRuleMatchesTransaction(r,t){return !!(r.match&&r.category)&&hhFieldMatch(t,r.field,hhQuery(r.match),!!r.exact)&&(!r.field2||!r.match2||hhFieldMatch(t,r.field2,hhQuery(r.match2),!!r.exact2))}
+// Buchungstexte in kurzen Pausen vorbereiten, damit das erste Lernregel-Fenster nicht darauf warten muss
+let hhWarmList=null;
+function hhWarmUp(){
+ const list=householdData().transactions;if(hhWarmList===list)return;hhWarmList=list;let i=0;const warm=hhQuery('x');
+ const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,60);
+ const step=()=>{if(hhWarmList!==list)return;const end=performance.now()+8;while(i<list.length&&performance.now()<end){const t=list[i++];for(const f of ['combined','recipientName','senderName','payerName','recipientIban','senderIban','payerIban','creditorId','mandateReference'])hhFieldMatch(t,f,warm,false)}if(i<list.length)later(step)};
+ later(step);
+}
 function hhRuleScore(r){const weight={payerIban:820,senderIban:820,recipientIban:820,creditorId:800,mandateReference:780,accountIban:700,senderName:570,recipientName:570,payerName:560,purpose:430,bookingText:380,combined:320};return (r.exact?1000:0)+(r.exact2?250:0)+(r.field2&&r.match2?220:0)+(weight[r.field]||100)+normText(r.match).length+(r.source==='learned'?35:0)+(r.source==='manual'?30:0)+(Number(r.priority)||0)}
 function hhCategoryIsInternal(name){const c=hhCategory(name);return name==='Intern'||!!(c&&c.kind==='internal')}
 function confirmedHouseholdExamples(){return householdData().transactions.filter(x=>(x.categoryConfirmed===true||x.categorySource==='manual')&&x.category&&x.category!=='Sonstige')}
@@ -2580,7 +2600,9 @@ function suggestHouseholdCategory(tx){
 // ===== Version 20: Kategorievorschläge nach häufigen Wörtern und Wortanfängen =====
 let hhFreq=null,hhFreqN=-1,hhFreqTried=new WeakSet();
 const HH_STOP=new Set(['eref','mref','ref','mandat','mandats','reference','cred','id','bic','iban','lastschrift','sepa','gutschrift','ueberweisung','uberweisung','kartenzahlung','girocard','dankeschoen','danke','vielen','end','to','und','der','die','das','von','vom','fur','fuer','gmbh','kg','ag','ohg','nr','zahlung','folgenr','verfalld','maestro','debit','visa','mastercard','entgelt','abschluss','kontoauszug','online','sagt','dank','karte','datum','uhr','dauerauftrag','basislastschrift','einzug','miete']);
-function hhTokens(t){const s=normText([t.payerName,t.bookingText,t.purpose].join(' ')),out=new Set();for(const w of s.split(' ')){if(w.length<3||HH_STOP.has(w)||/^\d+$/.test(w)||/\d{4,}/.test(w))continue;out.add(w);if(w.length>=7)out.add('~'+w.slice(0,5))}return out}
+const hhTokenCache=new WeakMap();
+function hhTokens(t){let l=hhTokenCache.get(t);if(!l){l=[...hhTokensOf(t)];hhTokenCache.set(t,l)}return l}
+function hhTokensOf(t){const s=normText([t.payerName,t.bookingText,t.purpose].join(' ')),out=new Set();for(const w of s.split(' ')){if(w.length<3||HH_STOP.has(w)||/^\d+$/.test(w)||/\d{4,}/.test(w))continue;out.add(w);if(w.length>=7)out.add('~'+w.slice(0,5))}return out}
 function hhFreqModel(){
  const nTx=householdData().transactions.length;if(hhFreq&&hhFreqN===nTx)return hhFreq;hhFreqN=nTx;const m=new Map();
  for(const t of householdData().transactions){if(!t.category||t.category==='Sonstige'||hhOneOff(t.category))continue;for(const w of hhTokens(t)){let e=m.get(w);if(!e){e={n:0,c:{}};m.set(w,e)}e.n++;e.c[t.category]=(e.c[t.category]||0)+1}}
@@ -2994,7 +3016,7 @@ function syncHhBookingPeriodControls(){
 }
 function hhBookingDateMatch(t){const date=String(t.bookingDate||'');const month=$('#hhBookMonth')?.value||'',year=$('#hhBookYear')?.value||'';return (!month||date.slice(5,7)===month)&&(!year||date.slice(0,4)===year)}
 function updateHhStickyHeaders(){const table=$('#hhTable');if(!table)return;const first=table.querySelector('thead tr:first-child');if(first)table.style.setProperty('--hh-head-row-height',Math.ceil(first.getBoundingClientRect().height)+'px')}
-function renderHousehold(){const h=householdData();applyOwnAccounts(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';$('#hhFromWrap').hidden=period!=='range';$('#hhToWrap').hidden=period!=='range';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=prev?h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to):[],prevTot=reportTotals(prevTx);
+function renderHousehold(){const h=householdData();hhWarmUp();applyOwnAccounts(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';$('#hhFromWrap').hidden=period!=='range';$('#hhToWrap').hidden=period!=='range';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=prev?h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to):[],prevTot=reportTotals(prevTx);
  $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen · ${esc(range.label)}</div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben · ${esc(range.label)}</div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Überschuss / Differenz</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}<div class="hh-kpi"><div class="l">Interne Buchungen (ausgeblendet in Summen)</div><div class="v">${tot.internal}</div><div class="hh-why">Nicht als Einnahmen oder Ausgaben gerechnet</div></div>`;
  renderTaxYears();
  {const f=tot.rf,p=[];if(f.applied)p.push(`${eur(f.applied)} Erstattung sind bei den Ausgaben dieses Zeitraums abgezogen.`);if(f.linked)p.push(`${eur(f.linked)} Erstattung sind in diesem Zeitraum eingegangen und bei der verknüpften Ausgabe angerechnet, auch wenn sie in einem anderen Monat liegt.`);if(f.openCount)p.push(`${f.openCount} Erstattung(en) über ${eur(f.open)} sind noch mit keiner Ausgabe verknüpft und mindern die Ausgaben dieses Zeitraums.`);$('#hhRefundInfo').innerHTML=p.length?'<div class="rf-note">↩ '+p.join('<br>')+'</div>':''}
@@ -3367,6 +3389,7 @@ async function quickRecipientRule(id){
  const ok=await new Promise(res=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
   bg.querySelector('[data-y]').onclick=()=>{const c=bg.querySelector('#qrCat').value;if(!c){alert('Bitte zuerst eine Kategorie wählen.');return}done(c)};bg.querySelector('[data-n]').onclick=()=>done(false);bg.__upd=upd;bg.querySelector('#qrCat').onchange=upd;bg.querySelector('[data-d]').onclick=()=>{dismissParty(payer);persist();done(false);renderHousehold();status(`„${payer}“ wird nicht mehr als Regel vorgeschlagen. Rückgängig unter Lernregeln.`)};document.body.appendChild(bg);upd()});
  if(!ok)return;const cat=ok;
+ status('Regel wird gespeichert …');await new Promise(r=>setTimeout(r,30));
  const dp=h.rules.find(x=>!x.draft&&hhRuleKey(x)===hhRuleKey({...base,field2:'',match2:'',exact2:true,category:cat}));let eff;
  if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine Regel für „${payer}“ mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;eff=dp}
  else{eff={id:newId('hhr'),...base,field2:'',match2:'',category:cat,exact2:true,enabled:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
@@ -3450,6 +3473,8 @@ function renderMasterSettings(){
  if(view==='stamm-arten')$('#contractTypeManager').innerHTML=con.map((x,i)=>`<div class="master-row tp"><button data-type-move="con" data-index="${i}" data-delta="-1" title="Nach oben">↑</button><button data-type-move="con" data-index="${i}" data-delta="1" title="Nach unten">↓</button><input data-type-kind="con" data-index="${i}" value="${esc(x)}"><button data-type-del="con" data-index="${i}">Löschen</button></div>`).join('');
  const h=householdData();
  if(view==='stamm-kategorien')$('#hhCategoryManager').innerHTML=h.categories.map((c,i)=>`<div class="master-row cat"><button data-cat-move="${esc(c.id)}" data-delta="-1" title="Nach oben">↑</button><input data-cat-id="${esc(c.id)}" value="${esc(c.name)}"><select data-cat-kind="${esc(c.id)}" title="Interne Umbuchungen zählen weder als Einnahme noch als Ausgabe"><option value="auto"${['internal','refund','special','tax'].includes(c.kind)?'':' selected'}>Normal</option><option value="internal"${c.kind==='internal'?' selected':''}>Intern (Umbuchung)</option><option value="refund"${c.kind==='refund'?' selected':''}>Erstattung</option><option value="special"${c.kind==='special'?' selected':''}>Sondereinnahme</option><option value="tax"${c.kind==='tax'?' selected':''}>Steuer</option></select><button data-cat-move="${esc(c.id)}" data-delta="1" title="Nach unten">↓</button><button data-cat-del="${esc(c.id)}">Löschen</button></div>`).join('');
+ const formOnly=MOBILE&&!!hhRuleReturnState&&h.rules.some(r=>r.id===hhRuleReturnState.draftId)&&h.transactions.some(t=>t.id===hhRuleReturnState.txId);
+ if(view==='stamm-regeln'&&formOnly){renderHhRuleReturnBar();return}
  if(view==='stamm-regeln')$('#hhRuleManager').innerHTML=(h.rules.length?RULE_HEAD:'')+filterHhRules(h.rules).filter(r=>!(hhRuleReturnState&&r.id===hhRuleReturnState.draftId)).map(r=>{
   const currentMatches=h.transactions.filter(t=>householdRuleMatchesTransaction(r,t)).length;
   const legacySecond=!!(r.field2&&r.match2);
@@ -3511,10 +3536,11 @@ function ruleCandidates(tx,noHits){
  mk('mandateReference',String(tx.mandateReference||'').trim(),'Mandat',pay?wide:'Nur Lastschriften zu genau diesem Vertrag',true);
  mk('combined',[tx.bookingText,tx.purpose].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),'Genau dieser Text:','Nur Buchungen mit völlig gleichem Buchungstext',true);
  if(noHits)return out;
+ // Beim Zahlungsdienst meinen IBAN, Gläubiger-ID und Mandat alle dasselbe: der Name genügt
+ if(pay&&name)out.splice(0,out.length,...out.filter(c=>c.field===side+'Name'||c.field==='combined'));
  const all=householdData().transactions;
  out.forEach(c=>{const r={field:c.field,match:c.match,exact:c.exact,category:'x'};let tot=0,op=0;all.forEach(x=>{if(householdRuleMatchesTransaction(r,x)){tot++;if(x.category==='Sonstige')op++}});c.total=tot;c.hits=op});
- // Beim Zahlungsdienst meinen IBAN, Gläubiger-ID und Mandat alle dasselbe: der Name genügt
- if(pay&&name)return out.filter(c=>c.field===side+'Name'||c.field==='combined');
+ if(pay&&name)return out;
  // Merkmale mit derselben Wirkung nicht doppelt anbieten; beide Richtungen nur, wenn es beide gibt
  const base=f=>out.find(c=>c.field===f),same=(a,b)=>!!(a&&b&&a.total===b.total);
  const sn=base(side+'Name'),si=base(side+'Iban');if(same(sn,si))si.more=true;
@@ -3552,7 +3578,7 @@ document.addEventListener('change',e=>{
  const h=householdData(),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId);if(!rule||!tx)return;
  if(f==='category')rule.category=e.target.value;
  else{rule.match=e.target.value.trim();rule.exact=ruleCandidates(tx,true).some(c=>c.field===rule.field&&c.exact&&normText(c.match)===normText(rule.match));rule.priority=rulePriority(tx,rule.field,rule.exact)}
- rule.updatedAt=new Date().toISOString();persist();renderHhRuleReturnBar();
+ rule.updatedAt=new Date().toISOString();renderHhRuleReturnBar();
 });
 function draftRuleCandidate(tx){
  const examples=confirmedHouseholdExamples().filter(x=>x.id!==tx.id&&x.category&&x.category!=='Sonstige'),cands=ruleCandidates(tx,true);
@@ -3569,7 +3595,7 @@ async function openHhRuleForTransaction(id,presetCategory,chain){
  h.rules.push({id:idRule,field:c.field,match:c.match,field2:'',match2:'',category,exact:c.exact,exact2:true,enabled:false,draft:true,source:'manual',priority:rulePriority(tx,c.field,c.exact),hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()});
  hhRuleReturnState.draftId=idRule;saveHhRuleReturnState();
  if(view==='stamm-regeln')renderMasterSettings();else showView('stamm-regeln');
- persist();
+ // Der Entwurf wird erst mit „Regel speichern“ gesichert
  requestAnimationFrame(()=>$('#hhRuleReturnBar').scrollIntoView({block:'start',behavior:'instant'}));
 }
 
@@ -3591,6 +3617,7 @@ async function quickRuleDialog(id){
   bg.__upd=upd;bg.querySelector('#qrCat').onchange=upd;bg.querySelector('#qrFeat').onchange=upd;document.body.appendChild(bg);upd()});
  if(adj){openHhRuleForTransaction(id,bg.querySelector('#qrCat')?.value||'');return}
  if(!res)return;const {cat,base}=res;
+ status('Regel wird gespeichert …');await new Promise(r=>setTimeout(r,30)); // Fenster erst schließen, dann rechnen
  const dp=h.rules.find(x=>!x.draft&&hhRuleKey(x)===hhRuleKey({...base,category:cat}));let eff;
  if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine gleiche Regel mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;if(base.priority>(Number(dp.priority)||0))dp.priority=base.priority;eff=dp}
  else{eff={id:newId('hhr'),...base,category:cat,enabled:true,source:'manual',hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
@@ -3643,13 +3670,13 @@ async function returnFromHhRule(applyRule,goNext){
   persist().then(ok=>{if(ok===false)status('Achtung: Die Lernregel wurde nur im Browser gespeichert, nicht in der Datei. Bitte Datei prüfen.')});
   status((dupe?'Regel war bereits vorhanden. ':'Lernregel gespeichert. ')+`${stats.applied} Buchung(en) sofort zugeordnet.`);
   if(goNext){const nx=nextOpenTx(state.txId,state.origin);if(nx){await openHhRuleForTransaction(nx.id,'',true);return}status('Lernregel gespeichert. Es gibt keine weiteren offenen Buchungen in der aktuellen Auswahl.')}
- }else if(rule){h.rules=h.rules.filter(x=>x.id!==rule.id);persist()}
+ }else if(rule){h.rules=h.rules.filter(x=>x.id!==rule.id);setTimeout(()=>persist(),300)}
  if(state.origin==='rules'){hhRuleReturnState=null;saveHhRuleReturnState();renderMasterSettings();return}
  hhRuleReturnState=null;saveHhRuleReturnState();restoreHhBookings(state);
 }
 document.addEventListener('click',async e=>{if(e.target.closest('#bHhDedupe')){const hh=householdData(),r=dedupeHhRules(hh);await persist();renderMasterSettings();status(r.removed+' doppelte Lernregel(n) gelöscht.'+(r.conflicts?' '+r.conflicts+' Konflikt(e) mit unterschiedlicher Kategorie bleiben zur Prüfung bestehen.':''));return}
  const b=e.target.closest('[data-hh-open-rule]');if(b){if(b.closest('#hhBody'))quickRuleDialog(b.dataset.hhOpenRule);else openHhRuleForTransaction(b.dataset.hhOpenRule);return}if(e.target.closest('#bHhRuleSaveNext')){returnFromHhRule(true,true);return}if(e.target.closest('#bHhRuleSaveReturn')){returnFromHhRule(true);return}if(e.target.closest('#bHhRuleCancelReturn')){returnFromHhRule(false);return}
- const cb=e.target.closest('[data-hh-cand]');if(cb&&hhRuleReturnState){const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),c=tx&&ruleCandidates(tx)[+cb.dataset.hhCand];if(rule&&c){rule.field=c.field;rule.match=c.match;rule.exact=c.exact;rule.priority=rulePriority(tx,c.field,c.exact);delete rule.field2;delete rule.match2;if(rule.category==='Sonstige')rule.category=suggestRuleCategory(tx,c)||'Sonstige';rule.updatedAt=new Date().toISOString();persist();renderHhRuleReturnBar()}}});
+ const cb=e.target.closest('[data-hh-cand]');if(cb&&hhRuleReturnState){const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),c=tx&&ruleCandidates(tx)[+cb.dataset.hhCand];if(rule&&c){rule.field=c.field;rule.match=c.match;rule.exact=c.exact;rule.priority=rulePriority(tx,c.field,c.exact);delete rule.field2;delete rule.match2;if(rule.category==='Sonstige')rule.category=suggestRuleCategory(tx,c)||'Sonstige';rule.updatedAt=new Date().toISOString();renderHhRuleReturnBar()}}});
 
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.typeKind){const kind=t.dataset.typeKind,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],i=+t.dataset.index,v=t.value.trim();if(v&&!list.some((x,j)=>x===v&&j!==i)){const old=list[i];list[i]=v;st()[key]=list;(kind==='ins'?data.insurances:data.contracts).forEach(x=>{if(x.type===old)x.type=v});persist();renderMasterSettings()}}if(t.dataset.catId){const h=householdData(),c=h.categories.find(x=>x.id===t.dataset.catId),v=t.value.trim();if(c&&v){if(h.categories.some(x=>x.id!==c.id&&normText(x.name)===normText(v))){alert('Diese Kategorie gibt es bereits. Bitte einen anderen Namen wählen.');t.value=c.name;return}const old=c.name;c.name=v;h.transactions.forEach(x=>{if(x.category===old)x.category=v});h.rules.forEach(r=>{if(r.category===old)r.category=v});persist();renderMasterSettings();renderHousehold()}}if(t.dataset.catKind){const h=householdData(),c=h.categories.find(x=>x.id===t.dataset.catKind);if(c){if(c.kind==='internal'&&t.value!=='internal'&&!h.categories.some(x=>x.id!==c.id&&x.kind==='internal')){alert('Mindestens eine Kategorie muss als Intern gekennzeichnet bleiben.');t.value='internal';return}c.kind=t.value;persist();renderHousehold();renderMasterSettings()}}if(t.dataset.rule){const r=householdData().rules.find(x=>x.id===t.dataset.rule);if(r){const f=t.dataset.field;const before=JSON.parse(JSON.stringify(r));r[f]=f==='enabled'?!!t.checked:((f==='exact'||f==='exact2')?t.value==='true':t.value);if(f==='field'||f==='match'){delete r.field2;delete r.match2;delete r.exact2}if(f==='field'){const ex=ruleExampleTx(before),nv=ex&&ruleSearchValue(ex,r.field);if(nv){r.match=nv.match;r.exact=nv.exact}}r.source=r.source||'manual';r.updatedAt=new Date().toISOString();
 const hh0=householdData(),dupR=(f==='enabled'||r.draft||!String(r.match||'').trim())?null:hh0.rules.find(x=>x.id!==r.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(r));
