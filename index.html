@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 72</title>
+<title>MyOrganizer – Version 73</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -262,10 +262,10 @@ button.p:hover{background:var(--grad);transform:translateY(-1px);box-shadow:0 6p
 #status{position:fixed;right:18px;bottom:18px;max-width:440px;background:#17243a;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0f172a55;z-index:60;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s;margin:0;font-size:14px}
 #status.show{opacity:1;transform:none}
 .home-hello{font:700 28px var(--font);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:2px}
-.sug{border:1px solid var(--soft2);background:linear-gradient(135deg,var(--soft),#fbf8ff)}
+.sug{border:1px solid var(--soft2);background:var(--soft)}
 .sug h3{margin:0;font-size:15px}
-.sug-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-top:8px}
-.sug-card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;display:grid;gap:4px}
+.sug-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px;margin-top:8px}
+.sug-card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;overflow-wrap:anywhere}
 .sug-card .m{font-size:12px;color:var(--mute)}
 .alertbox{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
 .alertbox button{border-radius:999px;background:#fff8e6;border-color:#f3d48a}
@@ -974,7 +974,10 @@ html.mobile #loanSummary{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 html.mobile #loanSummary>.box{min-width:0;padding:12px}html.mobile #loanSummary>.box:first-child{grid-column:1/-1}
 html.mobile #loanSummary>.box:not(:first-child) .v{font-size:19px}html.mobile #loanSummary>.box:last-child:nth-child(even){grid-column:1/-1}
 html.mobile #hhSummary{display:grid;grid-template-columns:1fr 1fr;gap:9px}html.mobile #hhSummary>*{min-width:0;padding:12px}html.mobile #hhSummary .v{font-size:19px}
-html.mobile .hh-period-row{flex-wrap:nowrap}html.mobile .hh-period-row .hh-period-label{flex:0 0 46px;min-width:0}
+html.mobile .hh-period-row{flex-wrap:nowrap}html.mobile .hh-period-row .hh-period-label{flex:0 0 54px;min-width:0}
+html.mobile .hero>.box{min-width:0;overflow-wrap:anywhere}
+html.mobile .loan-inline-sp,html.mobile .loan-inline-bal{width:100%!important;min-width:0!important;max-width:100%}
+html.mobile table.mc.mc-compact.mc-compact.mc-compact.mc-compact tr.mc-row>td:has(.loan-inline-bal){grid-column:span 2}
 html.mobile .hh-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:7px;position:relative}html.mobile .hh-chips::-webkit-scrollbar{display:none}html.mobile .hh-chip{flex:0 0 auto}
 html.mobile #hhPickRow{flex-wrap:wrap}
 html.mobile #hhCount{display:none}
@@ -982,7 +985,8 @@ html.mobile .hh-period-meta{display:flex;flex-wrap:wrap;gap:8px}html.mobile .hh-
 html.mobile .hh-period-meta button{min-height:42px;flex:1 1 auto;margin:0}
 html.mobile:not(.hh-filter-open) .hh-sortlab{display:none}
 html.mobile .hh-sortlab{order:9;flex:1 1 100%;display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center}
-html.mobile .hh-main-switch button{font-size:14.5px;padding:10px 4px}
+html.mobile .hh-main-switch button{font-size:14.5px;padding:10px 4px;flex:1 1 auto}
+@media(max-width:350px){html.mobile .hh-main-switch button{font-size:13.5px}}
 html.mobile .master-row.rule:not(.rule-head){display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:12px}
 html.mobile .master-row.rule:not(.rule-head)>*{min-width:0;width:100%;max-width:none;margin:0}
 html.mobile .master-row.rule>.rule-enabled{order:1;justify-content:center;display:flex}
@@ -2295,7 +2299,7 @@ function renderLoan(){
  const totalBindingMonths=calc.bindingMonths;
  $('#loanSummary').innerHTML=
   `<div class="box"><div class="l">Aktuelle Restschuld – ${currentMonth}</div><div class="v">${eur0(currentBalance)}</div><div class="s">aus Tilgungen berechnet</div>${deltaHtml}</div>`+
-  `<div class="box loan-milestone"><div class="l">Restschuld nach 10 Jahren (${tenYearMonth})</div><div class="v">${eur0(row10?.bal||0)}</div><div class="s">Sonderkündigungsrecht</div></div>`+
+  `<div class="box loan-milestone"><div class="l">Restschuld nach 10 Jahren (${tenYearMonth})</div><div class="v">${eur0(row10?.bal||0)}</div><div class="s">Sonder&shy;kündigungs&shy;recht</div></div>`+
   `<div class="box loan-milestone"><div class="l">Restschuld am Ende der Zinsbindung</div><div class="v">${eur0(end?.bal??currentBalance)}</div><div class="s">${end?.month||currentMonth} · ${totalBindingMonths} Monate insgesamt</div></div>`+
   `<div class="box"><div class="l">Zinskosten bis Ende der Zinsbindung</div><div class="v">${eur0(totalInterest)}</div><div class="s">Historisch ${eur0(historicInterest)} · Prognose ${eur0(futureInterest)}</div></div>`+
   `<div class="box"><div class="l">Sonderzahlungen gesamt</div><div class="v">${eur0(totalSpecial)}</div><div class="s">bisher und geplant</div></div>`+specialBox;
