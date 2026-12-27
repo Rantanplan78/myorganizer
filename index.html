@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 60</title>
+<title>MyOrganizer – Version 61</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -458,6 +458,16 @@ nav .navopen{background:#b45309}
 .hh-cand-btn span{color:var(--mute)}
 .hh-cand-btn.active{border-color:var(--acc);background:var(--soft);box-shadow:0 0 0 1px var(--acc) inset}
 .hh-prop{border:1px solid #f3d48a;border-left:4px solid #d97706;border-radius:11px;background:#fffbf2;padding:12px 14px;margin:0 0 14px}
+.hh-dup-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.hh-dup-item{border-top:1px solid #f1e3bd;margin-top:12px;padding-top:12px}
+.hh-dup-top{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.hh-dup-top>span:last-child{white-space:nowrap}
+.hh-dup-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:8px 0}
+.hh-dup-two>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere;min-width:0}
+.hh-dup-two b{display:block}
+.hh-dup-pick{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #f1e3bd;padding:10px 0;overflow-wrap:anywhere}
+.hh-dup-pick input{flex:none;width:20px;height:20px;margin:1px 0 0}
+.hh-dup-pick>span{min-width:0}
 .hh-prop.ok{border-color:#bbe5c8;border-left-color:#15803d;background:#f3fbf6;color:#14532d}
 .hh-prop-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
 .hh-prop-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #f1e3bd}
@@ -1131,6 +1141,7 @@ html.mobile.typing .save-bar{display:none}
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
+      <div id="hhDupPanel" hidden></div>
       <div id="hhRecheckReport" class="hh-recheck-report" hidden aria-live="polite"></div>
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
@@ -2593,6 +2604,87 @@ const txs=[],bad=[];for(let i=headerAt+1;i<end;i++){const row=normalized[i];cons
  let text=get('bookingText'),zweck=get('purpose');const art=get('kind');if(!(map.purpose>=0)&&art){zweck=text;text=art}else if(!text)text=art;
  let partner=get('payerName')||(amount<0?get('recipientName'):get('senderName'));if(!partner&&!(map.payerName>=0)){const m=zweck.match(/(?:Auftraggeber|Empfänger|Zahlungspflichtiger)\s*:\s*(.+?)(?=\s*(?:Buchungstext|Kto\/IBAN|BLZ\/BIC|Kto|Ref)\b[^:]*[:.]|$)/i);if(m)partner=m[1].trim()}
  if(!date||amount===null){if(row.some(x=>x.trim()))bad.push(i+1);continue}const t={id:newId('tx'),bookingDate:date,valueDate:parseHhDate(get('valueDate'))||date,accountName:acc?acc.name||'':get('accountName'),accountIban:accIban||get('accountIban').replace(/\s/g,''),accountBic:get('accountBic'),bankName:acc?acc.bank||'':get('bankName'),payerName:partner,payerIban:get('payerIban').replace(/\s/g,''),payerBic:get('payerBic'),bookingText:text,purpose:zweck,amount,currency:get('currency')||'EUR',balanceAfter:parseMoneyValue(get('balanceAfter')),note:get('note'),markedTurnover:get('markedTurnover'),creditorId:get('creditorId'),mandateReference:get('mandateReference'),sourceFile:fileName};const cat=classifyHousehold(t);t.category=cat.category;t.categoryReason=cat.reason;t.categoryConfidence=cat.confidence||'low';t.matchedRuleId=cat.ruleId||'';t.suggestedCategory=cat.suggestedCategory||'';t.suggestionReason=cat.suggestionReason||'';t.duplicateKey=txDuplicateKey(t);txs.push(t)}hhExtraOwn=null;return {txs,bad,headerAt,waiting,more,needsAccount,account:acc}}
+// Version 61: Dieselbe Zahlung aus einer Datei mit weniger Spalten. Der genaue Schlüssel (txDuplicateKey) erkennt sie nicht.
+const hhTight=s=>normText(s).replace(/ /g,'');
+function hhSameText(a,b){a=hhTight(a);b=hhTight(b);if(a===b)return !!a;const [k,l]=a.length<b.length?[a,b]:[b,a];return k.length>=12&&l.includes(k)}
+const hhHasBalance=t=>t.balanceAfter!==null&&t.balanceAfter!==undefined;
+const hhHasAccount=t=>!!(t.accountIban||t.accountName);
+// Liefert '' (verschieden), 'maybe' (möglich) oder 'sure' (alles Vergleichbare ist gleich, eine Fassung ist nur unvollständiger)
+function hhSameBooking(a,b){
+ if(a.bookingDate!==b.bookingDate||Math.abs((Number(a.amount)||0)-(Number(b.amount)||0))>0.004)return '';
+ const ai=hhNormIban(a.accountIban),bi=hhNormIban(b.accountIban);
+ if(ai&&bi?ai!==bi:a.accountName&&b.accountName&&normText(a.accountName)!==normText(b.accountName))return '';
+ if(hhHasBalance(a)&&hhHasBalance(b)&&Math.abs(a.balanceAfter-b.balanceAfter)>0.004)return '';
+ // Zwei Zeilen derselben Datei sind zwei echte Buchungen
+ const sameShape=hhHasAccount(a)===hhHasAccount(b)&&hhHasBalance(a)===hhHasBalance(b);
+ if(sameShape&&(a.sourceFile||'')===(b.sourceFile||''))return '';
+ if((a.duplicateKey||txDuplicateKey(a))===(b.duplicateKey||txDuplicateKey(b)))return '';
+ for(const k of ['creditorId','mandateReference'])if(a[k]&&b[k]&&hhTight(a[k])!==hhTight(b[k]))return '';
+ const pa=hhNormIban(a.payerIban),pb=hhNormIban(b.payerIban),party=pa&&pb?pa===pb:hhSameText(a.payerName,b.payerName);
+ if(pa&&pb&&!party)return '';
+ const za=hhTight(a.purpose),zb=hhTight(b.purpose),text=hhSameText(a.purpose,b.purpose);
+ if(za&&zb&&!text)return '';
+ if(!party&&!text)return '';
+ return party&&za&&za===zb&&!sameShape?'sure':'maybe';
+}
+const hhBookingSlot=t=>t.bookingDate+'|'+(Number(t.amount)||0).toFixed(2);
+const hhFilled=t=>['accountIban','accountName','bankName','payerName','payerIban','bookingText','purpose','creditorId','mandateReference'].reduce((n,k)=>n+(t[k]?1:0),hhHasBalance(t)?1:0);
+function hhFindDuplicates(){
+ const h=householdData(),no=new Set(h.notDuplicate||[]),slots=new Map(),out=[];
+ for(const t of h.transactions){if(no.has(t.id))continue;const k=hhBookingSlot(t),l=slots.get(k);if(l)l.push(t);else slots.set(k,[t])}
+ for(const l of slots.values()){
+  if(l.length<2)continue;const cand=[];
+  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const s=hhSameBooking(l[i],l[j]);if(s)cand.push([l[i],l[j],s])}
+  cand.sort((a,b)=>(b[2]==='sure')-(a[2]==='sure'));const used=new Set();
+  for(const [a,b,s] of cand){if(used.has(a)||used.has(b))continue;used.add(a);used.add(b);const keep=hhFilled(b)>hhFilled(a)?b:a;out.push({keep,drop:keep===a?b:a,sure:s==='sure'})}
+ }
+ return out.sort((a,b)=>b.sure-a.sure||String(b.keep.bookingDate).localeCompare(String(a.keep.bookingDate)));
+}
+let hhDupOpen=false,hhDupShown=10,hhDupUndo=null;
+const hhDupPlace=t=>hhHasAccount(t)?hhOwnParty(t).name+(t.accountName?'':' '+hhIbanFmt(t.accountIban)):'Ohne Kontoangabe';
+const hhDupParty=t=>String(t.payerName||'').trim()||hhIbanFmt(t.payerIban)||'(ohne Name)';
+const hhDupSide=(title,t)=>`<div><b>${title}</b>${esc(hhDupPlace(t))}${t.bookingText?'<br>'+esc(t.bookingText):''}<br>Kategorie: ${esc(t.category||'Sonstige')}${t.sourceFile?'<br><span class="hh-why">Datei: '+esc(t.sourceFile)+'</span>':''}</div>`;
+function renderHhDuplicates(){
+ const el=$('#hhDupPanel');if(!el)return;const list=hhFindDuplicates(),sure=list.filter(x=>x.sure),undo=hhDupUndo&&hhDupUndo.data===data;
+ el.hidden=!list.length&&!undo;if(el.hidden){el.innerHTML='';hhDupOpen=false;return}
+ const n=list.length,undoBtn=undo?`<button type="button" data-hh-dup="undo">↩ Rückgängig (${hhDupUndo.n})</button>`:'';
+ el.innerHTML=`<div class="hh-prop${n?'':' ok'}"><div class="hh-dup-head"><b>${n?(n===1?'1 Buchung ist':n+' Buchungen sind')+' möglicherweise doppelt':'Keine doppelten Buchungen mehr'}</b><span class="bar">${undoBtn}${n?`<button type="button" data-hh-dup="toggle" aria-expanded="${hhDupOpen}">${hhDupOpen?'Schließen':'Ansehen'}</button>`:'<button type="button" data-hh-dup="done">Fertig</button>'}</span></div>`+
+ (n&&hhDupOpen?`<p class="hint">Datum, Betrag und Empfänger oder Verwendungszweck passen zusammen. Es bleibt immer die Buchung mit mehr Angaben.</p>${sure.length>1?`<div class="bar"><button type="button" class="p" data-hh-dup="all">Alle ${sure.length} eindeutigen entfernen</button></div>`:''}`+
+ list.slice(0,hhDupShown).map(x=>`<div class="hh-dup-item"><div class="hh-dup-top"><span>${dateDisplay(x.keep.bookingDate)} · ${esc(hhDupParty(x.keep))}</span><span class="${x.keep.amount<0?'down':'up'}">${eur(x.keep.amount)}</span></div><div class="hh-why">${esc(String(x.keep.purpose||x.drop.purpose||'').slice(0,140))}</div>${x.sure?'':'<div class="hh-why"><b>Bitte genau prüfen:</b> Es könnten auch zwei echte Zahlungen sein.</div>'}<div class="hh-dup-two">${hhDupSide('Bleibt',x.keep)}${hhDupSide('Wird entfernt',x.drop)}</div><div class="bar"><button type="button" class="p" data-hh-dup="drop" data-keep="${esc(x.keep.id)}" data-drop="${esc(x.drop.id)}">Doppelte entfernen</button><button type="button" data-hh-dup="both" data-keep="${esc(x.keep.id)}" data-drop="${esc(x.drop.id)}">Beide behalten</button></div></div>`).join('')+
+ (n>hhDupShown?`<div class="bar" style="margin-top:12px"><button type="button" data-hh-dup="more">Weitere anzeigen (${n-hhDupShown})</button></div>`:''):'')+'</div>';
+}
+async function hhDropDuplicates(pairs){
+ if(!pairs.length)return;
+ if(!window.__MO_DEMO&&!await addSafetyCopy('vor-doppelte-entfernen')){if(!await uiAsk('Die Sicherheitskopie konnte nicht angelegt werden.\n\nTrotzdem entfernen?','Trotzdem entfernen','Abbrechen'))return}
+ const h=householdData(),drop=new Set(pairs.map(x=>x.drop.id)),before=h.transactions.slice(),changed=[];
+ const edit=t=>{if(!changed.some(c=>c.t===t))changed.push({t,copy:{...t}})};
+ for(const {keep,drop:d} of pairs){
+  edit(keep);
+  // Von Hand Festgelegtes geht nicht verloren
+  if(d.categoryConfirmed&&!keep.categoryConfirmed)for(const k of ['category','categoryConfirmed','categorySource','categoryReason','categoryConfidence','matchedRuleId','suggestedCategory','suggestionReason'])keep[k]=d[k];
+  for(const k of ['refundFor','taxYear','note'])if(d[k]&&!keep[k])keep[k]=d[k];
+  for(const t of h.transactions)if(t.refundFor===d.id&&t!==keep){edit(t);t.refundFor=keep.id}
+ }
+ h.transactions=h.transactions.filter(t=>!drop.has(t.id));
+ const undo={data,n:pairs.length,run(){const now=householdData(),old=new Set(before.map(t=>t.id));changed.forEach(c=>{Object.keys(c.t).forEach(k=>delete c.t[k]);Object.assign(c.t,c.copy)});now.transactions=[...before,...now.transactions.filter(t=>!old.has(t.id))]}};
+ const ok=await persist();
+ if(ok===false){undo.run();await persist();renderHousehold();status('Nichts entfernt, weil die Daten nicht gespeichert werden konnten.');return}
+ hhDupUndo=undo;renderHousehold();status(pairs.length===1?'Doppelte Buchung entfernt.':pairs.length+' doppelte Buchungen entfernt.');
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-hh-dup]');if(!b||b.disabled)return;const a=b.dataset.hhDup;
+ if(a==='toggle'){hhDupOpen=!hhDupOpen;hhDupShown=10;renderHhDuplicates();return}
+ if(a==='more'){hhDupShown+=20;renderHhDuplicates();return}
+ if(a==='done'){hhDupUndo=null;renderHhDuplicates();return}
+ b.disabled=true;
+ if(a==='undo'){const u=hhDupUndo;hhDupUndo=null;if(u&&u.data===data){u.run();const ok=await persist();if(ok!==false)status('Entfernen rückgängig gemacht.')}renderHousehold();return}
+ const list=hhFindDuplicates();
+ if(a==='all'){const s=list.filter(x=>x.sure);if(await uiAsk(`${s.length} doppelte Buchungen entfernen?\n\nEs bleibt jeweils die Buchung mit mehr Angaben. Vorher wird eine Sicherheitskopie angelegt.`,'Entfernen','Abbrechen'))await hhDropDuplicates(s);else b.disabled=false;return}
+ const x=list.find(p=>p.keep.id===b.dataset.keep&&p.drop.id===b.dataset.drop);if(!x){renderHhDuplicates();return}
+ if(a==='drop')await hhDropDuplicates([x]);
+ else if(a==='both'){const h=householdData();h.notDuplicate=[...(h.notDuplicate||[]),x.drop.id];if(await persist()!==false)status('Beide Buchungen bleiben. Sie werden nicht mehr gemeldet.')}
+ renderHhDuplicates();
+});
 let hhPendingImport=null,hhPendingLegacy=null;
 let lastSafetyDl=0;
 const _sbLast={};
@@ -2661,15 +2753,23 @@ function bankTextRows(text){
 function decodeBankText(buf){const u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(u);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-1252').decode(u)}}
 function showHouseholdImportPreview(result,fileName){
  // Gleiche Buchungen ohne Saldo werden gezählt: Zwei gleiche Käufe an einem Tag bleiben zwei
- const count=new Map(),fresh=[];for(const t of householdData().transactions){const a=result.account,k=a&&a.iban&&!t.accountIban&&t.accountName===a.name?txDuplicateKey({...t,accountIban:hhNormIban(a.iban)}):t.duplicateKey||txDuplicateKey(t);count.set(k,(count.get(k)||0)+1)} // IBAN erst später eingetragen
- for(const t of result.txs){const k=t.duplicateKey,n=count.get(k)||0;if(n>0){if(t.balanceAfter===null)count.set(k,n-1);continue}if(t.balanceAfter!==null)count.set(k,1);fresh.push(t)}
- const dupes=result.txs.length-fresh.length,freshSet=new Set(fresh),dupRows=result.txs.filter(x=>!freshSet.has(x));hhPendingImport={...result,fresh,fileName,dupRows};
+ const count=new Map(),fresh=[],exact=new Set();for(const t of householdData().transactions){const a=result.account,k=a&&a.iban&&!t.accountIban&&t.accountName===a.name?txDuplicateKey({...t,accountIban:hhNormIban(a.iban)}):t.duplicateKey||txDuplicateKey(t);count.set(k,(count.get(k)||0)+1)} // IBAN erst später eingetragen
+ for(const t of result.txs){const k=t.duplicateKey,n=count.get(k)||0;if(n>0){exact.add(k);if(t.balanceAfter===null)count.set(k,n-1);continue}if(t.balanceAfter!==null)count.set(k,1);fresh.push(t)}
+ const dupes=result.txs.length-fresh.length,freshSet=new Set(fresh),dupRows=result.txs.filter(x=>!freshSet.has(x));
+ // Version 61: Vorhandene Buchungen, die dieselbe Zahlung mit anderen Angaben sein können. Jede zählt nur einmal.
+ const slots=new Map(),maybe=[];for(const t of householdData().transactions){if(exact.has(t.duplicateKey||txDuplicateKey(t)))continue;const k=hhBookingSlot(t);if(slots.has(k))slots.get(k).push(t);else slots.set(k,[t])}
+ for(const t of fresh){const l=slots.get(hhBookingSlot(t));if(!l)continue;let i=l.findIndex(x=>hhSameBooking(x,t)==='sure');const sure=i>=0;if(!sure)i=l.findIndex(x=>hhSameBooking(x,t));if(i>=0)maybe.push({t,old:l.splice(i,1)[0],sure})}
+ const maybeSet=new Set(maybe.map(x=>x.t)),clear=fresh.filter(t=>!maybeSet.has(t)),chosen=()=>{const on=new Set([...document.querySelectorAll('#hhImportPrev [data-hh-maybe]')].filter(c=>c.checked).map(c=>c.dataset.hhMaybe));return fresh.filter(t=>!maybeSet.has(t)||on.has(t.id))};
+ hhPendingImport={...result,fresh,fileName,dupRows};
  const categories=householdData().categories;
  $('#hhImportPrev').hidden=false;
- $('#hhImportPrev').innerHTML=`<h2>Importvorschau: ${esc(fileName)}</h2><div class="hh-import-row"><div><b>${fresh.length}</b><br>Neue Buchungen</div><div class="hh-dupbox" data-hh-dup-toggle="1" tabindex="0" role="button" title="Klicken, um die bereits vorhandenen Buchungen anzuzeigen"><b>${dupes}</b><br>Bereits vorhanden / doppelt ▾</div><div><b>${result.bad.length}</b><br>Nicht lesbare Zeilen</div></div><div id="hhDupList" class="scroll" hidden></div><p class="hint">Die Lernregeln werden bei der Zuordnung angewendet. Bei unsicheren Treffern zeigt MyOrganizer einen Vorschlag aus früher von dir bestätigten Buchungen. Du kannst den Vorschlag übernehmen oder die Kategorie in der Vorschau ändern. Es werden ausschließlich neue Buchungen ergänzt.</p><div class="scroll"><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>Kategorie</th><th>Lernvorschlag / Begründung</th></tr>${fresh.slice(0,80).map(t=>`<tr><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.purpose)}</td><td>${eur(t.amount)}</td><td><select data-hh-preview-cat="${esc(t.id)}">${categories.map(c=>`<option value="${esc(c.name)}"${c.name===t.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></td><td>${t.suggestedCategory?`<button type="button" data-hh-preview-suggest="${esc(t.id)}">Vorschlag: ${esc(t.suggestedCategory)} übernehmen</button><div class="hh-why">${esc(t.suggestionReason||'')}</div>`:`<span class="hh-why">${esc(t.categoryReason||'')}</span>`}</td></tr>`).join('')}</table></div>${fresh.length>80?`<p class="hint">In der Vorschau werden die ersten 80 von ${fresh.length} neuen Buchungen angezeigt. Alle neuen Buchungen werden übernommen.</p>`:''}<div class="bar"><button class="p" id="bHhDoImport" ${fresh.length?'':'disabled'}>${fresh.length} neue Buchungen übernehmen</button><button id="bHhCancelImport">Abbrechen</button></div>`;
+ $('#hhImportPrev').innerHTML=`<h2>Importvorschau: ${esc(fileName)}</h2><div class="hh-import-row"><div><b>${clear.length}</b><br>Neue Buchungen</div><div class="hh-dupbox" data-hh-dup-toggle="1" tabindex="0" role="button" title="Klicken, um die bereits vorhandenen Buchungen anzuzeigen"><b>${dupes}</b><br>Bereits vorhanden / doppelt ▾</div><div><b>${result.bad.length}</b><br>Nicht lesbare Zeilen</div></div><div id="hhDupList" class="scroll" hidden></div>${maybe.length?`<div class="hh-prop"><b>${maybe.length===1?'1 Buchung ist':maybe.length+' Buchungen sind'} möglicherweise schon vorhanden</b><p class="hint">Nur angehakte Buchungen werden übernommen. Eindeutige Doppelte sind nicht angehakt.</p>${maybe.map(x=>`<label class="hh-dup-pick"><input type="checkbox" data-hh-maybe="${esc(x.t.id)}"${x.sure?'':' checked'}><span><b>${dateDisplay(x.t.bookingDate)} · ${eur(x.t.amount)}</b><br>${esc(hhDupParty(x.t))}<br><span class="hh-why">${esc(String(x.t.purpose||x.t.bookingText||'').slice(0,100))}</span><br><span class="hh-why">Vorhanden: ${esc(hhDupPlace(x.old))} · ${esc(x.old.category||'Sonstige')}${x.old.sourceFile?' · Datei '+esc(x.old.sourceFile):''}</span></span></label>`).join('')}</div>`:''}<p class="hint">Die Lernregeln werden bei der Zuordnung angewendet. Bei unsicheren Treffern zeigt MyOrganizer einen Vorschlag aus früher von dir bestätigten Buchungen. Du kannst den Vorschlag übernehmen oder die Kategorie in der Vorschau ändern. Es werden ausschließlich neue Buchungen ergänzt.</p><div class="scroll"><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>Kategorie</th><th>Lernvorschlag / Begründung</th></tr>${clear.slice(0,80).map(t=>`<tr><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.purpose)}</td><td>${eur(t.amount)}</td><td><select data-hh-preview-cat="${esc(t.id)}">${categories.map(c=>`<option value="${esc(c.name)}"${c.name===t.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></td><td>${t.suggestedCategory?`<button type="button" data-hh-preview-suggest="${esc(t.id)}">Vorschlag: ${esc(t.suggestedCategory)} übernehmen</button><div class="hh-why">${esc(t.suggestionReason||'')}</div>`:`<span class="hh-why">${esc(t.categoryReason||'')}</span>`}</td></tr>`).join('')}</table></div>${clear.length>80?`<p class="hint">In der Vorschau werden die ersten 80 von ${clear.length} neuen Buchungen angezeigt. Alle neuen Buchungen werden übernommen.</p>`:''}<div class="bar"><button class="p" id="bHhDoImport" ${fresh.length?'':'disabled'}>${fresh.length} neue Buchungen übernehmen</button><button id="bHhCancelImport">Abbrechen</button></div>`;
  $('#hhImportPrev').querySelectorAll('[data-hh-preview-suggest]').forEach(b=>b.onclick=()=>{const sel=$('#hhImportPrev').querySelector(`[data-hh-preview-cat="${CSS.escape(b.dataset.hhPreviewSuggest)}"]`);const tx=fresh.find(x=>x.id===b.dataset.hhPreviewSuggest);if(sel&&tx){sel.value=tx.suggestedCategory;b.textContent='Vorschlag ausgewählt';b.disabled=true}});
+ const count2=()=>{const n=chosen().length,b=$('#bHhDoImport');b.disabled=!n||!!($('#hhImpAcc')&&!$('#hhImpAcc').value);b.textContent=n+(n===1?' neue Buchung übernehmen':' neue Buchungen übernehmen')};count2();
+ $('#hhImportPrev').querySelectorAll('[data-hh-maybe]').forEach(c=>c.onchange=count2);
  $('#bHhDoImport').onclick=async()=>{
   if(!hhPendingImport)return;
+  hhPendingImport.fresh=chosen();
   await createSafetyBackup('vor-haushaltsbuch-import');
   const h=householdData();
   const corrections=[];
@@ -2835,6 +2935,7 @@ function renderHhBody(){
   const rfMap=refundMap();
   $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}"${open?' class="hh-open-row"':''}><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select></td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   if(hhJump&&hhJump.rec)updateHhJumpBar();
+  renderHhDuplicates();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
   requestAnimationFrame(updateHhStickyHeaders);
