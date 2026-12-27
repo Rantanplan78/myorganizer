@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 61</title>
+<title>MyOrganizer – Version 62</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1043,6 +1043,9 @@ html.mobile .save-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:
 html.mobile.unsaved body{padding-bottom:84px}
 html.mobile.unsaved #status{bottom:86px}
 html.mobile.typing .save-bar{display:none}
+/* Version 62: Nichts ragt am Handy seitlich über den Bildschirm hinaus */
+html.mobile,html.mobile body{overflow-x:clip}
+html.mobile #status{left:12px;right:12px;max-width:none}
 </style>
 </head>
 <body>
@@ -1343,7 +1346,7 @@ let mobDirty=false,mobSince='',mobFileInfo=null,pendingName='';
 function fileState(){
  if(window.__MO_DEMO)return {c:'warn',t:'Beispieldaten',s:'Es wird nichts gespeichert'};
  if(MOBILE){
-  if(DIRECT&&handle)return {c:mobDirty?'warn':'',t:handle.name,s:mobDirty?'nicht gesichert':'speichert automatisch',file:true};
+  if(DIRECT&&handle)return {c:mobDirty?'warn':'',t:handle.name,s:mobWriting?'wird gespeichert …':mobDirty?'nicht gesichert':'speichert automatisch',file:true};
   if(DIRECT&&pendingName)return {c:'warn',t:pendingName,s:'antippen und Zugriff erlauben',file:true};
   if(mobFileInfo)return {c:mobDirty?'warn':'',t:mobFileInfo.name,s:mobDirty?'nicht gesichert':'gesichert',file:true};
   return hasAnyStoredData()?{c:'warn',t:'Keine Datei eingebunden',s:'Daten nur auf diesem Handy'}:{c:'none',t:'Keine Datei eingebunden',s:''};
@@ -1359,7 +1362,7 @@ function updateFileUi(){
  const ch=$('#fileChange');if(ch){const no=!f.file;if(no!==ch.classList.contains('nofile')||!ch.dataset.init){ch.dataset.init='1';ch.classList.toggle('nofile',no);ch.open=no}}
  if(!MOBILE)$('#saveHint').textContent=handle?'Im Alltag musst du nichts sichern: Jede Änderung steht sofort in der verbundenen Datei. Eine Kopie schützt dich, falls die Datei beschädigt wird oder verloren geht.':'Sobald eine Datei verbunden ist, wird jede Änderung sofort darin gespeichert.';
  if(DIRECT)$('#saveHint').textContent=handle?'Im Alltag musst du nichts sichern: Jede Änderung steht sofort in der verbundenen Datei. Klappt das einmal nicht, erscheint unten die gelbe Leiste.':'Verbinde deine Datei einmal. Danach wird jede Änderung sofort darin gespeichert.';
- if(MOBILE){$('#mobFileTxt').textContent=f.file?f.t+' · '+f.s:f.t;$('#mobState .fdot').className='fdot '+f.c;$('#mobLoad').hidden=!!f.file||!!window.__MO_DEMO;$('#mobSaveBar').hidden=!mobDirty;$('#mobSaveSince').textContent=mobSince?'seit '+whenText(mobSince):'Nur auf diesem Handy gespeichert';document.documentElement.classList.toggle('unsaved',mobDirty)}
+ if(MOBILE){$('#mobFileTxt').textContent=f.file?f.t+' · '+f.s:f.t;$('#mobState .fdot').className='fdot '+f.c;$('#mobLoad').hidden=!!f.file||!!window.__MO_DEMO;$('#mobSaveBar').hidden=!mobDirty||mobWriting;$('#mobSaveSince').textContent=mobSince?'seit '+whenText(mobSince):'Nur auf diesem Handy gespeichert';document.documentElement.classList.toggle('unsaved',mobDirty&&!mobWriting)}
 }
 async function setMobFile(name,what){const now=new Date().toISOString(),was=mobFileInfo||{};mobFileInfo={...was,name,[what]:now};if(what==='loaded')delete mobFileInfo.saved;updateFileUi();try{await kvSet('mobFile',mobFileInfo)}catch(e){}if(view==='set-backup')renderPathInfo()}
 
@@ -1375,7 +1378,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matche
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-past]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||['Enter','Backspace','Delete'].includes(e.key))){e.preventDefault();unlockPast(t)}});
 function parse(s){s=String(s).trim().replace(/[\s€]/g,'');if(s==='')return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n}
 
-let writing=false,dirty=false;
+let writing=false,dirty=false,lastTryText='',lastWriteError='',mobWriting=false,localSaved=true;
 const SLIM_DROP=new Set(['duplicateKey']);
 function slimReplacer(k,v){const o=this;if(o&&typeof o==='object'&&o.bookingDate!==undefined&&o.amount!==undefined){if(SLIM_DROP.has(k))return undefined;if(v===''||v===null)return undefined;if(k==='categoryReason'&&typeof v==='string'&&v.startsWith('Geringe Sicherheit'))return undefined}return v}
 const toJson=obj=>JSON.stringify(obj,slimReplacer);
@@ -1434,32 +1437,47 @@ let localReady=Promise.resolve(); // persist() wartet, bis der Browser-Stand bei
 async function checkFileConflict(){
   if(!fileMod)return true;
   const f=await handle.getFile();if(f.lastModified===fileMod)return true;
-  const text=await f.text();if(text===lastFileText){fileMod=f.lastModified;return true}
+  const text=await f.text();if(text===lastFileText||(lastTryText&&text===lastTryText)){fileMod=f.lastModified;return true}
   let other=null;try{other=parseData(text)}catch(e){}
   if(!other)return true;
   const a=await addSafetyCopy('vor-ueberschreiben-datei',other),b=await addSafetyCopy('vor-ueberschreiben-eigene');
   const mine=await uiAsk('Die Datei „'+handle.name+'“ wurde inzwischen an anderer Stelle geändert, zum Beispiel '+(MOBILE?'am PC':'am Handy')+'.\n\nIn der Datei: Stand '+whenText(savedAt(other))+', '+shortSummary(other)+'\nHier: '+shortSummary(data)+'\n\nWelche Fassung soll gelten?'+(a&&b?' Beide liegen als Sicherheitskopie unter Einstellungen → Datei und Sicherung.':' Achtung: Es konnten nicht beide Fassungen als Sicherheitskopie abgelegt werden.'),'Meine Fassung hier behalten','Fassung aus der Datei laden');
-  if(mine)return true;
+  if(mine){fileMod=f.lastModified;lastFileText=text;return true}
   data=normalize(other);ownIbanCache=null;if(MOBILE){await absorbPhoneDocs();mobSig=contentSig()}fileMod=f.lastModified;lastFileText=text;await saveLocal(toJson(data));render();showView(view);
   return false;
 }
+// Version 62: OneDrive nimmt am Handy manchmal kurz nichts an, etwa während es noch die vorige Fassung hochlädt.
+// Deshalb mehrmals versuchen, bevor ein Fehler gemeldet wird. Liefert false, wenn die Fassung aus der Datei geladen wurde.
+const WRITE_WAIT=[800,2000,4000],pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function writeText(){
+  for(let n=0;;n++){
+    try{
+      if(!await checkFileConflict())return false;
+      const pack=await dataWithPhoneDocs();if(pack.missing.length)throw Object.assign(new Error('Dokumente fehlen'),{final:true});
+      const text=toJson(pack.data);lastTryText=text;
+      if(!(n&&await fileHas(text,1))){
+        const w=await handle.createWritable();await w.write(text);await w.close();
+        // Am Handy meldet nicht jeder Speicheranbieter einen Fehler, deshalb zur Kontrolle zurücklesen
+        if(MOBILE&&!await fileHas(text,3))throw new Error('Die Datei wurde nicht übernommen');
+      }
+      lastFileText=text;fileMod=(await handle.getFile()).lastModified;return true;
+    }catch(e){if(!MOBILE||e.final||e.name==='NotAllowedError'||n>=WRITE_WAIT.length)throw e;await pause(WRITE_WAIT[n])}
+  }
+}
+async function fileHas(text,times){for(let i=0;i<times;i++){if(i)await pause(400);try{if(await (await handle.getFile()).text()===text)return true}catch(e){}}return false}
 async function writeFile(){
   if(writing){dirty=true;return await writing}
   let done;writing=new Promise(res=>done=res);let ok=false;
   try{
     let loaded=false;
     do{dirty=false;
-      if(!await checkFileConflict()){loaded=true;continue}
-      loaded=false;const pack=await dataWithPhoneDocs();if(pack.missing.length)throw new Error('Dokumente fehlen');
-      const text=toJson(pack.data),w=await handle.createWritable();await w.write(text);await w.close();
-      // Am Handy meldet nicht jeder Speicheranbieter einen Fehler, deshalb zur Kontrolle zurücklesen
-      if(MOBILE&&await (await handle.getFile()).text()!==text)throw new Error('Die Datei wurde nicht übernommen');
-      lastFileText=text;fileMod=(await handle.getFile()).lastModified;
+      if(!await writeText()){loaded=true;continue}
+      loaded=false;lastWriteError='';
       await setBrowserOnly(false);
     }while(dirty);
     status(loaded?'Die Fassung aus „'+handle.name+'“ wurde geladen.':'Gespeichert in „'+handle.name+'“ ('+new Date().toLocaleTimeString('de-DE')+')');
     ok=true;
-  }catch(e){await setBrowserOnly(true);status(MOBILE?'Direktes Speichern hat nicht geklappt. Deine Änderung liegt auf diesem Handy. Tippe auf „Jetzt sichern“.':'Speichern in die Datei fehlgeschlagen. Ist der OneDrive-Tresor gesperrt? Bitte entsperren und „Datei öffnen“ erneut wählen. Deine Änderungen liegen bis dahin im Browser.')}
+  }catch(e){lastWriteError=[e&&e.name!=='Error'&&e.name,e&&e.message].filter(Boolean).join(': ');await setBrowserOnly(true);status(MOBILE?'Direktes Speichern hat nicht geklappt. Deine Änderung liegt auf diesem Handy. Tippe auf „Jetzt sichern“.':'Speichern in die Datei fehlgeschlagen. Ist der OneDrive-Tresor gesperrt? Bitte entsperren und „Datei öffnen“ erneut wählen. Deine Änderungen liegen bis dahin im Browser.')}
   finally{writing=false;done(ok)}
   return ok;
 }
@@ -1470,7 +1488,7 @@ async function persist(mode){
   if(window.__MO_DEMO){return true}
   await localReady;
   if(mode!==KEEP_STAMP)data._meta={...(data._meta||{}),savedAt:new Date().toISOString(),device:MOBILE?'Handy':'PC'};
-  const localOk=await saveLocal(toJson(data));
+  const localOk=localSaved=await saveLocal(toJson(data));
   if(!localOk&&(MOBILE||!handle)){
     status('Achtung: Der Speicher dieses Browsers ist voll oder gesperrt. Die letzte Änderung ist NICHT gespeichert.');
     if(!storeWarned){storeWarned=true;alert('Deine letzte Änderung konnte nicht gespeichert werden, weil der Speicher dieses Browsers voll oder gesperrt ist.\n\nBitte schließe die Seite nicht und sichere deine Daten jetzt '+(MOBILE?'mit „Sichern“.':'über „Datei öffnen“ oder „Arbeitsordner einbinden“.'))}
@@ -1478,7 +1496,7 @@ async function persist(mode){
     return false;
   }
   storeWarned=false;
-  if(MOBILE){const sig=contentSig(),neu=sig!==mobSig;mobSig=sig;if(mode!==KEEP_STAMP&&neu)await mobMarkDirty(true);if(DIRECT&&handle&&mobDirty&&mode!==KEEP_STAMP)return await mobWrite();status('Auf diesem Handy gespeichert.');return true}
+  if(MOBILE){const sig=contentSig(),neu=sig!==mobSig;mobSig=sig;if(DIRECT&&handle&&mode!==KEEP_STAMP&&(neu||mobDirty))mobWriting=true;if(mode!==KEEP_STAMP&&neu)await mobMarkDirty(true);if(DIRECT&&handle&&mobDirty&&mode!==KEEP_STAMP)return await mobWrite();status('Auf diesem Handy gespeichert.');return true}
   if(handle)return await writeFile();
   await setBrowserOnly(true);
   status('Achtung: Nur im Browser gespeichert. Diese Daten gehen verloren, wenn der Browser beim Beenden die Websitedaten löscht. Bitte „Arbeitsordner einbinden“ oder „Datei öffnen“ wählen.');
@@ -2668,8 +2686,10 @@ async function hhDropDuplicates(pairs){
  h.transactions=h.transactions.filter(t=>!drop.has(t.id));
  const undo={data,n:pairs.length,run(){const now=householdData(),old=new Set(before.map(t=>t.id));changed.forEach(c=>{Object.keys(c.t).forEach(k=>delete c.t[k]);Object.assign(c.t,c.copy)});now.transactions=[...before,...now.transactions.filter(t=>!old.has(t.id))]}};
  const ok=await persist();
- if(ok===false){undo.run();await persist();renderHousehold();status('Nichts entfernt, weil die Daten nicht gespeichert werden konnten.');return}
- hhDupUndo=undo;renderHousehold();status(pairs.length===1?'Doppelte Buchung entfernt.':pairs.length+' doppelte Buchungen entfernt.');
+ if(data!==undo.data){renderHousehold();return}
+ if(ok===false&&!localSaved){undo.run();await persist();renderHousehold();status('Nichts entfernt, weil die Daten nicht gespeichert werden konnten.');return}
+ hhDupUndo=undo;renderHousehold();if(ok===false)return; // Hinweis und gelbe Leiste kommen vom Speichern
+ status(pairs.length===1?'Doppelte Buchung entfernt.':pairs.length+' doppelte Buchungen entfernt.');
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-hh-dup]');if(!b||b.disabled)return;const a=b.dataset.hhDup;
@@ -4074,7 +4094,7 @@ function mobShowDirty(v){mobDirty=v;updateFileUi()}
 async function mobMarkDirty(v){if(!v)mobSince='';else if(!mobDirty)mobSince=new Date().toISOString();mobShowDirty(v);try{await kvSet('mobDirty',v);await kvSet('mobSince',mobSince)}catch(e){}}
 // Direkt verbundene Datei am Handy (nur DIRECT)
 async function mobSynced(){try{await kvSet('mobBase',savedAt(data))}catch(e){}}
-async function mobWrite(){const ok=await writeFile();if(ok){await mobSynced();await mobMarkDirty(false);await setMobFile(handle.name,'saved')}else await mobMarkDirty(true);return ok}
+async function mobWrite(){mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}if(ok){await mobSynced();await mobMarkDirty(false);await setMobFile(handle.name,'saved')}else await mobMarkDirty(true);return ok}
 async function linkFile(){
  let h;try{[h]=await showOpenFilePicker({id:'myorganizer-json'})}catch(e){if(e&&e.name==='AbortError')return;mobLoad();return}
  let p='denied';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}
@@ -4093,7 +4113,7 @@ async function mobResume(ask){
   handle=h;pending=false;pendingName='';
   if(mobDirty){
    // Unveränderte Datei: Handystand hineinschreiben. Sonst fragt die Konfliktprüfung, welche Fassung gilt.
-   if(savedAt(next)===base){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
+   if(savedAt(next)===base||savedAt(next)===savedAt(data)){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
    await mobWrite();
   }else{
    fileMod=f.lastModified;lastFileText=text;
@@ -4106,9 +4126,10 @@ async function mobResume(ask){
 }
 async function mobSave(){
  if(DIRECT){if(!handle)await mobResume(true);
+  if(handle&&writing)await writing;
   if(handle){if(!mobDirty){await mobMarkDirty(false);status('Alles ist in „'+handle.name+'“ gespeichert.');return}
    let p='';try{p=await handle.requestPermission({mode:'readwrite'})}catch(e){}if(p==='granted'&&await mobWrite())return;
-   if(!await uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt.\n\nSoll die Datei stattdessen heruntergeladen werden? Du legst sie dann selbst in OneDrive ab.','Herunterladen','Abbrechen'))return}}
+   if(!await uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen'))return}}
  let pack;try{pack=await dataWithPhoneDocs()}catch(e){alert('Die Dokumente konnten nicht in die Datei gepackt werden: '+e.message+'\n\nEs wurde nichts gesichert.');return}
  if(pack.missing.length&&!await uiAsk('Diese Dokumente sind auf dem Handy nicht mehr vorhanden und fehlen in der Datei:\n\n'+pack.missing.join('\n')+'\n\nTrotzdem sichern?','Trotzdem sichern','Abbrechen'))return;
  const json=toJson(pack.data),name='finanzen.json';
