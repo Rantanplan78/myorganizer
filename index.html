@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 62</title>
+<title>MyOrganizer – Version 63</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1389,7 +1389,9 @@ let fileMod=0,lastFileText='',browserOnly=false;
 const savedAt=d=>(d&&d._meta&&d._meta.savedAt)||'';
 const whenText=iso=>{const d=new Date(iso);return iso&&!isNaN(d)?d.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr':'unbekannt'};
 function looksLikeData(d){return !!d&&typeof d==='object'&&!Array.isArray(d)&&(Array.isArray(d.accounts)||Array.isArray(d.insurances)||Array.isArray(d.insurance)||Array.isArray(d.contracts)||(!!d.householdBook&&typeof d.householdBook==='object')||(!!d.entries&&typeof d.entries==='object'))}
-function parseData(text){const d=JSON.parse(String(text).replace(/^\uFEFF/,''));if(!looksLikeData(d))throw new Error('Das ist keine MyOrganizer-Datendatei.');return d}
+// Version 63: OneDrive kürzt eine Datei beim Überschreiben am Handy offenbar nicht. Hinter kürzeren Daten bleibt dann ein alter Rest stehen.
+function firstJson(t){let depth=0,str=false;const a=t.indexOf('{');if(a<0)return '';for(let i=a;i<t.length;i++){const c=t[i];if(str){if(c==='\\')i++;else if(c==='"')str=false}else if(c==='"')str=true;else if(c==='{'||c==='[')depth++;else if((c==='}'||c===']')&&!--depth)return t.slice(a,i+1)}return ''}
+function parseData(text){text=String(text).replace(/^\uFEFF/,'');let d;try{d=JSON.parse(text)}catch(e){const own=firstJson(text);if(!own||own.length===text.length)throw e;d=JSON.parse(own)}if(!looksLikeData(d))throw new Error('Das ist keine MyOrganizer-Datendatei.');return d}
 function shortSummary(d){return (d.accounts||[]).length+' Konten, '+((d.householdBook&&d.householdBook.transactions)||[]).length+' Buchungen, '+((d.insurances||[]).length+(d.contracts||[]).length)+' Versicherungen und Verträge'}
 // Sicherheitskopien im Browser: je Anlass die letzten 3, insgesamt höchstens 12
 let safetyQueue=Promise.resolve();
@@ -1437,9 +1439,10 @@ let localReady=Promise.resolve(); // persist() wartet, bis der Browser-Stand bei
 async function checkFileConflict(){
   if(!fileMod)return true;
   const f=await handle.getFile();if(f.lastModified===fileMod)return true;
-  const text=await f.text();if(text===lastFileText||(lastTryText&&text===lastTryText)){fileMod=f.lastModified;return true}
+  const text=await f.text();const plain=text.trimEnd();if(plain===lastFileText.trimEnd()||(lastTryText&&plain===lastTryText)){fileMod=f.lastModified;return true}
   let other=null;try{other=parseData(text)}catch(e){}
   if(!other)return true;
+  if(MOBILE&&savedAt(other)&&(savedAt(other)===savedAt(data)||(lastTryText&&savedAt(other)===savedAt(JSON.parse(lastTryText)))))return true; // eigene Fassung mit altem Rest dahinter
   const a=await addSafetyCopy('vor-ueberschreiben-datei',other),b=await addSafetyCopy('vor-ueberschreiben-eigene');
   const mine=await uiAsk('Die Datei „'+handle.name+'“ wurde inzwischen an anderer Stelle geändert, zum Beispiel '+(MOBILE?'am PC':'am Handy')+'.\n\nIn der Datei: Stand '+whenText(savedAt(other))+', '+shortSummary(other)+'\nHier: '+shortSummary(data)+'\n\nWelche Fassung soll gelten?'+(a&&b?' Beide liegen als Sicherheitskopie unter Einstellungen → Datei und Sicherung.':' Achtung: Es konnten nicht beide Fassungen als Sicherheitskopie abgelegt werden.'),'Meine Fassung hier behalten','Fassung aus der Datei laden');
   if(mine){fileMod=f.lastModified;lastFileText=text;return true}
@@ -1456,7 +1459,7 @@ async function writeText(){
       const pack=await dataWithPhoneDocs();if(pack.missing.length)throw Object.assign(new Error('Dokumente fehlen'),{final:true});
       const text=toJson(pack.data);lastTryText=text;
       if(!(n&&await fileHas(text,1))){
-        const w=await handle.createWritable();await w.write(text);await w.close();
+        const w=await handle.createWritable();await w.write(MOBILE?await padded(text):text);await w.close();
         // Am Handy meldet nicht jeder Speicheranbieter einen Fehler, deshalb zur Kontrolle zurücklesen
         if(MOBILE&&!await fileHas(text,3))throw new Error('Die Datei wurde nicht übernommen');
       }
@@ -1464,7 +1467,9 @@ async function writeText(){
     }catch(e){if(!MOBILE||e.final||e.name==='NotAllowedError'||n>=WRITE_WAIT.length)throw e;await pause(WRITE_WAIT[n])}
   }
 }
-async function fileHas(text,times){for(let i=0;i<times;i++){if(i)await pause(400);try{if(await (await handle.getFile()).text()===text)return true}catch(e){}}return false}
+// Leerzeichen am Ende ändern den Inhalt nicht und überschreiben einen alten Rest vollständig
+async function padded(text){let old=0;try{old=(await handle.getFile()).size}catch(e){}const n=old-new Blob([text]).size;return n>0?text+' '.repeat(n):text}
+async function fileHas(text,times){for(let i=0;i<times;i++){if(i)await pause(400);try{if((await (await handle.getFile()).text()).trimEnd()===text)return true}catch(e){}}return false}
 async function writeFile(){
   if(writing){dirty=true;return await writing}
   let done;writing=new Promise(res=>done=res);let ok=false;
@@ -1483,6 +1488,8 @@ async function writeFile(){
 }
 let storeWarned=false,mobSig=null;
 const SIG_DROP=new Set(['_meta','allMonths','navHidden','oldestFirst','showInactive','lastBackup','lastBackupAt','suggestedCategory','suggestionReason','categoryReason']);
+const contentOf=d=>JSON.stringify(JSON.parse(toJson(d)),(k,v)=>SIG_DROP.has(k)?undefined:v);
+const isClean=t=>{try{JSON.parse(t.replace(/^\uFEFF/,''));return true}catch(e){return false}};
 const contentSig=()=>JSON.stringify(data,(k,v)=>SIG_DROP.has(k)?undefined:v);
 async function persist(mode){
   if(window.__MO_DEMO){return true}
@@ -4094,13 +4101,23 @@ function mobShowDirty(v){mobDirty=v;updateFileUi()}
 async function mobMarkDirty(v){if(!v)mobSince='';else if(!mobDirty)mobSince=new Date().toISOString();mobShowDirty(v);try{await kvSet('mobDirty',v);await kvSet('mobSince',mobSince)}catch(e){}}
 // Direkt verbundene Datei am Handy (nur DIRECT)
 async function mobSynced(){try{await kvSet('mobBase',savedAt(data))}catch(e){}}
-async function mobWrite(){mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}if(ok){await mobSynced();await mobMarkDirty(false);await setMobFile(handle.name,'saved')}else await mobMarkDirty(true);return ok}
+async function mobWrite(){mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}if(ok){await mobSynced();await mobMarkDirty(false);document.querySelector('[data-save-ask] [data-n]')?.click();await setMobFile(handle.name,'saved')}else await mobMarkDirty(true);return ok}
 async function linkFile(){
  let h;try{[h]=await showOpenFilePicker({id:'myorganizer-json'})}catch(e){if(e&&e.name==='AbortError')return;mobLoad();return}
  let p='denied';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}
- try{const f=await h.getFile(),text=await f.text();if(!await mobTake(f.name||h.name,text))return;
+ try{const f=await h.getFile(),text=await f.text(),name=f.name||h.name;let other=null;try{other=normalize(parseData(text))}catch(e){if(p!=='granted'||!hasAnyStoredData())throw e}
+  let keep=false;
+  if(p==='granted'&&hasAnyStoredData()){
+   if(other&&contentOf(other)===contentOf(data))keep=true;
+   else{const mine=!other||mobDirty||savedAt(data)>savedAt(other),v=await uiPreview('Welcher Stand soll gelten?',`<p><b>Dieses Handy</b><br>Stand: ${esc(whenText(savedAt(data)))}<br>${esc(shortSummary(data))}</p><p><b>Datei „${esc(name)}“</b><br>${other?'Stand: '+esc(whenText(savedAt(other)))+'<br>'+esc(shortSummary(other)):'Nicht lesbar'}</p><p>${mine?'Der Stand auf diesem Handy ist neuer.':'Der Stand in der Datei ist neuer.'} Der andere wird vorher als Sicherheitskopie abgelegt.</p>`,[{label:'Stand vom Handy behalten',val:'mine',primary:mine},...(other?[{label:'Stand aus der Datei laden',val:'file',primary:!mine}]:[]),{label:'Abbrechen',val:'no'}]);
+    if(v==='no')return;keep=v==='mine';
+    if(!await addSafetyCopy(keep?'vor-ueberschreiben-datei':'vor-laden',keep?other||undefined:undefined)&&!await uiAsk('Die Sicherheitskopie konnte nicht angelegt werden. Trotzdem fortfahren?','Trotzdem','Abbrechen'))return;
+    if(!keep){data=other;ownIbanCache=null;if(!await persist(KEEP_STAMP))return;await mobMarkDirty(false);await setMobFile(name,'loaded');render();showView('home');mobWelcomeUpdate()}}
+  }else if(!await mobTake(name,text))return;
   if(p!=='granted'){handle=null;pendingName='';try{await kvDel('handle')}catch(e){}updateFileUi();alert('Die Daten sind geladen, aber der Browser darf nicht in die Datei schreiben. Änderungen sicherst du deshalb mit „Jetzt sichern“.');return}
-  handle=h;fileMod=f.lastModified;lastFileText=text;await kvSet('handle',h);await mobSynced();pending=false;pendingName='';updateFileUi();if(view==='set-backup')renderPathInfo();status('„'+h.name+'“ ist verbunden. Änderungen werden ab jetzt direkt gespeichert.');
+  handle=h;fileMod=f.lastModified;lastFileText=text;lastTryText='';try{await kvSet('handle',h)}catch(e){}pending=false;pendingName='';
+  if(keep||!isClean(text)){await mobMarkDirty(true);if(!await mobWrite()){updateFileUi();return}}else await mobSynced();
+  updateFileUi();if(view==='set-backup')renderPathInfo();status('„'+h.name+'“ ist verbunden. Änderungen werden ab jetzt direkt gespeichert.');
  }catch(err){alert('Die Datei konnte nicht verbunden werden: '+err.message)}
 }
 let mobBusy=false;
@@ -4111,30 +4128,36 @@ async function mobResume(ask){
   if(p!=='granted'){handle=null;pending=!ask;pendingName=h.name;updateFileUi();return}
   const f=await h.getFile(),text=await f.text(),next=normalize(parseData(text)),base=await kvGet('mobBase').catch(()=>'');
   handle=h;pending=false;pendingName='';
+  // Nach dem Herunterladen gilt der Handystand als gesichert, die verbundene Datei kann aber noch die ältere Fassung haben
+  const same=contentOf(next)===contentOf(data);
+  if(!mobDirty&&hasAnyStoredData()&&!same&&savedAt(data)>savedAt(next)){if(savedAt(next)===base)await mobMarkDirty(true);else await addSafetyCopy('vor-laden')}
+  if(!mobDirty&&!isClean(text)){data=next;ownIbanCache=null;await mobMarkDirty(true)}
   if(mobDirty){
    // Unveränderte Datei: Handystand hineinschreiben. Sonst fragt die Konfliktprüfung, welche Fassung gilt.
    if(savedAt(next)===base||savedAt(next)===savedAt(data)){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
-   await mobWrite();
+   await mobWrite();render();
   }else{
    fileMod=f.lastModified;lastFileText=text;
    if(savedAt(next)!==savedAt(data)||!hasAnyStoredData()){data=next;ownIbanCache=null;await persist(KEEP_STAMP);render();showView(view);mobWelcomeUpdate();await setMobFile(h.name,'loaded');status('Neuer Stand aus „'+h.name+'“ geladen.')}
    await mobSynced();
   }
   updateFileUi();if(view==='set-backup')renderPathInfo();
- }catch(e){handle=null;updateFileUi();status('Die verbundene Datei ist gerade nicht erreichbar. Deine Daten auf diesem Handy sind vorhanden.')}
+ }catch(e){handle=null;updateFileUi();status('Die verbundene Datei ist gerade nicht erreichbar. Deine Daten auf diesem Handy sind vorhanden.');lastWriteError=[e&&e.name,e&&e.message].filter(Boolean).join(': ')}
  finally{mobBusy=false}
 }
 async function mobSave(){
  if(DIRECT){if(!handle)await mobResume(true);
   if(handle&&writing)await writing;
   if(handle){if(!mobDirty){await mobMarkDirty(false);status('Alles ist in „'+handle.name+'“ gespeichert.');return}
-   let p='';try{p=await handle.requestPermission({mode:'readwrite'})}catch(e){}if(p==='granted'&&await mobWrite())return;
-   if(!await uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen'))return}}
+   let p='';try{p=await handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await handle.requestPermission({mode:'readwrite'})}catch(e){lastWriteError=e.name}if(p!=='granted'&&!lastWriteError)lastWriteError='Schreiben nicht erlaubt';if(p==='granted'&&await mobWrite())return;
+   if(writing)await writing;if(!mobDirty)return; // inzwischen doch gespeichert: keine Meldung
+   const ask=uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen');document.body.lastElementChild.dataset.saveAsk='1';if(!await ask)return}
+  else if((await kvGet('handle').catch(()=>null))&&!await uiAsk('Die verbundene Datei ist gerade nicht erreichbar. Deine Änderungen liegen sicher auf diesem Handy.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu musst nichts herunterladen. Verbinde die Datei am besten neu: Einstellungen → Datei und Sicherung → „Andere Datei verbinden“.','Herunterladen','Abbrechen'))return}
  let pack;try{pack=await dataWithPhoneDocs()}catch(e){alert('Die Dokumente konnten nicht in die Datei gepackt werden: '+e.message+'\n\nEs wurde nichts gesichert.');return}
  if(pack.missing.length&&!await uiAsk('Diese Dokumente sind auf dem Handy nicht mehr vorhanden und fehlen in der Datei:\n\n'+pack.missing.join('\n')+'\n\nTrotzdem sichern?','Trotzdem sichern','Abbrechen'))return;
- const json=toJson(pack.data),name='finanzen.json';
- try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'MyOrganizer Daten'});mobMarkDirty(false);setMobFile(name,'saved');status('Gesichert. Lege „finanzen.json“ in OneDrive ab und ersetze die alte Datei.');return}}catch(e){if(e&&e.name==='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);mobMarkDirty(false);setMobFile(name,'saved');status('Die Datei „finanzen.json“ wurde heruntergeladen. Bitte in OneDrive ablegen.');
+ const json=toJson(pack.data),name='finanzen.json',linked=DIRECT&&!!(handle||await kvGet('handle').catch(()=>null));
+ try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'MyOrganizer Daten'});if(!linked)mobMarkDirty(false);setMobFile(name,'saved');status('Gesichert. Lege „finanzen.json“ in OneDrive ab und ersetze die alte Datei.');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);if(!linked)mobMarkDirty(false);setMobFile(name,'saved');status('Die Datei „finanzen.json“ wurde heruntergeladen. Bitte in OneDrive ablegen.');
 }
 // Daten aus einer gewählten Datei übernehmen; false, wenn abgebrochen wurde
 async function mobTake(name,text){
