@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 83</title>
+<title>MyOrganizer – Version 85</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -653,6 +653,7 @@ html.mobile .hh-table tbody tr td:nth-child(7) button{min-height:36px}
 html.mobile .hh-period-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 /* ===== Version 44: Handy-Korrekturen ===== */
 html.mobile .hh-table tbody td:nth-child(2) .hh-party.own .hh-iban,html.mobile .hh-table tbody td:nth-child(3) .hh-party.own .hh-iban{display:none}
+html.mobile .hh-table tbody td .hh-party.own.namenlos .hh-iban{display:block}
 html.mobile .hh-table tbody td:first-child{box-shadow:none!important}
 html.mobile .hh-table tbody tr.open td:first-child,html.mobile .hh-table tbody tr td:first-child{border-left:0!important}
 /* Tabellen mit vielen Spalten: gleichmäßig breit und seitlich wischbar, erste Spalte bleibt stehen */
@@ -1295,7 +1296,7 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
-      <div id="hhDupPanel" hidden></div><div id="hhIbanPanel" hidden></div><div id="hhBackPanel" hidden></div>
+      <div id="hhDupPanel" hidden></div><div id="hhIbanPanel" hidden></div><div id="hhBackPanel" hidden></div><div id="hhTilgPanel" hidden></div>
       <div id="hhRecheckReport" class="hh-recheck-report" hidden aria-live="polite"></div>
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
@@ -2619,7 +2620,20 @@ function hhLoanCategory(h){let c=h.categories.find(x=>x.name==='Tilgung')||h.cat
 function hhOwnCategory(h,t){const inf=hhTxOwnInfo(t);if(!inf)return null;const from=inf.fromText?' (IBAN aus dem Verwendungszweck)':'';
  if(inf.loan&&(Number(t.amount)||0)<0)return {own:true,category:hhLoanCategory(h),reason:'Hohe Sicherheit · Empfänger ist das Baufinanzierungskonto „'+inf.name+'“'+from+' → Tilgung',confidence:'high'};
  return {own:true,category:h.categories.find(c=>c.kind==='internal')?.name||'Intern',reason:inf.loan?'Hohe Sicherheit · Eingang vom Baufinanzierungskonto → interne Buchung':'Hohe Sicherheit · Gegenkonto ist ein eigenes Konto'+(inf.name&&inf.name!=='Eigenes Konto'?' („'+inf.name+'“)':'')+from+' → interne Buchung',confidence:'high'}}
-function applyOwnAccounts(h){for(const x of h.transactions){if(x.categoryConfirmed===true||x.categorySource==='manual')continue;const o=hhOwnCategory(h,x);if(!o||(x.category===o.category&&x.categoryReason===o.reason))continue;Object.assign(x,{category:o.category,categoryReason:o.reason,categoryConfidence:'high',categorySource:'rule',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}}
+// Version 85: Zahlungen auf das Baufinanzierungskonto sind immer „Tilgung“, auch wenn von Hand etwas anderes gewählt war.
+// Umgekehrt ist nichts Tilgung, was nachweislich auf ein anderes Konto ging. Fehlt die IBAN, bleibt die Zuordnung stehen.
+const hhReturnedTx=t=>!!(t.returnedBy||t.returnOf||t.notExecuted);
+const hhLoanName=h=>(h.categories.find(x=>x.name==='Tilgung')||h.categories.find(x=>x.kind!=='internal'&&/tilgung/i.test(x.name))||{}).name||'';
+function hhIsLoanPayment(t){const i=hhTxOwnInfo(t);return !!(i&&i.loan&&(Number(t.amount)||0)<0&&!hhReturnedTx(t))}
+function hhNoTilgung(t){
+ if(![...hhOwnMap().values()].some(x=>x.loan))return false;if((Number(t.amount)||0)>0)return true;
+ const i=hhTxOwnInfo(t);return i?!i.loan:!!(t.payerIban&&!ibanProblem(t.payerIban)&&ibanValid(hhNormIban(t.payerIban)));
+}
+const HH_NO_TILGUNG='Keine Tilgung · Die Zahlung ging nicht auf dein Baufinanzierungskonto';
+function applyOwnAccounts(h){const til=hhLoanName(h);for(const x of h.transactions){
+ const manual=x.categoryConfirmed===true||x.categorySource==='manual',loan=hhIsLoanPayment(x);if(manual&&(!loan||x.category===til))continue;if(hhReturnedTx(x))continue;
+ const o=hhOwnCategory(h,x);if(!o){if(til&&(x.category===til||x.suggestedCategory===til)&&hhNoTilgung(x)){if(x.category===til)Object.assign(x,{category:'Sonstige',categoryReason:HH_NO_TILGUNG,categoryConfidence:'low',categorySource:'',matchedRuleId:''});x.suggestedCategory='';x.suggestionReason=''}continue}
+ if(x.category===o.category&&x.categoryReason===o.reason)continue;Object.assign(x,{category:o.category,categoryReason:o.reason,categoryConfidence:'high',categorySource:'rule',categoryConfirmed:false,matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}}
 const _ntc=new Map();
 function normText(s){s=String(s||'');let r=_ntc.get(s);if(r===undefined){r=(/^[\x00-\x7f]*$/.test(s)?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');if(_ntc.size>30000)_ntc.clear();_ntc.set(s,r)}return r}
 let ownIbanCache=null,hhExtraOwn=null;
@@ -2628,7 +2642,7 @@ function ownIbans(){if(!ownIbanCache){ownIbanCache=new Set((data.accounts||[]).m
 const hhNormIban=v=>String(v||'').replace(/\s/g,'').toUpperCase();
 function hhOwnMap(){const set=ownIbans();if(set.__map)return set.__map;const m=new Map();
  (data.accounts||[]).forEach(a=>{const i=hhNormIban(a.iban);if(i)m.set(i,{name:[a.owner,a.name].filter(Boolean).join(' · ')||a.name||'Eigenes Konto',loan:a.type==='Baufinanzierung'})});
- (data.householdBook&&data.householdBook.transactions||[]).forEach(t=>{const i=hhNormIban(t.accountIban);if(i&&!m.has(i))m.set(i,{name:String(t.accountName||'').trim()||'Eigenes Konto',loan:false})});
+ (data.householdBook&&data.householdBook.transactions||[]).forEach(t=>{const i=hhNormIban(t.accountIban);const n=String(t.accountName||'').trim(),x=m.get(i);if(i&&!x)m.set(i,{name:n||'Eigenes Konto',loan:false});else if(x&&n&&x.name==='Eigenes Konto')x.name=n});
  set.__map=m;return m}
 function hhOwnInfo(iban){const i=hhNormIban(iban);if(!i)return null;const x=hhOwnMap().get(i);if(x)return x;if(hhExtraOwn&&hhExtraOwn.has(i))return {name:'Eigenes Konto',loan:false};return null}
 // Version 79: Fehlt die IBAN des Gegenkontos, steht sie bei manchen Banken nur im Verwendungszweck („IBAN: DE…“).
@@ -2642,9 +2656,8 @@ function hhTextIban(t){
 // Eigenes Gegenkonto einer Buchung. Aus dem Text nur, wenn es nicht das Auftragskonto selbst sein kann (Lastschriften nennen oft das belastete Konto).
 function hhTxOwnInfo(t){
  if(t.payerIban&&!ibanProblem(t.payerIban))return hhOwnInfo(t.payerIban);
- if(t.creditorId||t.mandateReference)return null;
  const i=hhTextIban(t),own=hhNormIban(t.accountIban);if(!i||i===own)return null;
- const x=hhOwnInfo(i);return x&&(x.loan||own)?{...x,fromText:true}:null;
+ const x=hhOwnInfo(i);return x&&(x.loan||own&&!t.creditorId&&!t.mandateReference)?{...x,fromText:true}:null;
 }
 function hhCategory(name){return householdData().categories.find(c=>c.name===name)}
 
@@ -2654,14 +2667,18 @@ function hhOwnParty(t){
  if(!name&&iban){const a=(data.accounts||[]).find(x=>String(x.iban||'').replace(/\s/g,'').toUpperCase()===iban);if(a)name=[a.owner,a.name].filter(Boolean).join(' · ')}
  if(!name)name=String(t.bankName||'').trim()||'Eigenes Konto';return {name,iban}
 }
+// Version 85: Angezeigt wird der Name des Kontos, „Eigenes Konto“ nur, wenn keiner bekannt ist.
+// senderName/recipientName bleiben unverändert, weil Lernregeln damit vergleichen; für die Anzeige gibt es senderLabel/recipientLabel.
+const hhKnownName=x=>x&&x.name&&x.name!=='Eigenes Konto'?x.name:'';
+function hhOwnLabel(t,own){return String(t.accountName||'').trim()||hhKnownName(hhOwnInfo(t.accountIban))||own.name}
 function txParties(t){
- const own=hhOwnParty(t),cp={name:String(t.payerName||'').trim(),iban:String(t.payerIban||'').replace(/\s/g,'').toUpperCase()},outgoing=(Number(t.amount)||0)<0;
+ const own=hhOwnParty(t),label=hhOwnLabel(t,own),cp={name:String(t.payerName||'').trim(),iban:String(t.payerIban||'').replace(/\s/g,'').toUpperCase()},outgoing=(Number(t.amount)||0)<0;
  const ci=hhTxOwnInfo(t);
- return outgoing?{senderName:own.name,senderIban:own.iban,senderOwn:true,recipientName:cp.name,recipientIban:cp.iban,recipientOwn:!!ci,recipientInfo:ci,outgoing}
-  :{senderName:cp.name,senderIban:cp.iban,senderOwn:!!ci,senderInfo:ci,recipientName:own.name,recipientIban:own.iban,recipientOwn:true,outgoing};
+ return outgoing?{senderLabel:label,recipientLabel:cp.name||hhKnownName(ci),senderName:own.name,senderIban:own.iban,senderOwn:true,recipientName:cp.name,recipientIban:cp.iban,recipientOwn:!!ci,recipientInfo:ci,outgoing}
+  :{senderLabel:cp.name||hhKnownName(ci),recipientLabel:label,senderName:cp.name,senderIban:cp.iban,senderOwn:!!ci,senderInfo:ci,recipientName:own.name,recipientIban:own.iban,recipientOwn:true,outgoing};
 }
-function partyHtml(name,iban,own,info,hit={}){const n=String(name||'').trim(),i=String(iban||'').replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();if(!n&&!i)return '<span class="hh-why">–</span>';return `<div class="hh-party${own?' own':''}"><div class="n">${n&&hit.name?hit.name(n):esc(n||'(ohne Name)')}</div>${i?`<div class="hh-iban">${hit.iban?`<mark>${esc(i)}</mark>`:esc(i)}</div>`:''}${info?`<div class="hh-own-badge${info.loan?' loan':''}">${info.loan?'Eigenes Konto · Baufinanzierung':'Eigenes Konto'}${!info.loan&&info.name&&info.name!=='Eigenes Konto'?': '+esc(info.name):''}</div>`:''}</div>`}
-function partyCells(t,rule){const p=txParties(t),h=rule?ruleHits(rule,t):{};return `<td>${partyHtml(p.senderName,p.senderIban,p.senderOwn,p.senderInfo,h.sender)}</td><td>${partyHtml(p.recipientName,p.recipientIban,p.recipientOwn,p.recipientInfo,h.recipient)}</td>`}
+function partyHtml(name,iban,own,info,hit={}){const n=String(name||'').trim(),i=String(iban||'').replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();if(!n&&!i)return '<span class="hh-why">–</span>';return `<div class="hh-party${own?' own':''}${n==='Eigenes Konto'?' namenlos':''}"><div class="n">${n&&hit.name?hit.name(n):esc(n||'(ohne Name)')}</div>${i?`<div class="hh-iban">${hit.iban?`<mark>${esc(i)}</mark>`:esc(i)}</div>`:''}${info&&hhKnownName(info)!==n?`<div class="hh-own-badge${info.loan?' loan':''}" title="Eigenes Konto${info.loan?' · Baufinanzierung':''}">${esc(hhKnownName(info)||(info.loan?'Eigenes Konto · Baufinanzierung':'Eigenes Konto'))}</div>`:''}</div>`}
+function partyCells(t,rule){const p=txParties(t),h=rule?ruleHits(rule,t):{};return `<td>${partyHtml(p.senderLabel,p.senderIban,p.senderOwn,p.senderInfo,h.sender)}</td><td>${partyHtml(p.recipientLabel,p.recipientIban,p.recipientOwn,p.recipientInfo,h.recipient)}</td>`}
 // ===== Version 68: zeigen, warum eine Lernregel auf eine Buchung passt =====
 // Fundstellen im Originaltext. Verglichen wird wie in normText: ohne Akzente, Groß-/Kleinschreibung und Satzzeichen.
 function findHits(text,query){
@@ -2780,14 +2797,14 @@ function hhFreqSuggest(tx){
 }
 function classifyHousehold(t){
  const h=householdData(),ownCat=hhOwnCategory(h,t);if(ownCat)return ownCat;
- const matches=(h.rules||[]).filter(r=>r.enabled!==false&&householdRuleMatchesTransaction(r,t)&&hhCategory(r.category)).sort((a,b)=>hhRuleScore(b)-hhRuleScore(a));
- if(matches.length){const r=matches[0],next=matches[1];if(next&&next.category!==r.category&&Math.abs(hhRuleScore(r)-hhRuleScore(next))<25){const suggestion=suggestHouseholdCategory(t)||hhFreqSuggest(t);return {category:'Sonstige',reason:'Mehrdeutige Lernregeln · Bitte Kategorie prüfen',confidence:'low',suggestedCategory:suggestion?.category||'',suggestionReason:suggestion?.reason||''}}
+ const til=hhLoanName(h),noTil=!!til&&hhNoTilgung(t),matches=(h.rules||[]).filter(r=>r.enabled!==false&&!(noTil&&r.category===til)&&householdRuleMatchesTransaction(r,t)&&hhCategory(r.category)).sort((a,b)=>hhRuleScore(b)-hhRuleScore(a));
+ if(matches.length){const r=matches[0],next=matches[1];if(next&&next.category!==r.category&&Math.abs(hhRuleScore(r)-hhRuleScore(next))<25){const suggestion=[suggestHouseholdCategory(t),hhFreqSuggest(t)].find(x=>x&&!(noTil&&x.category===til));return {category:'Sonstige',reason:'Mehrdeutige Lernregeln · Bitte Kategorie prüfen',confidence:'low',suggestedCategory:suggestion?.category||'',suggestionReason:suggestion?.reason||''}}
   const strong=(r.exact&&(r.field==='payerIban'||r.field==='creditorId'||r.field==='mandateReference'||r.field==='payerName'||r.field==='senderName'||r.field==='senderIban'||r.field==='recipientName'||r.field==='recipientIban'))||(r.field2&&r.match2&&r.exact2);
   const trusted=strong||r.source==='manual'||r.locked===true;const certainty=trusted?'Hohe Sicherheit':'Mittlere Sicherheit';const reason=`${certainty} · Regel: ${hhFieldLabel(r.field)} ${r.exact?'exakt':'enthält'} „${r.match}”${r.field2&&r.match2?' + '+hhFieldLabel(r.field2)+' „'+r.match2+'”':''}`;
   if(!trusted)return {category:'Sonstige',reason:'Unsichere Zuordnung · Vorschlag: '+r.category+' · Bitte bestätigen',confidence:'low',suggestedCategory:r.category,suggestionReason:reason};
    return {category:r.category,reason,ruleId:r.id,confidence:'high'};
  }
-  const suggestion=suggestHouseholdCategory(t)||hhFreqSuggest(t);return {category:'Sonstige',reason:suggestion?.reason||'Geringe Sicherheit · Keine passende Lernregel oder bestätigte Vergleichsbuchung',confidence:'low',suggestedCategory:suggestion?.category||'',suggestionReason:suggestion?.reason||''};
+  const suggestion=[suggestHouseholdCategory(t),hhFreqSuggest(t)].find(x=>x&&!(noTil&&x.category===til));return {category:'Sonstige',reason:suggestion?.reason||'Geringe Sicherheit · Keine passende Lernregel oder bestätigte Vergleichsbuchung',confidence:'low',suggestedCategory:suggestion?.category||'',suggestionReason:suggestion?.reason||''};
 }
 function learnHouseholdCorrection(tx,category,previousCategory){
  // New rules have exactly one recognition feature. Existing rules are immutable.
@@ -2949,7 +2966,7 @@ function hhFindDuplicates(){
  return out.sort((a,b)=>b.sure-a.sure||String(b.keep.bookingDate).localeCompare(String(a.keep.bookingDate)));
 }
 let hhDupOpen=false,hhDupShown=10,hhDupUndo=null;
-const hhDupPlace=t=>hhHasAccount(t)?hhOwnParty(t).name+(t.accountName?'':' '+hhIbanFmt(t.accountIban)):'Ohne Kontoangabe';
+const hhDupPlace=t=>hhHasAccount(t)?hhOwnLabel(t,hhOwnParty(t))+(t.accountName?'':' '+hhIbanFmt(t.accountIban)):'Ohne Kontoangabe';
 const hhDupParty=t=>String(t.payerName||'').trim()||hhIbanFmt(t.payerIban)||'(ohne Name)';
 const hhDupSide=(title,t)=>`<div><b>${title}</b>${esc(hhDupPlace(t))}${t.bookingText?'<br>'+esc(t.bookingText):''}<br>Kategorie: ${esc(t.category||'Sonstige')}${t.sourceFile?'<br><span class="hh-why">Datei: '+esc(t.sourceFile)+'</span>':''}</div>`;
 function renderHhDuplicates(){
@@ -3054,6 +3071,29 @@ document.addEventListener('click',async e=>{
  if(ok===false&&!localSaved){undo.run();await persist();renderHousehold();status('Nichts geändert, weil die Daten nicht gespeichert werden konnten.');return}
  hhBackUndo=undo;renderHousehold();
  if(ok!==false)status(act==='yes'?'Beide Buchungen zählen nicht mehr als Ausgabe oder Einnahme.':act==='no'?'Gemerkt. Diese Buchungen werden nicht mehr gemeldet.':'Die Buchung zählt nicht mehr als Ausgabe.');
+});
+// Version 85: von Hand als Tilgung eingeordnet, aber auf ein anderes Konto gezahlt. Geändert wird erst auf Knopfdruck.
+let hhTilgOpen=false,hhTilgUndo=null;
+function hhWrongTilgung(){const h=householdData(),til=hhLoanName(h),ok=new Set(h.tilgungChecked||[]);return til?h.transactions.filter(t=>t.category===til&&!ok.has(t.id)&&hhNoTilgung(t)).sort((a,b)=>String(b.bookingDate).localeCompare(String(a.bookingDate))):[]}
+function renderWrongTilgung(){
+ const el=$('#hhTilgPanel');if(!el)return;const list=hhWrongTilgung(),n=list.length,undo=hhTilgUndo&&hhTilgUndo.data===data;
+ el.hidden=!n&&!undo;if(el.hidden){el.innerHTML='';hhTilgOpen=false;return}
+ el.innerHTML=`<div class="hh-prop${n?'':' ok'}"><div class="hh-dup-head"><b>${n?zahl(n,'Buchung steht','Buchungen stehen')+' von Hand unter Tilgung, '+(n===1?'ging':'gingen')+' aber nicht auf dein Baufinanzierungskonto':'Tilgungen geprüft'}</b><span class="bar">${undo?'<button type="button" data-hh-tilg="undo">↩ Rückgängig</button>':''}${n?`<button type="button" data-hh-tilg="toggle" aria-expanded="${hhTilgOpen}">${hhTilgOpen?'Schließen':'Ansehen'}</button>`:'<button type="button" data-hh-tilg="done">Fertig</button>'}</span></div>`+
+ (n&&hhTilgOpen?list.slice(0,30).map(t=>`<div class="hh-dup-item"><div class="hh-dup-top"><span>${dateDisplay(t.bookingDate)} · ${esc(hhDupParty(t))}</span><span class="${t.amount<0?'down':'up'}">${eur(t.amount)}</span></div><div class="hh-why">${esc(hhIbanFmt(t.payerIban))}<br>${esc(String(t.purpose||t.bookingText||'').slice(0,140))}</div></div>`).join('')+(n>30?`<p class="hint">und ${n-30} weitere</p>`:'')+`<div class="bar" style="margin-top:12px"><button type="button" class="p" data-hh-tilg="clear">Auf „Sonstige“ setzen</button><button type="button" data-hh-tilg="keep">So lassen</button></div>`:'')+'</div>';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-hh-tilg]');if(!b||b.disabled)return;const a=b.dataset.hhTilg;
+ if(a==='toggle'){hhTilgOpen=!hhTilgOpen;renderWrongTilgung();return}
+ if(a==='done'){hhTilgUndo=null;renderWrongTilgung();return}
+ b.disabled=true;
+ if(a==='undo'){const u=hhTilgUndo;hhTilgUndo=null;if(u&&u.data===data){u.run();if(await persist()!==false)status('Rückgängig gemacht.')}renderHousehold();return}
+ const h=householdData(),list=hhWrongTilgung(),old=list.map(t=>({t,copy:{...t}})),checked=h.tilgungChecked;
+ if(a==='keep')h.tilgungChecked=[...(checked||[]),...list.map(t=>t.id)];
+ else{await createSafetyBackupThrottled('vor-kategoriekorrektur');list.forEach(t=>Object.assign(t,{category:'Sonstige',categoryReason:HH_NO_TILGUNG,categoryConfidence:'low',categorySource:'',categoryConfirmed:false,matchedRuleId:'',suggestedCategory:'',suggestionReason:''}))}
+ const undo={data,run(){old.forEach(o=>{Object.keys(o.t).forEach(k=>delete o.t[k]);Object.assign(o.t,o.copy)});if(checked)h.tilgungChecked=checked;else delete h.tilgungChecked}};
+ const ok=await persist();if(data!==undo.data){renderHousehold();return}
+ if(ok===false&&!localSaved){undo.run();await persist();renderHousehold();status('Nichts geändert, weil die Daten nicht gespeichert werden konnten.');return}
+ hhTilgUndo=undo;renderHousehold();if(ok!==false)status(a==='keep'?'Die Buchungen bleiben unter Tilgung.':zahl(list.length,'Buchung steht','Buchungen stehen')+' jetzt unter „Sonstige“.');
 });
 function wrongIbanHtml(r){
  const l=r.wrongIban||[];if(!l.length)return '';
@@ -3320,7 +3360,7 @@ function hhMatchFilters(t){const f=hhF;
  if(f.from&&String(t.bookingDate||'')<f.from)return false;
  if(f.to&&String(t.bookingDate||'')>f.to)return false;
  if(f.date&&!dateDisplay(t.bookingDate).includes(f.date.trim()))return false;
- if(f.sender||f.recipient){const pm=txParties(t);if(f.sender&&!partyMatch(pm.senderName,pm.senderIban,f.sender))return false;if(f.recipient&&!partyMatch(pm.recipientName,pm.recipientIban,f.recipient))return false}
+ if(f.sender||f.recipient){const pm=txParties(t);if(f.sender&&!partyMatch(pm.senderName+' '+pm.senderLabel+' '+(hhKnownName(pm.senderInfo)),pm.senderIban,f.sender))return false;if(f.recipient&&!partyMatch(pm.recipientName+' '+pm.recipientLabel+' '+(hhKnownName(pm.recipientInfo)),pm.recipientIban,f.recipient))return false}
  if(f.name){const q=normText(f.name),qi=String(f.name).replace(/\s/g,'').toUpperCase();if(!normText(t.payerName||'').includes(q)&&!(qi.length>=4&&String(t.payerIban||'').replace(/\s/g,'').toUpperCase().includes(qi)))return false}
  if(f.text&&!normText([t.bookingText,t.purpose,t.creditorId,t.mandateReference].join(' ')).includes(normText(f.text)))return false;
  if(f.amount&&!hhAmountMatch(Number(t.amount)||0,f.amount))return false;
@@ -3354,11 +3394,11 @@ function renderHhBody(){
     ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
    sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
    mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
-  cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
+  cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s&&!(s.category===hhLoanName(h)&&hhNoTilgung(t))){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
   $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   if(hhJump&&(hhJump.rec||hhJump.suche))updateHhJumpBar();
-  renderHhDuplicates();renderWrongIbans();renderReturned();
+  renderHhDuplicates();renderWrongIbans();renderReturned();renderWrongTilgung();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
   requestAnimationFrame(updateHhStickyHeaders);
@@ -3370,6 +3410,7 @@ $('#hhPeriod').onchange=()=>{hhPeriodTouched=true;renderHousehold()};
 $('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
 $('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${zahl(stats.applied,'Buchung','Buchungen')} tatsächlich geändert, ${zahl(stats.suggested,'Vorschlag','Vorschläge')} zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear','hhFrom','hhTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhApply').onclick=renderHousehold;$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCategory)return;const h=householdData(),tx=h.transactions.find(x=>x.id===t.dataset.hhCategory);if(!tx)return;const previous=tx.category,chosen=t.value;if(previous===chosen)return;
+ {const til=hhLoanName(h),no=til&&(chosen!==til&&hhIsLoanPayment(tx)?'Zahlungen auf dein Baufinanzierungskonto sind immer „'+til+'“.':chosen===til&&hhNoTilgung(tx)?'„'+til+'“ geht nur bei Zahlungen auf dein Baufinanzierungskonto.':'');if(no){t.value=previous;renderHhBody();status(no);return}}
  const wasOpen=previous==='Sonstige'&&chosen!=='Sonstige',rl=tx.matchedRuleId?h.rules.find(r=>r.id===tx.matchedRuleId):null,auto=!wasOpen&&rl&&tx.categorySource==='rule'&&!tx.categoryConfirmed;
  let wantRule=false,changeRule=false;
  const toRefund=hhOneOff(chosen);if(!toRefund)delete tx.refundFor;
@@ -3805,7 +3846,7 @@ function impactListHtml(imp,rule,max=4){
  const all=imp.out.slice().sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0)),n=all.length,rows=qrExpanded?all.slice(0,300):all.slice(0,max);
  if(!n)return '<p class="qr-ok">Es ändert sich keine vorhandene Buchung'+(imp.ids.size?` (${imp.ids.size} passen bereits).`:'.')+'</p>';
  const nm=(s,hit,iban)=>{const n=String(s||'').trim()||'–';return (hit.name?hit.name(n):esc(n))+(hit.iban?` <mark>${esc(iban)}</mark>`:'')};
- return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t),hit=ruleHits(rule,x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName,hit.sender,p.senderIban)} → ${nm(p.recipientName,hit.recipient,p.recipientIban)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${ruleTextHtml(rule,x.t,90)}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${zahl(n-max,'weitere Buchung','weitere Buchungen')} anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
+ return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t),hit=ruleHits(rule,x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderLabel,hit.sender,p.senderIban)} → ${nm(p.recipientLabel,hit.recipient,p.recipientIban)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${ruleTextHtml(rule,x.t,90)}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${zahl(n-max,'weitere Buchung','weitere Buchungen')} anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
 }
 // Version 67 (Wunsch Frank): Regeln werden sofort gespeichert. Gefragt wird nur, wenn schon zugeordnete Buchungen die Kategorie wechseln.
 const impactSwitches=imp=>imp.out.filter(x=>x.from!=='Sonstige');
