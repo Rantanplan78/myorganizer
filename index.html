@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 77</title>
+<title>MyOrganizer – Version 78</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1547,7 +1547,7 @@ async function writeText(){
       if(!await checkFileConflict())return false;
       if(MOBILE)mobNote();const pack=await dataWithPhoneDocs();if(pack.missing.length)throw Object.assign(new Error('Dokumente fehlen'),{final:true});
       const text=toJson(pack.data);lastTryText=text;if(MOBILE){try{await kvSet('mobTry',mobWritten.at)}catch(e){}}
-      if(!(n&&await fileHas(text,1))){
+      if(!((n||lastWriteError)&&await fileHas(text,1))){
         const w=await handle.createWritable();await w.write(MOBILE?await padded(text):text);await w.close();
         // Am Handy meldet nicht jeder Speicheranbieter einen Fehler, deshalb zur Kontrolle zurücklesen
         if(MOBILE&&!await fileHas(text,3))throw new Error('Die Datei wurde nicht übernommen');
@@ -4559,6 +4559,18 @@ async function mobFlush(){
  if(!mobDirty||!handle)return;
  mobQuiet=true;try{return await mobWrite()}finally{mobQuiet=false}
 }
+// Version 78: Klappt Lesen oder Schreiben nicht, etwa weil OneDrive gerade abgleicht, versucht es MyOrganizer selbst wieder.
+const RETRY_WAIT=[30000,60000,120000,300000];
+let mobRetryTimer=null,mobRetryN=0;
+function mobRetryPlan(ms){clearTimeout(mobRetryTimer);mobRetryTimer=setTimeout(mobRetry,ms||RETRY_WAIT[Math.min(mobRetryN++,RETRY_WAIT.length-1)])}
+function mobRetryDone(){clearTimeout(mobRetryTimer);mobRetryTimer=null;mobRetryN=0}
+async function mobRetry(){
+ clearTimeout(mobRetryTimer);mobRetryTimer=null;
+ if(document.visibilityState==='hidden')return; // beim Zurückkommen geht es weiter
+ if(mobJob||mobBusy||document.documentElement.classList.contains('typing')||document.querySelector('.uiask'))return mobRetryPlan(10000);
+ if(!handle)return mobResume(false);
+ if(mobDirty&&!mobPending)await mobFlush();
+}
 async function mobWrite(){
  while(mobJob){await mobJob;if(!mobDirty)return true} // nie zwei Schreibvorgänge zugleich, danach nur, wenn noch etwas fehlt
  const job=mobWriteNow();mobJob=job.catch(()=>{});
@@ -4566,11 +4578,14 @@ async function mobWrite(){
 }
 async function mobWriteNow(){
  mobUnplan();mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}
- if(!ok){mobUnplan();await mobMarkDirty(true);return ok}
+ if(!ok){mobUnplan();await mobMarkDirty(true);await mobAccessLost();if(handle)mobRetryPlan();return ok}
+ mobRetryDone();
  const w=mobWritten,name=handle.name;document.querySelector('[data-save-ask] [data-n]')?.click();
  if(w.n===mobChange)await mobMarkDirty(false);else mobPlan(); // während des Schreibens kam eine Änderung dazu
  await mobSynced(w.at);await setMobFile(name,'direct');return ok;
 }
+// Hat Android den Zugriff entzogen, hilft kein Wiederholen: Der Kopf bittet dann um das Antippen.
+async function mobAccessLost(){const h=handle;try{if(h&&await h.queryPermission({mode:'readwrite'})!=='granted'&&handle===h){handle=null;pending=true;pendingName=h.name;updateFileUi()}}catch(e){}}
 async function linkFile(){
  let h;try{[h]=await showOpenFilePicker({id:'myorganizer-json'})}catch(e){if(e&&e.name==='AbortError')return;mobLoad();return}
  let p='denied';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}
@@ -4612,10 +4627,10 @@ async function mobResume(ask){
   }else{
    fileMod=f.lastModified;lastFileText=text;
    if(savedAt(next)!==savedAt(data)||!hasAnyStoredData()){data=next;ownIbanCache=null;await persist(KEEP_STAMP);render();showView(view);mobWelcomeUpdate();await setMobFile(h.name,'loaded');status('Neuer Stand aus „'+h.name+'“ geladen.')}
-   await mobSynced();await setMobFile(h.name,'direct',f.lastModified?new Date(f.lastModified).toISOString():savedAt(data)||undefined);
+   await mobSynced();mobRetryDone();await setMobFile(h.name,'direct',f.lastModified?new Date(f.lastModified).toISOString():savedAt(data)||undefined);
   }
   updateFileUi();if(view==='set-backup')renderPathInfo();
- }catch(e){handle=null;updateFileUi();status('Die verbundene Datei ist gerade nicht erreichbar. Deine Daten auf diesem Handy sind vorhanden.');lastWriteError=[e&&e.name,e&&e.message].filter(Boolean).join(': ')}
+ }catch(e){handle=null;updateFileUi();if(!mobRetryN)status('Die verbundene Datei ist gerade nicht erreichbar. Deine Daten auf diesem Handy sind vorhanden. MyOrganizer versucht es gleich noch einmal.');mobRetryPlan();lastWriteError=[e&&e.name,e&&e.message].filter(Boolean).join(': ')}
  finally{mobBusy=false}
 }
 async function mobSave(){
@@ -4624,7 +4639,7 @@ async function mobSave(){
   if(handle){if(!mobDirty){await mobMarkDirty(false);status('Alles ist in „'+handle.name+'“ gespeichert.');return}
    let p='';try{p=await handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await handle.requestPermission({mode:'readwrite'})}catch(e){lastWriteError=e.name}if(p!=='granted'&&!lastWriteError)lastWriteError='Schreiben nicht erlaubt';if(p==='granted'&&await mobWrite())return;
    if(mobJob)await mobJob;if(!mobDirty)return; // inzwischen doch gespeichert: keine Meldung
-   const ask=uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen');document.body.lastElementChild.dataset.saveAsk='1';if(!await ask)return}
+   const ask=uiAsk('Direktes Speichern in „'+(handle?handle.name:pendingName)+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen');document.body.lastElementChild.dataset.saveAsk='1';if(!await ask)return}
   else if((await kvGet('handle').catch(()=>null))&&!await uiAsk('Die verbundene Datei ist gerade nicht erreichbar. Deine Änderungen liegen sicher auf diesem Handy.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu musst nichts herunterladen. Verbinde die Datei am besten neu: Einstellungen → Datei und Sicherung → „Andere Datei verbinden“.','Herunterladen','Abbrechen'))return}
  let pack;try{pack=await dataWithPhoneDocs()}catch(e){alert('Die Dokumente konnten nicht in die Datei gepackt werden: '+e.message+'\n\nEs wurde nichts gesichert.');return}
  if(pack.missing.length&&!await uiAsk('Diese Dokumente sind auf dem Handy nicht mehr vorhanden und fehlen in der Datei:\n\n'+pack.missing.join('\n')+'\n\nTrotzdem sichern?','Trotzdem sichern','Abbrechen'))return;
@@ -4665,7 +4680,7 @@ if(MOBILE){
   $m('mobLoad').textContent='Datei verbinden';$m('bOpen').textContent='Datei verbinden';document.querySelector('#fileChange>summary').textContent='Andere Datei verbinden';
   // Zurück in der App: am PC geänderten Stand holen, aber nicht mitten in einer Eingabe
   // Beim Verlassen sofort schreiben. Hat das nicht geklappt, beim Zurückkommen noch einmal.
-  document.addEventListener('visibilitychange',()=>{if(handle&&mobDirty&&(mobPending||document.visibilityState==='visible'))mobFlush()});addEventListener('pagehide',()=>{if(mobPending)mobFlush()});
+  document.addEventListener('visibilitychange',()=>{if(handle&&mobDirty&&(mobPending||document.visibilityState==='visible'))mobFlush();else if(!handle&&mobReady&&document.visibilityState==='visible')mobRetry()});addEventListener('online',()=>{if(mobReady&&(!handle||mobDirty&&!mobPending))mobRetry()});addEventListener('pagehide',()=>{if(mobPending)mobFlush()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&handle&&!writing&&!mobDirty&&!root.classList.contains('typing')&&!document.querySelector('.uiask'))handle.getFile().then(f=>{if(f.lastModified!==fileMod)return mobResume(false)}).catch(()=>{})});
  }
 }
