@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 59</title>
+<title>MyOrganizer – Version 60</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -605,8 +605,9 @@ td .linkbtn[data-hh-kind]{font-variant-numeric:tabular-nums}
 .hh-sum b,.hh-sum small{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}.hh-sum b{font-size:13px;margin-top:2px}.hh-sum small{font-size:11px;font-weight:500;color:#475569}
 .hh-sum.pos b.tot,.hh-sum-mob.pos b.tot{color:#15803d}.hh-sum.neg b.tot,.hh-sum-mob.neg b.tot{color:#b91c1c}
 .hh-sum-mob{display:none}
+.hh-sum small.own{margin-top:4px;padding-top:4px;border-top:1px solid var(--soft2)}html.mobile .hh-sum-mob{flex-wrap:wrap}.hh-sum-mob small.own{flex:1 0 100%;margin-top:-4px;padding-top:8px;border-top:1px solid var(--soft2)}
 html.mobile .hh-sum-mob:not([hidden]){display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--soft2);border-radius:14px;background:var(--soft);font-weight:700}
-.hh-sum-mob span:last-child{text-align:right;font-variant-numeric:tabular-nums}.hh-sum-mob b{font-size:17px}.hh-sum-mob small{display:block;font-size:12px;font-weight:500;color:#475569}
+.hh-sum-mob span+span{text-align:right;font-variant-numeric:tabular-nums}.hh-sum-mob b{font-size:17px}.hh-sum-mob small{display:block;font-size:12px;font-weight:500;color:#475569}
 /* ===== Version 43: Handy-Ansicht Haushaltsbuch als Karten ===== */
 .hh-filter-toggle{display:none}
 html.mobile .hh-filter-toggle{display:inline-flex;margin-right:8px}
@@ -2823,10 +2824,13 @@ function renderHhBody(){
   else if(sortMode==='freq'){const cnt=new Map();cand.forEach(t=>{const k=hhGroupKey(t);cnt.set(k,(cnt.get(k)||0)+1)});cand.sort((a,b)=>{const ka=hhGroupKey(a),kb=hhGroupKey(b);return (cnt.get(kb)-cnt.get(ka))||(ka<kb?-1:ka>kb?1:0)||(absA(b)-absA(a))})}
   else cand.sort((a,b)=>b.bookingDate.localeCompare(a.bookingDate));
   $('#hhCount').textContent=cand.length===h.transactions.length?cand.length+' Buchungen':cand.length+' von '+h.transactions.length+' Buchungen';$('#bHhClearFilter').hidden=!Object.values(hhF).some(Boolean);
-  {let inc=0,exp=0;for(const t of cand){const a=Number(t.amount)||0;if(a>=0)inc+=a;else exp+=a}const tot=inc+exp,cls=tot>=0?'pos':'neg';
-   const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob');
-   sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe aller '+cand.length+' gefilterten Buchungen';sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}`;
-   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${cand.length} Buchungen</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>`}
+  // Version 60: Umbuchungen zählen nicht zu Ein/Aus, außer es sind nur Umbuchungen ausgewählt (z. B. Filter „Intern“)
+  {let inc=0,exp=0,intIn=0,intOut=0;const intern=cand.filter(t=>hhCategoryIsInternal(t.category)),own=intern.length<cand.length?intern.length:0;
+   for(const t of cand){const a=Number(t.amount)||0;if(own&&hhCategoryIsInternal(t.category)){if(a>=0)intIn+=a;else intOut+=a}else if(a>=0)inc+=a;else exp+=a}const tot=inc+exp,cls=tot>=0?'pos':'neg';
+   const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob'),ownText=own===1?'1 Umbuchung':own+' Umbuchungen',
+    ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
+   sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
+   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${cand.length} Buchungen</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
   $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}"${open?' class="hh-open-row"':''}><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select></td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
