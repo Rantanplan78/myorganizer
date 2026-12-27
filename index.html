@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 70</title>
+<title>MyOrganizer – Version 71</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1074,6 +1074,21 @@ mark{padding:0 2px;border-radius:4px;background:#ffe08a;color:inherit;font-weigh
 html.mobile .rf-actions{flex-direction:column;margin-bottom:56px}
 html.mobile .rf-actions button{width:100%;min-height:48px;margin:0;white-space:normal}
 html.mobile .master-rules.rule-form-open>:not(#hhRuleReturnBar):not(h2){display:none!important}
+/* Version 71: Kategorieauswahl am Handy */
+html.mobile .uiask-back.cp-back{align-items:flex-end;padding:0}
+html.mobile .uiask.cp{max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;padding:14px 14px 0}
+.cp-head{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.cp-head h3{flex:1;min-width:0;margin:0!important}
+.cp-head button{min-width:44px;min-height:44px}
+.cp-for{flex:0 0 auto;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp input{flex:0 0 auto;width:100%;min-height:44px;font-size:16px;margin:10px 0 0}
+html.mobile .uiask.cp .uiask-body{margin:0;padding:0 0 calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.cp h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cp-grid button{min-height:46px;padding:6px 10px;text-align:left;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+.cp-grid.top button{background:var(--soft);border-color:var(--soft2);font-weight:600}
+.cp-grid button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.cp-grid button.wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -3256,7 +3271,7 @@ function renderAssign(){
  <div class="bar">${asUndo?`<button type="button" data-as-undo>↩ „${esc(asUndo.name)}“ rückgängig</button>`:''}<button type="button" data-as-close>Schließen</button></div>`+
  (shown.length?shown.map((g,i)=>{const sg=asSuggest(g),n=g.txs.length,rule=asRuleBase(g),tx=g.txs.slice().sort((a,b)=>String(b.bookingDate).localeCompare(String(a.bookingDate)));return `<div class="as-card"><div class="as-top"><span>${esc(g.name)}</span><span>${eur(g.sum)}</span></div>
   <details><summary>${n} Buchung${n===1?'':'en'} ansehen</summary><ul>${tx.slice(0,20).map(t=>`<li>${dateDisplay(t.bookingDate)} · ${eur(t.amount)} · ${esc(String(t.purpose||t.bookingText||'').slice(0,80))}</li>`).join('')}${n>20?`<li>… und ${n-20} weitere</li>`:''}</ul></details>
-  <div class="as-act"><select data-as-cat="${i}" aria-label="Kategorie für ${esc(g.name)}"><option value="">Kategorie wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===sg?' selected':''}>${esc(c.name)}${c.name===sg?' (Vorschlag)':''}</option>`).join('')}</select>${rule?`<label><input type="checkbox" data-as-rule="${i}" checked> auch künftig automatisch</label>`:''}<button type="button" class="p" data-as-ok="${i}">${n===1?'Zuordnen':'Alle '+n+' zuordnen'}</button></div></div>`}).join(''):'<p class="hint">Alles erledigt: Es gibt keine offenen Buchungen mit Namen.</p>')+
+  <div class="as-act"><select data-as-cat="${i}" data-cat-tx="${esc(g.txs[0].id)}" aria-label="Kategorie für ${esc(g.name)}"><option value="">Kategorie wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===sg?' selected':''}>${esc(c.name)}${c.name===sg?' (Vorschlag)':''}</option>`).join('')}</select>${rule?`<label><input type="checkbox" data-as-rule="${i}" checked> auch künftig automatisch</label>`:''}<button type="button" class="p" data-as-ok="${i}">${n===1?'Zuordnen':'Alle '+n+' zuordnen'}</button></div></div>`}).join(''):'<p class="hint">Alles erledigt: Es gibt keine offenen Buchungen mit Namen.</p>')+
  (list.length>shown.length?`<div class="bar" style="margin-top:10px"><button type="button" data-as-more>Weitere anzeigen (${shown.length} von ${list.length})</button></div>`:'')+
  (nameless?`<p class="hint">${nameless} offene Buchung(en) ohne Namen findest du über „ohne Kategorie“ in der Liste.</p>`:'');
 }
@@ -3428,7 +3443,7 @@ async function quickRecipientRule(id){
  const base={field:outg?'recipientName':'senderName',match:payer,exact:true},cats=h.categories.filter(c=>c.name!=='Sonstige');
  const preset=(tx.category&&tx.category!=='Sonstige'&&!hhCategoryIsInternal(tx.category))?tx.category:(tx.suggestedCategory||suggestRuleCategory(tx,base)||'');
  const bg=document.createElement('div');bg.className='uiask-back';
- qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>${who} als Lernregel</h3><div class="uiask-body"><p class="qr-lead">Alle Buchungen mit dem ${who} <b>${esc(payer)}</b> erhalten die gewählte Kategorie.</p><div class="qr-form one"><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Abbrechen</button><button type="button" data-d>Nicht mehr vorschlagen</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
+ qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>${who} als Lernregel</h3><div class="uiask-body"><p class="qr-lead">Alle Buchungen mit dem ${who} <b>${esc(payer)}</b> erhalten die gewählte Kategorie.</p><div class="qr-form one"><label>Kategorie <select id="qrCat" data-cat-tx="${esc(tx.id)}"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Abbrechen</button><button type="button" data-d>Nicht mehr vorschlagen</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
  const impFor=cat=>{const rule={id:'__tmp',...base,field2:'',match2:'',category:cat,exact2:true,enabled:true,source:'manual',locked:true};h.rules.push(rule);try{return ruleImpact(rule)}finally{h.rules.pop()}};
  const upd=()=>{const cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');if(!cat){pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true})+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(cat);pv.innerHTML=reachHtml({...base,field2:'',match2:'',exact2:true,category:cat})+impactListHtml(imp,base)};
  const ok=await new Promise(res=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
@@ -3614,7 +3629,7 @@ function renderHhRuleReturnBar(){
  const x=String(rule.match||'').trim()?ruleReach(rule):null;
  $('#hhRuleCandidates').innerHTML=`<div class="rf-q">Woran soll die Buchung erkannt werden?</div><div role="radiogroup" aria-label="Erkennungsmerkmal"><div class="rf-opts">${main.map(opt).join('')}</div>${more.length?`<details class="rf-more"${!main.length||more.includes(cur)?' open':''}><summary>Weitere Möglichkeiten</summary><div class="rf-opts">${more.map(opt).join('')}</div></details>`:''}</div>
  ${textual?`<label class="rf-field">Gesuchter Text<input data-rf="match" value="${esc(rule.match)}"><small>${rule.exact?'Muss genau übereinstimmen. Kürzt du ihn, genügt es, wenn er vorkommt.':'Es genügt, wenn dieser Text vorkommt.'}</small></label>`:''}
- <label class="rf-field">Kategorie<select data-rf="category"${rule.category==='Sonstige'?' class="needs"':''}><option value="Sonstige"${rule.category==='Sonstige'?' selected':''}>Bitte wählen …</option>${h.categories.filter(c=>c.name!=='Sonstige').map(c=>`<option value="${esc(c.name)}"${c.name===rule.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ <label class="rf-field">Kategorie<select data-rf="category" data-cat-tx="${esc(tx.id)}"${rule.category==='Sonstige'?' class="needs"':''}><option value="Sonstige"${rule.category==='Sonstige'?' selected':''}>Bitte wählen …</option>${h.categories.filter(c=>c.name!=='Sonstige').map(c=>`<option value="${esc(c.name)}"${c.name===rule.category?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
  ${x?`<p class="rf-reach">${x.total?`Diese Regel passt auf <b>${hhCount(x.total)}</b>.${x.locked?` ${x.locked===x.total?'Alle':x.locked.toLocaleString('de-DE')} davon hast du selbst zugeordnet, das bleibt so.`:''}`:'<b>Diese Regel passt auf keine vorhandene Buchung.</b>'}</p>`:''}`;
  $('#bHhRuleSaveNext').hidden=!nextOpenTx(st.txId,st.origin);
 }
@@ -3651,7 +3666,7 @@ async function quickRuleDialog(id){
  const dc=draftRuleCandidate(tx);let ci=Math.max(0,cands.findIndex(c=>c.field===dc.field&&c.match===dc.match));
  const preset=(tx.category&&tx.category!=='Sonstige'&&!hhCategoryIsInternal(tx.category))?tx.category:(tx.suggestedCategory||suggestRuleCategory(tx,cands[ci])||'');
  const bg=document.createElement('div');bg.className='uiask-back';
- qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Lernregel für diese Buchung</h3><div class="uiask-body"><p class="qr-lead">Ausgangsbuchung: <b>${esc(hhPayerLabel(tx))}</b> · ${esc(dateDisplay(tx.bookingDate||''))} · ${esc(eur(Number(tx.amount)||0))}</p><div class="qr-form"><label>Woran erkennen? <select id="qrFeat">${cands.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.label)} (${hhCount(c.total)})</option>`).join('')}</select><small id="qrNote"></small></label><label>Kategorie <select id="qrCat"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Ablehnen</button><button type="button" data-adj>Anpassen in Lernregeln</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
+ qrExpanded=false;bg.addEventListener('click',e=>{if(e.target.closest('[data-qr-more]')){qrExpanded=!qrExpanded;bg.__upd&&bg.__upd()}});bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Lernregel für diese Buchung</h3><div class="uiask-body"><p class="qr-lead">Ausgangsbuchung: <b>${esc(hhPayerLabel(tx))}</b> · ${esc(dateDisplay(tx.bookingDate||''))} · ${esc(eur(Number(tx.amount)||0))}</p><div class="qr-form"><label>Woran erkennen? <select id="qrFeat">${cands.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${esc(c.label)} (${hhCount(c.total)})</option>`).join('')}</select><small id="qrNote"></small></label><label>Kategorie <select id="qrCat" data-cat-tx="${esc(tx.id)}"><option value="">bitte wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===preset?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div><div id="qrPrev"></div></div><div class="bar"><button type="button" data-n>Ablehnen</button><button type="button" data-adj>Anpassen in Lernregeln</button><button type="button" class="p" data-y>Regel annehmen: speichern und anwenden</button></div></div>`;
  const baseOf=()=>{const c=cands[+bg.querySelector('#qrFeat').value];return {field:c.field,match:c.match,exact:c.exact!==false,field2:'',match2:'',exact2:true,priority:rulePriority(tx,c.field,c.exact)}};
  const impFor=(base,cat)=>{const rule={id:'__tmp',...base,category:cat,enabled:true,source:'manual',locked:true};h.rules.push(rule);try{return ruleImpact(rule)}finally{h.rules.pop()}};
  const upd=()=>{const base=baseOf(),cat=bg.querySelector('#qrCat').value,pv=bg.querySelector('#qrPrev');bg.querySelector('#qrNote').textContent=cands[+bg.querySelector('#qrFeat').value].note;if(!cat){pv.innerHTML=reachHtml(base)+'<p class="hint">Bitte eine Kategorie wählen. Danach werden die Buchungen aufgelistet, die sich ändern.</p>';return}const imp=impFor(base,cat);pv.innerHTML=reachHtml({...base,category:cat})+impactListHtml(imp,base)};
@@ -4509,6 +4524,55 @@ if(MOBILE)(()=>{
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mc-t[role=button],.mc-ops>th[role=button]')){e.preventDefault();klick(e)}});
   new MutationObserver(alle).observe(document.body,{childList:true,subtree:true});alle();
 })();
+
+// ===== Version 71: Kategorieauswahl am Handy =====
+// Statt der langen Android-Liste: Vorschlag und häufigste Kategorien oben, der Rest von A bis Z, dazu eine Suche.
+// Das Auswahlfeld selbst bleibt und meldet die Wahl wie gewohnt per "change".
+const CAT_PICK='select[data-hh-category],select[data-hh-preview-cat],select[data-as-cat],select[data-rf="category"],select[data-rule][data-field="category"],#qrCat,#hhFilterCat';
+// Häufigkeit aus den letzten zwölf Monaten; ältere Buchungen entscheiden nur bei Gleichstand. sign: 1 Eingang, -1 Ausgang, 0 beides
+function topCategories(names,sign,max){
+ const txs=householdData().transactions;let last='';for(const t of txs)if(t.bookingDate>last)last=t.bookingDate;
+ const from=last?(+last.slice(0,4)-1)+last.slice(4):'',n=new Map();
+ for(const t of txs){if(sign&&((Number(t.amount)||0)<0?-1:1)!==sign)continue;n.set(t.category,(n.get(t.category)||0)+(t.bookingDate>from?1e6:1))}
+ return names.filter(c=>c!=='Sonstige'&&n.has(c)).sort((a,b)=>n.get(b)-n.get(a)).slice(0,max);
+}
+function openCategoryPicker(s){
+ fillHhCategoryOptions(s);
+ const opts=[...s.options].map(o=>({v:o.value,hint:/ \(Vorschlag\)$/.test(o.text),ok:o.value&&o.text.replace(/ \(Vorschlag\)$/,'')===o.value})),names=opts.filter(o=>o.ok).map(o=>o.v),filter=s.id==='hhFilterCat',cur=s.value;
+ const id=s.dataset.hhCategory||s.dataset.catTx,tx=id?householdData().transactions.find(t=>t.id===id):null;
+ const hint=opts.find(o=>o.hint)?.v||(tx&&tx.suggestedCategory)||'',sug=names.includes(hint)?hint:'';
+ const top=topCategories(names.filter(c=>c!==sug),tx?((Number(tx.amount)||0)<0?-1:1):0,6);
+ const rest=names.filter(c=>c!==sug&&!top.includes(c)).sort((a,b)=>(a==='Sonstige')-(b==='Sonstige')||a.localeCompare(b,'de'));
+ const btn=(c,cls='')=>`<button type="button" data-cp="${esc(c)}" class="${cls}${c===cur?' on':''}"${c===cur?' aria-current="true"':''}>${esc(c)}</button>`;
+ const all=()=>(filter&&cur?'<div class="cp-grid" style="margin-top:12px"><button type="button" class="wide" data-cp="">Alle Kategorien anzeigen</button></div>':'')+(sug?`<h4>Vorschlag</h4><div class="cp-grid top">${btn(sug,'wide')}</div>`:'')+(top.length?`<h4>Am häufigsten</h4><div class="cp-grid top">${top.map(c=>btn(c)).join('')}</div>`:'')+(rest.length?`<h4>${top.length||sug?'Weitere von A bis Z':'Von A bis Z'}</h4><div class="cp-grid">${rest.map(c=>btn(c)).join('')}</div>`:'');
+ const bg=document.createElement('div');bg.className='uiask-back cp-back';
+ bg.innerHTML=`<div class="uiask cp" role="dialog" aria-modal="true" aria-label="Kategorie wählen"><div class="cp-head"><h3>${filter?'Nach Kategorie filtern':'Kategorie wählen'}</h3><button type="button" data-cp-close aria-label="Schließen">✕</button></div>${tx&&!s.dataset.asCat?`<div class="cp-for">${esc(hhPayerLabel(tx))} · ${esc(eur(Number(tx.amount)||0))}</div>`:''}<input type="search" placeholder="Kategorie suchen" aria-label="Kategorie suchen" autocomplete="off" enterkeyhint="search"><div class="uiask-body">${all()}</div></div>`;
+ const box=bg.firstElementChild,body=bg.querySelector('.uiask-body'),inp=bg.querySelector('input');
+ inp.addEventListener('input',e=>{e.stopPropagation();
+  // Höhe halten, damit die Treffer beim Tippen nicht hinter die Tastatur rutschen
+  if(!box.style.height)box.style.height=box.offsetHeight+'px';
+  const q=normText(inp.value),hit=q?names.filter(c=>normText(c).includes(q)).sort((a,b)=>normText(b).startsWith(q)-normText(a).startsWith(q)||a.localeCompare(b,'de')):null;
+  body.innerHTML=!hit?all():hit.length?`<div class="cp-grid" style="margin-top:12px">${hit.map(c=>btn(c)).join('')}</div>`:'<p class="hint" style="margin-top:14px">Keine Kategorie gefunden.</p>';body.scrollTop=0});
+ let back=false;
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}},pop=()=>{back=true;close()};
+ const close=()=>{if(!bg.isConnected)return;bg.remove();window.removeEventListener('keydown',key,true);window.removeEventListener('popstate',pop);if(!back)try{if(history.state&&history.state.cp)history.back()}catch(e){}};
+ const choose=v=>{close();
+  // Wurde die Liste inzwischen neu gezeichnet, gilt die Wahl für das neue Feld derselben Buchung
+  const el=s.isConnected?s:s.dataset.hhCategory?[...document.querySelectorAll('[data-hh-category]')].find(x=>x.dataset.hhCategory===s.dataset.hhCategory):null;
+  if(!el){status('Die Ansicht hat sich geändert. Bitte die Kategorie noch einmal wählen.');return}
+  fillHhCategoryOptions(el);if(el.value===v)return;el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))};
+ bg.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-cp]');if(b)choose(b.dataset.cp);else if(e.target===bg||e.target.closest('[data-cp-close]'))close()});
+ window.addEventListener('keydown',key,true);
+ // Die Zurück-Taste schließt nur die Auswahl, nicht das Programm
+ try{history.pushState({cp:1},'');window.addEventListener('popstate',pop)}catch(e){}
+ document.body.appendChild(bg);
+}
+if(MOBILE){
+ const hit=e=>{const s=e.target.closest&&e.target.closest(CAT_PICK);return s&&!s.disabled?s:null};
+ document.addEventListener('mousedown',e=>{if(hit(e))e.preventDefault()},true);
+ document.addEventListener('click',e=>{const s=hit(e);if(s){e.preventDefault();openCategoryPicker(s)}});
+ document.addEventListener('keydown',e=>{const s=hit(e);if(s&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openCategoryPicker(s)}});
+}
 
 // Version 68: War die Seite am Handy versehentlich leicht vergrößert, ragte jedes Fenster über den Rand. Beim Öffnen gilt wieder die normale Größe.
 if(MOBILE)new MutationObserver(()=>{
