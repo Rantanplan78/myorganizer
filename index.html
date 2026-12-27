@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 66</title>
+<title>MyOrganizer – Version 67</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -3149,15 +3149,15 @@ function renderAssign(){
  (nameless?`<p class="hint">${nameless} offene Buchung(en) ohne Namen findest du über „ohne Kategorie“ in der Liste.</p>`:'');
 }
 async function assignGroup(g,cat,withRule){
- const h=householdData(),base=withRule?asRuleBase(g):null,groupIds=new Set(g.txs.map(t=>t.id));let rule=null,oldRule=null,touched=g.txs.slice();
+ const h=householdData(),base=withRule?asRuleBase(g):null,groupIds=new Set(g.txs.map(t=>t.id));let rule=null,oldRule=null,touched=g.txs.slice(),more=0;
  if(base){
   const full={...base,field2:'',match2:'',exact2:true,category:cat},dp=h.rules.find(x=>!x.draft&&hhRuleKey(x)===hhRuleKey(full));
   if(dp&&dp.category!==cat&&!await uiAsk(`Es gibt bereits eine Regel für „${dp.match}“ mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Abbrechen'))return;
   if(dp){oldRule={ref:dp,copy:{...dp}};dp.category=cat;dp.enabled=true;rule=dp}
   else{rule={id:newId('hhr'),...full,enabled:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(rule)}
   const back=()=>{if(oldRule)Object.assign(dp,oldRule.copy);else h.rules=h.rules.filter(x=>x!==rule)};
-  const extra=ruleImpact(rule).out.filter(x=>!groupIds.has(x.t.id));
-  if(extra.length&&!await uiAsk(`Die Regel ändert außerdem ${extra.length} Buchung(en), die nicht zu dieser Gruppe gehören, zum Beispiel:\n\n${extra.slice(0,4).map(x=>dateDisplay(x.t.bookingDate)+' · '+hhPayerLabel(x.t)+' · '+x.from+' → '+x.to).join('\n')}\n\nTrotzdem anwenden?`,'Ja, anwenden','Abbrechen')){back();return}
+  const extra=ruleImpact(rule).out.filter(x=>!groupIds.has(x.t.id)),sw=impactSwitches({out:extra});more=extra.length;
+  if(sw.length&&!await uiAsk(`Die Regel ändert außerdem ${hhCount(sw.length)} mit schon gesetzter Kategorie, zum Beispiel:\n\n${sw.slice(0,4).map(x=>dateDisplay(x.t.bookingDate)+' · '+hhPayerLabel(x.t)+' · '+x.from+' → '+x.to).join('\n')}\n\nTrotzdem anwenden?`,'Ja, anwenden','Abbrechen')){back();return}
   touched=touched.concat(extra.map(x=>x.t));
  }
  const before=touched.map(t=>({t,copy:{...t}}));
@@ -3165,7 +3165,7 @@ async function assignGroup(g,cat,withRule){
  if(rule)refreshExistingHouseholdAssignments('',rule,groupIds);
  g.txs.forEach(t=>{if(t.category===cat)return;Object.assign(t,{category:cat,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Manuell geändert · als Gruppe zugeordnet',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})});
  asUndo={name:g.name,data,run(){before.forEach(x=>{Object.keys(x.t).forEach(k=>delete x.t[k]);Object.assign(x.t,x.copy)});if(oldRule)Object.assign(oldRule.ref,oldRule.copy);else if(rule)h.rules=h.rules.filter(x=>x!==rule)}};
- const ok=await persist();renderHousehold();if(ok!==false)status(`„${g.name}“ → ${cat}: ${g.txs.length} Buchung(en) zugeordnet. Offen: ${openBookingCount()}.`);
+ const ok=await persist();renderHousehold();if(ok!==false)status(`„${g.name}“ → ${cat}: ${hhCount(g.txs.length+more)} zugeordnet. Offen: ${openBookingCount()}.`);
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const el=$('#hhAssignPanel');
@@ -3298,13 +3298,15 @@ function impactListHtml(imp,max=4){
  const nm=s=>esc(String(s||'–').trim()||'–');
  return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName)} → ${nm(p.recipientName)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${esc(String(x.t.purpose||x.t.bookingText||'').replace(/\s+/g,' ').slice(0,90))}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${n-max} weitere Buchung(en) anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
 }
-function impactHtml(imp,intro){
- const rows=imp.out.slice().sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0)).slice(0,300);
- return `<p>${intro||''}<b>${imp.out.length}</b> Buchung(en) geändert${imp.ids.size>imp.out.length?` (${imp.ids.size-imp.out.length} weitere passen bereits)`:''}.</p><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>bisher</th><th>neu</th></tr>${rows.map(x=>`<tr><td>${dateDisplay(x.t.bookingDate)}</td>${partyCells(x.t)}<td>${esc(String(x.t.purpose||x.t.bookingText||'').slice(0,60))}</td><td>${eur(x.t.amount)}</td><td>${esc(x.from)}</td><td><b>${esc(x.to)}</b></td></tr>`).join('')}</table>${imp.out.length>300?'<p class="hint">Es werden die 300 betragshöchsten Buchungen gezeigt.</p>':''}`;
+// Version 67 (Wunsch Frank): Regeln werden sofort gespeichert. Gefragt wird nur, wenn schon zugeordnete Buchungen die Kategorie wechseln.
+const impactSwitches=imp=>imp.out.filter(x=>x.from!=='Sonstige');
+async function confirmSwitches(imp,yes,no){
+ const sw=impactSwitches(imp).sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0));if(!sw.length)return true;
+ const open=imp.out.length-sw.length,html=`<p><b>${hhCount(sw.length)}</b> ${sw.length===1?'hat schon eine Kategorie und wechselt':'haben schon eine Kategorie und wechseln'} durch diese Regel:</p><table><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Verwendungszweck</th><th>Betrag</th><th>bisher</th><th>neu</th></tr>${sw.slice(0,300).map(x=>`<tr><td>${dateDisplay(x.t.bookingDate)}</td>${partyCells(x.t)}<td>${esc(String(x.t.purpose||x.t.bookingText||'').slice(0,60))}</td><td>${eur(x.t.amount)}</td><td>${esc(x.from)}</td><td><b>${esc(x.to)}</b></td></tr>`).join('')}</table>${sw.length>300?'<p class="hint">Es werden die 300 betragshöchsten Buchungen gezeigt.</p>':''}${open?`<p class="hint">Außerdem ${open===1?'bekommt':'bekommen'} ${hhCount(open)} ohne Kategorie jetzt eine.</p>`:''}`;
+ return await uiPreview('Kategorie dieser Buchungen ändern?',html,[{label:yes,val:'yes',primary:true},{label:no,val:'no'}])==='yes';
 }
 async function applyRuleCategoryChange(rl,newCat){
- const before={...rl};rl.category=newCat;const imp=ruleImpact(rl);let ch='yes';
- if(imp.out.length)ch=await uiPreview('Lernregel ändern: betroffene Buchungen',reachHtml(rl)+impactHtml(imp,'Durch die Änderung der Regel werden '),[{label:'Änderung annehmen: speichern und anwenden',val:'yes',primary:true},{label:'Regel nicht ändern',val:'no'}]);
+ const before={...rl};rl.category=newCat;const imp=ruleImpact(rl),ch=await confirmSwitches(imp,'Ja, ändern','Nein, Regel nicht ändern')?'yes':'no';
  if(ch==='no'){Object.keys(rl).forEach(k=>delete rl[k]);Object.assign(rl,before);await persist();return false}
  rl.updatedAt=new Date().toISOString();if(ch==='yes')refreshExistingHouseholdAssignments('',rl,imp.ids);await persist();return true;
 }
@@ -3587,7 +3589,7 @@ async function returnFromHhRule(applyRule,goNext){
   if(!rule||!String(rule.match||'').trim()||!rule.category||rule.category==='Sonstige'){alert(rule&&String(rule.match||'').trim()?'Bitte zuerst eine Kategorie wählen.':'Bitte zuerst den gesuchten Text eintragen.');return}
   {const d0=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
    if(!d0){const w={e:rule.enabled,d:rule.draft};rule.enabled=true;delete rule.draft;const imp=ruleImpact(rule);rule.enabled=w.e;if(w.d)rule.draft=true;
-    if(imp.out.length){const ch=await uiPreview('Neue Lernregel: betroffene Buchungen',reachHtml(rule)+impactHtml(imp,'Mit dieser Regel werden '),[{label:'Regel annehmen: speichern und anwenden',val:'yes',primary:true},{label:'Regel nicht annehmen',val:'no'}]);if(ch!=='yes')return}}}
+    if(!await confirmSwitches(imp,'Ja, Regel speichern','Zurück'))return}}
   createSafetyBackupThrottled('vor-lernregel-aus-buchung');
   let eff=rule;const dupe=h.rules.find(x=>x.id!==rule.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(rule));
   if(dupe){if(dupe.category!==rule.category){const rp=await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupe.category}“.\n\nSoll sie auf „${rule.category}“ geändert werden? Doppelte Regeln werden nicht angelegt.`,'Ja, Kategorie ändern','Nein, behalten');if(rp)dupe.category=rule.category}h.rules=h.rules.filter(x=>x.id!==rule.id);eff=dupe;dupe.enabled=true;if((Number(rule.priority)||0)>(Number(dupe.priority)||0))dupe.priority=rule.priority;dupe.updatedAt=new Date().toISOString();status('Diese Lernregel gibt es bereits. Es wurde keine doppelte Regel angelegt.')}
@@ -3608,8 +3610,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.typeKind){c
 const hh0=householdData(),dupR=(f==='enabled'||r.draft||!String(r.match||'').trim())?null:hh0.rules.find(x=>x.id!==r.id&&!x.draft&&hhRuleKey(x)===hhRuleKey(r));
 if(dupR){(async()=>{const same=dupR.category===r.category;const keepNew=same?false:await uiAsk(`Es gibt bereits eine gleiche Lernregel mit der Kategorie „${dupR.category}“. Soll sie durch diese Regel (Kategorie „${r.category}“) ersetzt werden?\n\nDoppelte Lernregeln sind nicht möglich.`,'Ja, ersetzen','Nein, neue Regel löschen');hh0.rules=hh0.rules.filter(x=>x.id!==(keepNew?dupR.id:r.id));status(same?'Diese Lernregel gibt es bereits. Die doppelte Regel wurde gelöscht.':(keepNew?'Die vorhandene gleiche Regel wurde ersetzt.':'Die neue Regel wurde nicht übernommen.'));persist();renderMasterSettings();renderHousehold()})();return}
 if(r.draft){persist();renderMasterSettings();renderHousehold()}
-else{(async()=>{const imp=ruleImpact(r);let ch='yes';
- if(imp.out.length)ch=await uiPreview('Lernregel geändert: betroffene Buchungen',reachHtml(r)+impactHtml(imp,'Durch die Änderung der Regel werden '),[{label:'Änderung annehmen: speichern und anwenden',val:'yes',primary:true},{label:'Änderung verwerfen',val:'no'}]);
+else{(async()=>{const imp=ruleImpact(r),ch=await confirmSwitches(imp,'Ja, ändern','Nein, Änderung verwerfen')?'yes':'no';
  if(ch==='no'){Object.keys(r).forEach(k=>delete r[k]);Object.assign(r,before);renderMasterSettings();status('Änderung der Lernregel verworfen.');return}
  let n=0;if(ch==='yes'){n=refreshExistingHouseholdAssignments('',r,imp.ids).applied}
  persist();renderMasterSettings();renderHousehold();status('Lernregel geändert.'+(ch==='yes'?` ${n} Buchung(en) überarbeitet.`:''))})()}
