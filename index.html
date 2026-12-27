@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 63</title>
+<title>MyOrganizer – Version 64</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -4130,11 +4130,11 @@ async function mobResume(ask){
   handle=h;pending=false;pendingName='';
   // Nach dem Herunterladen gilt der Handystand als gesichert, die verbundene Datei kann aber noch die ältere Fassung haben
   const same=contentOf(next)===contentOf(data);
-  if(!mobDirty&&hasAnyStoredData()&&!same&&savedAt(data)>savedAt(next)){if(savedAt(next)===base)await mobMarkDirty(true);else await addSafetyCopy('vor-laden')}
+  if(!mobDirty&&hasAnyStoredData()&&!same&&savedAt(data)>savedAt(next)){await addSafetyCopy('vor-dateiverbindung');await mobMarkDirty(true)} // nie still überschreiben
   if(!mobDirty&&!isClean(text)){data=next;ownIbanCache=null;await mobMarkDirty(true)}
   if(mobDirty){
    // Unveränderte Datei: Handystand hineinschreiben. Sonst fragt die Konfliktprüfung, welche Fassung gilt.
-   if(savedAt(next)===base||savedAt(next)===savedAt(data)){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
+   if(savedAt(next)===base||savedAt(next)===savedAt(data)||(!isClean(text)&&savedAt(data)>savedAt(next))){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
    await mobWrite();render();
   }else{
    fileMod=f.lastModified;lastFileText=text;
