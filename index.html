@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 82</title>
+<title>MyOrganizer – Version 83</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -879,7 +879,7 @@ html.mobile .master-row.cat>[data-delta]{order:-2}
 .record-list>.record-side>.sec{margin:0;border:2px solid var(--acc)}
 .rec-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);justify-content:flex-end}
 .rec-del{color:#b42318;border-color:#f1b5b0;background:#fff5f4;font-weight:650}.rec-del:hover{background:#fde8e6;border-color:#b42318}
-#hhJumpBar{flex-wrap:wrap}#hhJumpText{flex:1 1 220px}
+#hhJumpBar{flex-wrap:wrap;margin-top:8px}#hhJumpText{flex:1 1 220px}
 html.mobile .record-card{scroll-margin-top:70px}
 html.mobile .rec-icon{width:46px;height:46px;min-width:46px}
 html.mobile .rec-del{width:100%}
@@ -1121,6 +1121,76 @@ html.mobile.upd.unsaved .upd-bar{bottom:calc(80px + env(safe-area-inset-bottom))
 html.mobile.upd.unsaved body{padding-bottom:172px}
 html.mobile.upd.unsaved #status{bottom:172px}
 html.mobile.typing .upd-bar{display:none}
+/* ===== Version 83: Leiste unten, Suche, ruhigere Listen ===== */
+:root{accent-color:var(--acc);--tab:0px}
+a{color:var(--acc)}
+.master-panel,#docStorageSection,.balance-check{border-top:1px solid var(--line)}
+.uiask .danger,.uiask .danger:hover{background:#b42318;border-color:#b42318;color:#fff}
+.uiask-in{display:block;width:100%;margin:0 0 16px;padding:11px 12px;font-size:16px}
+.todo{display:block;margin:12px 0 16px;padding:14px 16px 6px}.todo h2{margin:0 0 4px}
+.todo-row,.alertbox .todo-row,.todo-row:hover,.alertbox .todo-row:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400;white-space:normal}
+.todo h2+.todo-row,.such-liste .todo-row:first-child{border-top:0}
+.todo-row .ico{flex:0 0 22px;width:22px;height:22px;color:var(--acc)}
+.todo-row span{flex:1;min-width:0}.todo-row b{display:block;font-weight:650;overflow-wrap:anywhere}.todo-row small{display:block;color:#46565e;font-size:13px}
+.todo-row::after{content:'›';color:#8aa0a8;font-size:19px;line-height:1}
+.todo-row em{font-style:normal;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.todo-row.eilig small{color:var(--neg);font-weight:600}
+#sucheFeld{width:100%;padding:12px 14px;font-size:16px;border-radius:10px}
+#sucheErgebnis h3{margin:18px 0 2px;font-size:14px;color:#46565e}.such-alle{width:100%;min-height:46px;margin-top:12px}
+.sug-fold{margin:0 0 14px!important}.sug-fold>summary{background:var(--t6)!important;border-color:#f0d79a!important;color:#6b4500!important}
+.sug-fold .sug{margin:10px 0 0}.rec-foot{justify-content:space-between}
+.prof-row{flex-wrap:nowrap}.prof-row input{flex:1 1 auto;min-width:0;max-width:340px}.prof-row button{flex:0 0 auto;color:#b42318}
+.cat-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+#hhCategoryReport h3{margin:18px 0 8px;font-size:15px}
+.cat-row,.cat-row:hover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:baseline;width:100%;padding:10px 13px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:400}
+.cat-row:first-child{border-top:0}.cat-row .cat-n{font-weight:650;overflow-wrap:anywhere}.cat-row b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.cat-row .hh-bar{height:6px;align-self:center;min-width:0}.cat-row small{color:#46565e;font-size:12.5px}
+.cat-row .hh-bar+small{text-align:right;min-width:128px}.cat-row b+small{grid-column:1/-1}
+.hh-mehr{display:none}.sy-alle{width:100%;margin-top:10px;color:var(--acc);font-weight:600}
+.tab-bar{display:none}
+html.mobile{--tab:calc(58px + env(safe-area-inset-bottom))}
+html.mobile .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:44;display:flex;padding:0 4px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line)}
+html.mobile .tab-bar button{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:57px;padding:5px 2px;border:0;border-radius:0;background:none;color:#46565e;font-size:11.5px;font-weight:600}
+html.mobile .tab-bar .ico{width:23px;height:23px}
+html.mobile .tab-bar button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--sun)}
+html.mobile.typing{--tab:0px}html.mobile.typing .tab-bar{display:none}
+html.mobile main{padding-bottom:calc(var(--tab) + 36px)}
+html.mobile #status{left:10px;right:10px;max-width:none;bottom:calc(var(--tab) + 10px)}
+html.mobile .save-bar{bottom:var(--tab);padding-bottom:10px}
+html.mobile.unsaved #status{bottom:calc(var(--tab) + 80px)}
+html.mobile .upd-bar{bottom:calc(var(--tab) + 10px)}
+html.mobile.upd #status{bottom:calc(var(--tab) + 100px)}
+html.mobile.upd.unsaved .upd-bar{bottom:calc(var(--tab) + 78px)}html.mobile.upd.unsaved #status{bottom:calc(var(--tab) + 172px)}
+html.mobile #hhSummary>:last-child:nth-child(odd){grid-column:1/-1}
+html.mobile #loanSpecialYears:not(.alle) .sy-leer{display:none!important}
+html.mobile #bHhImport{order:5}
+html.mobile .rec-foot button{flex:1 1 40%;width:auto;min-height:46px}
+/* Buchungen am Handy: das Wesentliche zuerst, Antippen zeigt den Rest */
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"party amount" "text date" "cat cat" "why why";gap:2px 12px;padding:10px 12px}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf).aus td:nth-child(2),html.mobile .hh-table tbody tr[data-hh-row]:not(.auf).ein td:nth-child(3){display:none}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf).aus td:nth-child(3),html.mobile .hh-table tbody tr[data-hh-row]:not(.auf).ein td:nth-child(2){grid-area:party}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:is(:nth-child(2),:nth-child(3))::before,html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) :is(.hh-iban,.hh-ids){display:none}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) .hh-party{max-width:100%;font-size:15px}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) .hh-party .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-weight:650}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(1){font-weight:500;font-size:13px;text-align:right}
+html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(4){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;align-self:center}
+html.mobile #hhBody tr[data-hh-row]:not(.auf) td:nth-child(4)>.hh-why{display:inline;margin-left:6px;font-size:13px}
+html.mobile #hhBody tr[data-hh-row]:not(.auf) td:nth-child(7)>.hh-why,html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(7) :is([data-hh-recipient],.hh-dismiss),html.mobile .hh-table tbody tr[data-hh-row]:not(.auf):not(.hh-open-row) td:nth-child(7){display:none}
+html.mobile .hh-table tbody tr[data-hh-row] td:nth-child(6){display:flex;gap:8px;align-items:center}
+html.mobile .hh-table tbody tr[data-hh-row] td:nth-child(6) select{flex:1 1 auto;min-width:0;width:auto}
+html.mobile .hh-mehr{display:grid;place-items:center;flex:0 0 42px;width:42px;height:40px;min-width:42px;padding:0;border-color:transparent;background:var(--soft);color:var(--acc);font-size:20px}
+html.mobile tr.auf .hh-mehr .ico{transform:rotate(180deg)}
+/* PC: Tabellen passen ohne Querrollen */
+html:not(.mobile) .hh-table{min-width:880px}
+.hh-table col:nth-child(1){width:92px!important}.hh-table col:nth-child(2),.hh-table col:nth-child(3){width:130px!important}.hh-table col:nth-child(5){width:112px!important}.hh-table col:nth-child(6){width:132px!important}.hh-table col:nth-child(7){width:172px!important}
+html:not(.mobile) .master-row.rule{min-width:880px;grid-template-columns:44px 176px minmax(130px,1fr) 150px 88px auto minmax(110px,.6fr)}
+html:not(.mobile) .acc-line{grid-template-columns:18px minmax(60px,.9fr) minmax(56px,.6fr) minmax(80px,1fr) 106px 88px minmax(210px,1.6fr) 78px 74px}
+html:not(.mobile) .acc-line .iban{font-size:12px;padding-left:6px;padding-right:4px}html:not(.mobile) .acc-line :is(input,select,button){font-size:13.5px}html:not(.mobile) .acc-line input.iban{font-size:12px}
+.record-meta .badge{justify-self:start;border-radius:8px}
+[data-view=fin-staende] .fold{margin:0 0 12px}[data-view=fin-staende] .fold .bar{margin-top:10px}
+html:not(.mobile) .accrow.acc-line button{padding:7px 8px}
+html:not(.mobile) #loanParams{flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1128,6 +1198,7 @@ html.mobile.typing .upd-bar{display:none}
 <div id="mobSaveBar" class="save-bar" role="status" hidden><span><b>Noch nicht gesichert</b><small id="mobSaveSince"></small></span><button id="mobSave">Jetzt sichern</button></div>
 <div id="updBar" class="upd-bar" role="status" hidden><span><b id="updTitle"></b><small>Deine Daten bleiben erhalten.</small></span><button type="button" id="updLater">Später</button><button type="button" class="go" id="updGo">Jetzt laden</button></div>
 <div id="mobScrim" class="mob-scrim"></div>
+<div id="tabBar" class="tab-bar" role="navigation" aria-label="Schnellzugriff" hidden></div>
 <div id="demoRibbon" class="demo-ribbon" hidden>Demo-Modus · Beispieldaten · nichts wird gespeichert</div>
 <input type="file" id="mobFile" hidden>
 <div class="app">
@@ -1149,6 +1220,9 @@ html.mobile.typing .upd-bar{display:none}
 </div>
 
 <div data-view="home" hidden><div id="homeBox"></div></div>
+<div data-view="suche" hidden>
+<div class="sec"><input type="search" id="sucheFeld" placeholder="Name, Text, Betrag oder Datum" aria-label="Überall suchen" autocomplete="off" enterkeyhint="search"><div id="sucheErgebnis" aria-live="polite"></div></div>
+</div>
 <div data-view="hub" hidden><div id="hubFinanceSummary"></div><div id="hubTiles" class="tiles"></div></div>
 
 <div data-view="fin-uebersicht">
@@ -1185,7 +1259,7 @@ html.mobile.typing .upd-bar{display:none}
 
 <div data-view="import" id="impHead" hidden>
 <div class="sec"><h2 class="vh">Import</h2>
-  <div class="imp-seg" id="impTabs"><button type="button" data-imp="fin">Kontostände</button><button type="button" data-imp="hh">Haushaltsbuch</button></div>
+  <div class="imp-seg" id="impTabs"><button type="button" data-imp="hh">Haushaltsbuch</button><button type="button" data-imp="fin">Kontostände</button></div>
 </div>
 <div class="sec imp-info" id="impInfo"></div>
 </div>
@@ -1194,11 +1268,11 @@ html.mobile.typing .upd-bar{display:none}
   <h2>Kontostände aus Excel importieren</h2>
   <ol class="hint">
     <li>Öffne deine Excel-Übersicht. Links stehen die Datumsfelder, in der ersten Zeile die Konten.</li>
-    <li>Markiere die gesamte Tabelle samt Kopfzeile und kopiere sie mit Strg+C.</li>
-    <li>Füge sie hier mit Strg+V ein und klicke auf „Vorschau“. Es wird noch nichts gespeichert.</li>
+    <li>Markiere die gesamte Tabelle samt Kopfzeile und kopiere sie<span class="only-pc"> mit Strg+C</span>.</li>
+    <li>Füge sie hier ein<span class="only-pc"> (Strg+V)</span> und wähle „Vorschau“. Es wird noch nichts gespeichert.</li>
   </ol>
   <div class="bar" style="margin-bottom:8px"><label for="impGroup">Importieren für</label><select id="impGroup"></select></div>
-  <textarea id="impText" rows="8" aria-label="Tabelle aus Excel" placeholder="Hier einfügen (Strg+V)"></textarea>
+  <textarea id="impText" rows="8" aria-label="Tabelle aus Excel" placeholder="Tabelle hier einfügen"></textarea>
   <div class="bar" style="margin-top:8px"><button class="p" id="bPrev">Vorschau</button></div>
 </div>
 <div class="sec" id="impPrev" hidden></div>
@@ -1217,7 +1291,7 @@ html.mobile.typing .upd-bar{display:none}
       <div class="hh-period">
         <div class="hh-period-row"><span class="hh-period-label">Jahr</span><div id="hhYearChips" class="hh-chips" role="group" aria-label="Jahr wählen"></div></div>
         <div class="hh-period-row"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
-        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Datum (neueste zuerst)</option><option value="amount">Betrag (höchste zuerst)</option><option value="freq">Gleiche Treffer (häufigste zuerst)</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label><button type="button" id="bHhAssign" class="hh-open-btn as">Offene zuordnen</button><button type="button" id="bHhOpenOnly" class="hh-open-btn" hidden></button></span></div>
+        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Datum (neueste zuerst)</option><option value="amount">Betrag (höchste zuerst)</option><option value="freq">Gleiche Treffer (häufigste zuerst)</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label><button type="button" id="bHhAssign" class="hh-open-btn as">Offene zuordnen</button><button type="button" id="bHhOpenOnly" class="hh-open-btn" hidden></button></span></div>
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
@@ -1225,7 +1299,7 @@ html.mobile.typing .upd-bar{display:none}
       <div id="hhRecheckReport" class="hh-recheck-report" hidden aria-live="polite"></div>
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
-        <thead><tr><th>Buchungstag</th><th>Absender</th><th>Empfänger</th><th>Buchungstext / Verwendungszweck</th><th class="hh-amount-head">Betrag<div id="hhSum" class="hh-sum" hidden></div></th><th>Kategorie</th><th>Zuordnung</th></tr>
+        <thead><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Buchungstext / Verwendungszweck</th><th class="hh-amount-head">Betrag<div id="hhSum" class="hh-sum" hidden></div></th><th>Kategorie</th><th>Zuordnung</th></tr>
         <tr class="hh-filter"><th data-l="Datum"><input data-hhf="date" placeholder="Filter" aria-label="Filter Buchungstag"></th><th data-l="Absender"><input data-hhf="sender" placeholder="Name oder IBAN" aria-label="Filter Absender"></th><th data-l="Empfänger"><input data-hhf="recipient" placeholder="Name oder IBAN" aria-label="Filter Empfänger"></th><th data-l="Text"><input data-hhf="text" placeholder="Filter" aria-label="Filter Text"></th><th data-l="Betrag"><input data-hhf="amount" placeholder=">100 · -50..-10" aria-label="Filter Betrag"></th><th data-l="Kategorie"><select data-hhf="cat" id="hhFilterCat" aria-label="Filter Kategorie"></select></th><th data-l=""><select data-hhf="reason" aria-label="Filter Zuordnung"><option value="">Filter</option><option value="open">Offen (Sonstige)</option><option value="suggest">Mit Vorschlag</option><option value="manual">Manuell geändert</option><option value="refund">Erstattung ohne Ausgabe</option></select></th></tr></thead>
         <tbody id="hhBody"></tbody></table></div>
     </div>
@@ -1243,7 +1317,7 @@ html.mobile.typing .upd-bar{display:none}
           <button id="bHhApply" hidden>Auswerten</button></div>
         <span hidden><select id="hhPeriod" aria-label="Zeitraum"><option value="month">Monat</option><option value="year">Jahr</option><option value="range">Freier Zeitraum</option><option value="all">Gesamter Datenbestand</option></select></span>
       </div>
-      <div id="hhDataRange"></div><div id="hhSummary" class="hh-kpis"></div><div id="hhRefundInfo"></div><div id="hhTaxYears"></div><div id="hhCategoryReport"></div><div id="hhCompare" class="hint"></div>
+      <div id="hhDataRange"></div><div id="hhSummary" class="hh-kpis"></div><p id="hhIntern" class="hint"></p><div id="hhRefundInfo"></div><div id="hhTaxYears"></div><div id="hhCategoryReport"></div><div id="hhCompare" class="hint"></div>
     </div>
   </section>
 </div>
@@ -1255,7 +1329,7 @@ html.mobile.typing .upd-bar{display:none}
     <input type="file" id="hhFile" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     <div class="bar" style="margin:10px 0"><button type="button" class="p" id="bHhFile">Kontoauszug auswählen</button></div>
     <details class="fold" id="hhPasteFold"><summary>Stattdessen aus Excel einfügen</summary><div>
-    <textarea id="hhPasteText" rows="10" aria-label="Kopierte Buchungen aus Excel" placeholder="Hier die kopierten Excel-Zellen samt Spaltenüberschriften einfügen (Strg+V)."></textarea>
+    <textarea id="hhPasteText" rows="10" aria-label="Kopierte Buchungen aus Excel" placeholder="Hier die kopierten Excel-Zellen samt Spaltenüberschriften einfügen."></textarea>
     <div class="bar" style="margin-top:8px"><button class="p" id="bHhPastePreview">Vorschau erstellen</button><button id="bHhPasteClear">Feld leeren</button></div></div></details>
     <details class="help"><summary>Erklärung</summary><p class="hint">Der Import erkennt die Spalten anhand ihrer Überschriften – die Reihenfolge ist unerheblich. Bestehende Buchungen werden nicht überschrieben; doppelte Buchungen werden vor der Übernahme herausgefiltert.</p></details>
     <div id="hhImportPrev" hidden></div>
@@ -1326,13 +1400,13 @@ html.mobile.typing .upd-bar{display:none}
 <div data-view="vers" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Versicherungen</h2><button class="p" id="bAddInsurance">+ Versicherung hinzufügen</button></div>
 <details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
-<div id="insuranceSuggest"></div><div id="insuranceInfo"></div><div class="record-layout"><div id="insuranceList" class="record-list"></div><div id="insuranceEditor" class="record-side" hidden></div></div></div>
+<div id="insuranceInfo"></div><div id="insuranceSuggest"></div><div class="record-layout"><div id="insuranceList" class="record-list"></div><div id="insuranceEditor" class="record-side" hidden></div></div></div>
 </div>
 
 <div data-view="vertr" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Verträge</h2><button class="p" id="bAddContract">+ Vertrag hinzufügen</button></div>
 <details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
-<div id="contractSuggest"></div><div id="contractInfo"></div><div class="record-layout"><div id="contractList" class="record-list"></div><div id="contractEditor" class="record-side" hidden></div></div></div>
+<div id="contractInfo"></div><div id="contractSuggest"></div><div class="record-layout"><div id="contractList" class="record-list"></div><div id="contractEditor" class="record-side" hidden></div></div></div>
 </div>
 
 <div data-view="stamm-bereiche" hidden>
@@ -1356,7 +1430,7 @@ html.mobile.typing .upd-bar{display:none}
 <div data-view="stamm-depots" hidden>
 <div class="sec master-panel master-depots">
   <h2 class="vh">Depots</h2>
-  <p class="hint">Hier werden ausschließlich Konten der Art „Depot“ angezeigt. Du kannst sie weiterhin unter „Konten“ anlegen.</p>
+  <p class="hint">Neue Depots legst du unter „Konten“ an.</p>
   <div id="depotList"></div>
 </div>
 </div>
@@ -1408,7 +1482,7 @@ html.mobile.typing .upd-bar{display:none}
 <script>
 const MOBILE=!window.showOpenFilePicker||!!window.__MO_MOBILE||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // Version 51: eigene Liniensymbole
-const ICONS={"home": "<path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/>", "fin": "<path d=\"M4 20V10M10 20V4M16 20v-8M21 20H3\"/>", "loan": "<path d=\"M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h6\"/>", "ins": "<path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4\"/>", "con": "<path d=\"M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6\"/>", "hh": "<path d=\"M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6\"/>", "stamm": "<path d=\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\"/>", "set": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6\"/>", "bank": "<path d=\"M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18\"/>", "depot": "<path d=\"M3 17l6-6 4 4 8-9M15 6h6v6\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1\"/>", "rule": "<path d=\"M4 6h10M4 12h7M4 18h7M15 16l2 2 4-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/>", "save": "<path d=\"M12 4v10M8 10l4 4 4-4M4 16v4h16v-4\"/>", "clip": "<path d=\"M20 11l-8 8a5 5 0 01-7-7l8-8a3.500 3.500 0 015 5l-8 8a1.700 1.700 0 01-2.500-2.500l7-7\"/>", "import": "<path d=\"M12 15V4M8 8l4-4 4 4M4 15v5h16v-5\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5\"/>", "cal": "<path d=\"M4 5h16v15H4zM4 10h16M8 3v4M16 3v4\"/>", "up": "<path d=\"M6 15l6-6 6 6\"/>", "down": "<path d=\"M6 9l6 6 6-6\"/>"},ICON_OF={"home": "home", "fin": "fin", "hub-fin": "fin", "darlehen": "loan", "vers": "ins", "vertr": "con", "haushalt": "hh", "stamm": "stamm", "hub-stamm": "stamm", "set": "set", "hub-set": "set", "stamm-bereiche": "people", "stamm-konten": "bank", "stamm-depots": "depot", "stamm-kategorien": "tag", "stamm-regeln": "rule", "stamm-arten": "list", "set-backup": "save", "set-docs": "clip", "import": "import"};
+const ICONS={"home": "<path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/>", "fin": "<path d=\"M4 20V10M10 20V4M16 20v-8M21 20H3\"/>", "loan": "<path d=\"M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h6\"/>", "ins": "<path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4\"/>", "con": "<path d=\"M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6\"/>", "hh": "<path d=\"M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6\"/>", "stamm": "<path d=\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\"/>", "set": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "people": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6\"/>", "bank": "<path d=\"M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18\"/>", "depot": "<path d=\"M3 17l6-6 4 4 8-9M15 6h6v6\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1\"/>", "rule": "<path d=\"M4 6h10M4 12h7M4 18h7M15 16l2 2 4-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/>", "save": "<path d=\"M12 4v10M8 10l4 4 4-4M4 16v4h16v-4\"/>", "clip": "<path d=\"M20 11l-8 8a5 5 0 01-7-7l8-8a3.500 3.500 0 015 5l-8 8a1.700 1.700 0 01-2.500-2.500l7-7\"/>", "import": "<path d=\"M12 15V4M8 8l4-4 4 4M4 15v5h16v-5\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5\"/>", "cal": "<path d=\"M4 5h16v15H4zM4 10h16M8 3v4M16 3v4\"/>", "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5L21 21\"/>", "up": "<path d=\"M6 15l6-6 6 6\"/>", "down": "<path d=\"M6 9l6 6 6-6\"/>"},ICON_OF={"suche":"search","home": "home", "fin": "fin", "hub-fin": "fin", "darlehen": "loan", "vers": "ins", "vertr": "con", "haushalt": "hh", "stamm": "stamm", "hub-stamm": "stamm", "set": "set", "hub-set": "set", "stamm-bereiche": "people", "stamm-konten": "bank", "stamm-depots": "depot", "stamm-kategorien": "tag", "stamm-regeln": "rule", "stamm-arten": "list", "set-backup": "save", "set-docs": "clip", "import": "import"};
 const ico=n=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';
 const viewIco=v=>ico(ICON_OF[v]||(String(v).startsWith('kinder@')?'cap':String(v).startsWith('staende@')?'cal':'list'));
 const $=s=>document.querySelector(s);
@@ -1416,6 +1490,7 @@ const eur=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).fo
 const eur0=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
 const eurS=n=>(n>0?'+':'')+eur(n);
 const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const monat=k=>/^\d{4}-\d{2}$/.test(String(k||''))?label(k):String(k||'');
 const label=k=>{const[y,m]=k.split('-');return MN[+m-1]+' '+y};
 const idx=k=>{const[y,m]=k.split('-').map(Number);return y*12+m-1};
 const keyOf=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
@@ -1455,12 +1530,18 @@ async function setMobFile(name,what,at){const now=at||new Date().toISOString(),w
 
 let _stT=null;function status(t){const el=$('#status');el.textContent=t||'';if(!t){el.classList.remove('show');return}el.classList.add('show');clearTimeout(_stT);_stT=setTimeout(()=>el.classList.remove('show'),6500)}
 
-function uiAsk(msg,yes,no){yes=yes||'Ja';no=no||'Nein';return new Promise(res=>{const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML='<div class="uiask" role="dialog" aria-modal="true"><p></p><div class="bar"><button type="button" data-n></button><button type="button" class="p" data-y></button></div></div>';bg.querySelector('p').textContent=msg;bg.querySelector('[data-y]').textContent=yes;bg.querySelector('[data-n]').textContent=no;
+// Version 83: einheitliche Fenster statt der Browsermeldungen
+const ask=(msg,yes)=>uiAsk(msg,yes||'Löschen','Abbrechen',/lösch|entfern/i.test(yes||'Löschen'));
+function uiInput(msg,value='',ph='',yes='Übernehmen'){return new Promise(res=>{const p=uiAsk(msg,yes,'Abbrechen'),bg=document.body.lastElementChild,i=document.createElement('input');i.type='text';i.value=value;i.placeholder=ph;i.setAttribute('aria-label','Eingabe');i.className='uiask-in';bg.querySelector('p').after(i);
+ i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bg.querySelector('[data-y]').click()}};i.focus();i.select();p.then(ja=>res(ja?i.value:null))})}
+function alert(msg){const p=uiAsk(String(msg),'OK',''),bg=document.body.lastElementChild;bg.querySelector('[data-n]').hidden=true;return p}
+const zahl=(n,eins,viele)=>Number(n).toLocaleString('de-DE')+' '+(Number(n)===1?eins:viele);
+function uiAsk(msg,yes,no,danger){yes=yes||'Ja';no=no||'Nein';return new Promise(res=>{const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML='<div class="uiask" role="dialog" aria-modal="true"><p></p><div class="bar"><button type="button" data-n></button><button type="button" class="p" data-y></button></div></div>';bg.querySelector('p').textContent=msg;bg.querySelector('[data-y]').textContent=yes;bg.querySelector('[data-n]').textContent=no;if(danger)bg.querySelector('[data-y]').classList.add('danger');
  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
  bg.querySelector('[data-y]').onclick=()=>done(true);bg.querySelector('[data-n]').onclick=()=>done(false);document.body.appendChild(bg);bg.querySelector('[data-y]').focus()})}
 const unlockedPast=new Set();
 const curM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-function unlockPast(t){if(!confirm('Der Monat '+label(t.dataset.k)+' liegt in der Vergangenheit.\n\nBetrag wirklich ändern?'))return false;unlockedPast.add(t.dataset.k+'|'+t.dataset.a);t.readOnly=false;t.removeAttribute('data-past');t.removeAttribute('title');t.focus();if(t.select)t.select();return true}
+async function unlockPast(t){if(!await ask('Der Monat '+label(t.dataset.k)+' liegt in der Vergangenheit.\n\nBetrag wirklich ändern?','Ändern')||!t.isConnected)return false;unlockedPast.add(t.dataset.k+'|'+t.dataset.a);t.readOnly=false;t.removeAttribute('data-past');t.removeAttribute('title');t.focus();if(t.select)t.select();return true}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-past]'))unlockPast(t)});
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-past]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||['Enter','Backspace','Delete'].includes(e.key))){e.preventDefault();unlockPast(t)}});
 function parse(s){s=String(s).trim().replace(/[\s€]/g,'');if(s==='')return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n}
@@ -1747,7 +1828,7 @@ function render(){
 
   $('#monthOrder').value=st().oldestFirst?'old':'new';
   // Konten
-  $('#profList').innerHTML=data.profiles.map(p=>'<div class="acc"><input data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="Name des Bereichs">'+(p.id==='eltern'?'':'<button type="button" data-prof-del="'+esc(p.id)+'">Löschen</button>')+'</div>').join('');
+  $('#profList').innerHTML=data.profiles.map(p=>'<div class="acc prof-row"><input data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="Name des Bereichs">'+(p.id==='eltern'?'':'<button type="button" data-prof-del="'+esc(p.id)+'">Löschen</button>')+'</div>').join('');
   {const v=$('#accGroup').value||prof;$('#accGroup').innerHTML=pOpts(v)}
   {const v=$('#impGroup').value||prof;$('#impGroup').innerHTML=pOpts(v)}
   {
@@ -1773,7 +1854,7 @@ function render(){
   if(view.startsWith('stamm-'))renderMasterSettings();
   if(view==='set-docs')renderDocStorageInfo();
   updateDocBanner();
-  if(window.__dupRemoved){const n=window.__dupRemoved;window.__dupRemoved=0;status(n+' doppelte Lernregel(n) wurden automatisch entfernt.');persist()}
+  if(window.__dupRemoved){const n=window.__dupRemoved;window.__dupRemoved=0;zahl(status(n,'doppelte Lernregel','doppelte Lernregeln')+' wurden automatisch entfernt.');persist()}
   if(view.startsWith('hub-'))renderHub(view);
 }
 function fmt(n){return new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(n)}
@@ -1865,13 +1946,13 @@ document.addEventListener('keydown',auto,true);
 // Ereignisse
 $('#bOpen').onclick=openFile;$('#bNew').onclick=newFile;
 $('#bImp').onclick=()=>$('#fImp').click();
-$('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const nd=normalize(parseData(await f.text()));if(!confirm('Die aktuellen Daten werden durch das Backup „'+f.name+'“ ersetzt'+(handle?' und in die verbundene Datei „'+handle.name+'“ geschrieben':'')+'. Vorher wird eine Sicherung der aktuellen Daten heruntergeladen. Fortfahren?'))return;await createSafetyBackup('vor-backup-wiederherstellung');delete nd._backup;data=nd;await persist();render()}catch(err){alert('Die Datei konnte nicht gelesen werden: '+err.message)}e.target.value=''};
+$('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const nd=normalize(parseData(await f.text()));if(!await ask('Die aktuellen Daten werden durch das Backup „'+f.name+'“ ersetzt'+(handle?' und in die verbundene Datei „'+handle.name+'“ geschrieben':'')+'. Vorher wird eine Sicherung der aktuellen Daten heruntergeladen. Fortfahren?','Wiederherstellen'))return;await createSafetyBackup('vor-backup-wiederherstellung');delete nd._backup;data=nd;await persist();render()}catch(err){alert('Die Datei konnte nicht gelesen werden: '+err.message)}e.target.value=''};
 $('#bAddProfile').onclick=()=>{const i=$('#newProfile'),n=i.value.trim();if(!n)return;if(data.profiles.some(p=>normText(p.name)===normText(n))){alert('Den Bereich „'+n+'“ gibt es schon.');return}data.profiles.push({id:newId('bereich'),name:n});i.value='';persist();render();renderNav()};
 async function deleteProfile(id){
  const p=data.profiles.find(x=>x.id===id);if(!p||id==='eltern')return;
  const n=data.accounts.filter(a=>a.group===id).length;if(n){alert('Zu „'+p.name+'“ '+(n===1?'gehört noch 1 Konto':'gehören noch '+n+' Konten')+'. Ordne sie zuerst unter Stammdaten → Konten einem anderen Bereich zu.');return}
  const k=data.kidsFinance&&data.kidsFinance[id],voll=!!k&&(Object.keys(k.years||{}).length>0||(k.income||[]).length>0);
- if(!confirm('Bereich „'+p.name+'“ löschen?'+(voll?'\n\nDie dort erfassten Jahreswerte und Einkünfte werden mitgelöscht. Vorher wird eine Sicherung angelegt.':'')))return;
+ if(!await ask('Bereich „'+p.name+'“ löschen?'+(voll?'\n\nDie dort erfassten Jahreswerte und Einkünfte werden mitgelöscht. Vorher wird eine Sicherung angelegt.':'')))return;
  if(voll)await createSafetyBackup('vor-bereichsloeschung');
  data.profiles=data.profiles.filter(x=>x.id!==id);if(data.kidsFinance)delete data.kidsFinance[id];if(data.pmonths)delete data.pmonths[id];if(data.notes)delete data.notes[id];if(prof===id)prof='eltern';
  persist();render();renderNav();
@@ -1907,7 +1988,7 @@ document.addEventListener('click',async e=>{
 
   if(t.dataset.mv){moveAcc(t.dataset.mv,+t.dataset.dir,false);return}
   if(t.dataset.more){st().allMonths=!st().allMonths;persist();render();return}
-  if(t.dataset.del&&confirm('Monat '+label(t.dataset.del)+' löschen?')){await createSafetyBackup('vor-monatsloeschung');{const k=t.dataset.del;profAccs(prof).forEach(a=>{if(data.entries[k])delete data.entries[k][a.id]});if(data.pmonths&&data.pmonths[prof])data.pmonths[prof]=data.pmonths[prof].filter(x=>x!==k);delete nt()[k]}persist();render()}
+  if(t.dataset.del&&await ask('Monat '+label(t.dataset.del)+' löschen?')){await createSafetyBackup('vor-monatsloeschung');{const k=t.dataset.del;profAccs(prof).forEach(a=>{if(data.entries[k])delete data.entries[k][a.id]});if(data.pmonths&&data.pmonths[prof])data.pmonths[prof]=data.pmonths[prof].filter(x=>x!==k);delete nt()[k]}persist();render()}
   if(t.dataset.rm){deleteAccount(t.dataset.rm);return}
 });
 
@@ -1948,10 +2029,10 @@ function accRow(a){
 async function deleteAccount(id){
   const a=data.accounts.find(x=>x.id===id);if(!a)return;
   const n=Object.values(data.entries).filter(m=>m[id]!==undefined&&m[id]!==null).length;
-  if(n===0){if(!confirm('Konto „'+a.name+'“ löschen?'))return}
+  if(n===0){if(!await ask('Konto „'+a.name+'“ löschen?'))return}
   else{
-    if(!confirm('Achtung: Zum Konto „'+a.name+'“ gibt es '+n+' gespeicherte Monatsstände. Beim Löschen gehen alle verloren.\n\nTipp: Wenn das Konto nur nicht mehr genutzt wird, setze stattdessen „Inaktiv ab“.\n\nTrotzdem löschen?'))return;
-    const typed=prompt('Zur Bestätigung bitte den Kontonamen genau eingeben:\n'+a.name);
+    if(!await ask('Achtung: Zum Konto „'+a.name+'“ gibt es '+n+' gespeicherte Monatsstände. Beim Löschen gehen alle verloren.\n\nTipp: Wenn das Konto nur nicht mehr genutzt wird, setze stattdessen „Inaktiv ab“.\n\nTrotzdem löschen?'))return;
+    const typed=await uiInput('Zur Bestätigung bitte den Kontonamen genau eingeben:\n'+a.name,'','','Konto löschen');
     if(typed===null)return;
     if(typed.trim()!==a.name){alert('Der Name stimmt nicht überein. Das Konto wurde nicht gelöscht.');return}
   }
@@ -1961,7 +2042,7 @@ async function deleteAccount(id){
   persist();render();
 }
 // IBAN
-const fmtIban=v=>String(v).replace(/(.{4})/g,'$1 ').trim();
+const fmtIban=v=>String(v).replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim();
 function ibanOk(v){
   v=String(v).replace(/\s/g,'').toUpperCase();
   if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v))return false;
@@ -2036,7 +2117,7 @@ const programRow=row=>row('Programm',APP_VERSION?'Version '+APP_VERSION:'Demo',W
 async function renderPathInfo(){
   const el=$('#pathInfo');if(!el)return;
   const row=(l,v,h,k)=>'<div class="path-row"><b>'+l+'</b><div><code>'+esc(v)+'</code>'+(h?'<div class="hint">'+esc(h)+'</div>':'')+(k||'')+'</div></div>';
-  if(MOBILE){const f=mobFileInfo,n=externalAttachmentCount();
+  if(MOBILE){const f=mobFileInfo,n=allRecordAttachments().length;
     el.innerHTML=row('Datendatei',f?f.name:'Keine Datei eingebunden',f?(DIRECT&&handle?(mobDirty?'Die letzte Änderung steht noch nicht in der Datei.':f.direct?'Zuletzt gespeichert: '+whenText(f.direct)+'.':'')+(f.direct||mobDirty?'':'Direkt verbunden.'):[f.loaded?'Geladen: '+whenText(f.loaded):'',f.saved?'Heruntergeladen: '+whenText(f.saved):''].filter(Boolean).join(' · ')+'. Android verrät dem Browser den Ordner nicht.'):'Tippe oben auf „Laden“.',DIRECT&&handle?'<button type="button" id="bFileCheck">Jetzt prüfen</button><div id="fileCheck" class="hint" role="status"></div>':'')+
       row('Dokumente',n+(n===1?' Dokument':' Dokumente'),'Neue Dokumente reisen beim Sichern in der Datei mit.')+programRow(row);return}
   const p=await knownPaths(),one=(k,l,none,hint)=>{const h=p.h[k];if(!h)return row(l,none,hint);
@@ -2045,7 +2126,7 @@ async function renderPathInfo(){
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-path-set]');if(!b)return;
   const k=b.dataset.pathSet,p=await knownPaths(),h=p.h[k];if(!h)return;
-  const v=prompt('Der Browser darf den ganzen Pfad nicht selbst auslesen. Trage ihn einmal ein, danach bleibt er hier stehen.\n\nSo geht es: „'+h.name+'“ im Windows-Explorer mit der rechten Maustaste anklicken, „Als Pfad kopieren“ wählen und hier mit Strg+V einfügen.',p.path[k]||'');
+  const v=await uiInput('Der Browser darf den ganzen Pfad nicht selbst auslesen. Trage ihn einmal ein, danach bleibt er hier stehen.\n\nSo geht es: „'+h.name+'“ im Windows-Explorer mit der rechten Maustaste anklicken, „Als Pfad kopieren“ wählen und hier mit Strg+V einfügen.',p.path[k]||'');
   if(v===null)return;const path=v.trim().replace(/^"|"$/g,'').replace(/[\\/]+$/,'');
   const all=(await kvGet('paths').catch(()=>null))||{};
   if(!path)delete all[k];
@@ -2161,7 +2242,7 @@ function previewImport(){
 }
 async function applyImport(){
   const over=$('#impMode').value==='over';
-  if(over&&!confirm('Vorhandene Kontostandswerte können überschrieben werden. Möchtest du fortfahren?'))return;
+  if(over&&!await ask('Vorhandene Kontostandswerte können überschrieben werden. Möchtest du fortfahren?','Fortfahren'))return;
   await createSafetyBackup('vor-kontostands-import');
   let nA=0,nV=0,nC=0;const g=imp.g;
   imp.cols.forEach((c,i)=>{
@@ -2239,8 +2320,8 @@ function renderKids(g){
   $('#kidTotal').hidden=!inc.length;$('#kidTotal').innerHTML='<span>Summe Einkünfte</span><span>'+eur(kidIncSum(inc))+'</span>';
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.kidYear){const g=prof,kid=kidData(g);kid.years[t.dataset.kidYear]=kid.years[t.dataset.kidYear]||{};kid.years[t.dataset.kidYear][t.dataset.kidField]=parse(t.value);persist();renderKids(g)}if(t.dataset.kidIncome!==undefined){const g=prof,kid=kidData(g),i=+t.dataset.kidIncome;kid.income[i][t.dataset.kidInfield]=t.dataset.kidInfield==='amount'?parse(t.value):(t.dataset.kidInfield==='date'?(parseDateInput(t.value)||''):t.value);persist();renderKids(g);if(t.dataset.kidInfield==='date'&&kidIncYear(kid.income[i])&&kidIncYear(kid.income[i])<kidLastIncYear(kid))$('#kidOlder').open=true}});
-document.addEventListener('click',e=>{const t=e.target;if(t.dataset.kidDelYear){if(confirm('Jahr '+t.dataset.kidDelYear+' löschen?')){delete kidData(prof).years[t.dataset.kidDelYear];persist();renderKids(prof)}}if(t.dataset.kidDelIncome!==undefined){kidData(prof).income.splice(+t.dataset.kidDelIncome,1);persist();renderKids(prof)}});
-$('#kidAddYear').onclick=()=>{const y=prompt('Jahr eingeben (z. B. 2026):');if(!y||!/^20\d{2}$/.test(y))return;kidData(prof).years[y]=kidData(prof).years[y]||{};persist();renderKids(prof)};
+document.addEventListener('click',async e=>{const t=e.target;if(t.dataset.kidDelYear){if(await ask('Jahr '+t.dataset.kidDelYear+' löschen?')){delete kidData(prof).years[t.dataset.kidDelYear];persist();renderKids(prof)}}if(t.dataset.kidDelIncome!==undefined){const g=prof,x=kidData(g).income[+t.dataset.kidDelIncome];if(!x||(x.amount||x.from||x.note)&&!await ask('Diese Einkunft löschen?'+'\n\n'+[x.date&&dateDisplay(x.date),x.from,x.amount!=null&&eur(x.amount)].filter(Boolean).join(' · ')))return;kidData(g).income=kidData(g).income.filter(y=>y!==x);persist();renderKids(prof)}});
+$('#kidAddYear').onclick=async()=>{const y=((await uiInput('Welches Jahr möchtest du hinzufügen?',String(new Date().getFullYear()),'z. B. 2026','Hinzufügen'))||'').trim();if(!y)return;if(!/^20\d{2}$/.test(y)){alert('Bitte das Jahr mit vier Ziffern eingeben, z. B. 2026.');return}kidData(prof).years[y]=kidData(prof).years[y]||{};persist();renderKids(prof)};
 $('#kidAddIncome').onclick=()=>{kidData(prof).income.push({date:'',from:'',note:'',amount:null});persist();renderKids(prof)};
 
 // Darlehensberechnung: historische Werte aus der eingereichten Tabelle, danach Prognose.
@@ -2326,7 +2407,7 @@ function renderLoan(){
   `<label>Monatliche Rate (€) <input inputmode="decimal" class="money" data-loan-param="payment" value="${fmt(l.payment)}"></label>`+
   `<label>Zinsbindung (Jahre) <input type="number" min="1" max="50" step="1" data-loan-param="bindingYears" value="${calc.bindingYears}"></label>`+
   `<label>Sondertilgung je Jahr (% der Darlehenssumme) <input type="number" min="0" max="100" step="0.5" data-loan-param="specialPct" value="${l.specialPct}"></label>`+
-  `<span class="hint">Darlehensbeginn: ${l.originationDate} · Ende der Zinsbindung: ${endMonth}</span>`;
+  `<span class="hint">Darlehensbeginn: ${monat(l.originationDate)} · Ende der Zinsbindung: ${monat(endMonth)}</span>`;
  const historicInterest=history.filter(r=>r.month<=currentMonth).reduce((a,r)=>a+r.interest,0);
  const totalInterest=historicInterest+futureInterest;
  const totalSpecial=history.reduce((a,r)=>a+r.sp,0)+futureSpecial;
@@ -2334,14 +2415,14 @@ function renderLoan(){
  const curYear=currentMonth.slice(0,4),spLimit=(+l.principal||0)*(+l.specialPct||0)/100,spByYear={};
  rows.forEach(r=>{if(r.sp>0){const y=r.month.slice(0,4);spByYear[y]=(spByYear[y]||0)+r.sp}});
  const spNow=spByYear[curYear]||0;let lastSpIdx=-1;rows.forEach((r,i)=>{if(r.sp>0&&r.month<=currentMonth)lastSpIdx=i});
- let deltaHtml='';if(lastSpIdx>=0){const ls=rows[lastSpIdx],prevBal=lastSpIdx>0?rows[lastSpIdx-1].bal:(+l.principal||0),delta=Math.max(0,prevBal-currentBalance);deltaHtml=`<div class="loan-delta">Sonderzahlung ${eur0(ls.sp)} (${ls.month}). Wertänderung ${eur0(delta)}</div>`}
+ let deltaHtml='';if(lastSpIdx>=0){const ls=rows[lastSpIdx],prevBal=lastSpIdx>0?rows[lastSpIdx-1].bal:(+l.principal||0),delta=Math.max(0,prevBal-currentBalance);deltaHtml=`<div class="loan-delta">Sonderzahlung ${eur0(ls.sp)} (${monat(ls.month)}). Wertänderung ${eur0(delta)}</div>`}
  const specialBox=`<div class="box"><div class="l">Sondertilgungen ${curYear}</div><div class="v">${eur0(spNow)}</div><div class="s">Möglich je Jahr (${String(l.specialPct).replace('.',',')} % von ${eur0(l.principal)}): ${eur0(spLimit)} · noch frei: ${eur0(Math.max(0,spLimit-spNow))}${spNow>spLimit+0.005?' · <b class="down">Limit überschritten</b>':''}</div></div>`;
- const syEl=$('#loanSpecialYears');if(syEl){const y0=+rows[0].month.slice(0,4),y1=+rows.at(-1).month.slice(0,4);let tr='';for(let y=y0;y<=y1;y++){const ys=String(y),sp=spByYear[ys]||0,hist=rows.some(r=>r.month.startsWith(ys)&&r.historic),over=sp>spLimit+0.005;const spH=rows.filter(r=>r.month.startsWith(ys)&&r.historic).reduce((a,r)=>a+r.sp,0),spP=sp-spH;tr+=`<tr${ys===curYear?' style="font-weight:700;background:var(--soft2)"':''}><td>${ys}${ys===curYear?' · aktuell':''}</td><td>${eur0(sp)}${sp>0?(spH>0&&spP>0?` (geleistet ${eur0(spH)}, geplant ${eur0(spP)})`:(spP>0?' (geplant)':' (geleistet)')):''}</td><td>${eur0(spLimit)}</td><td class="${over?'down':''}">${over?'Überschritten um '+eur0(sp-spLimit):eur0(spLimit-sp)}</td></tr>`}syEl.innerHTML='<table class="growth-table"><tr><th>Jahr</th><th>Sondertilgung</th><th>Mögliche Sondertilgung (Wert in €)</th><th>Noch frei</th></tr>'+tr+'</table>'}
+ const syEl=$('#loanSpecialYears');if(syEl){const y0=+rows[0].month.slice(0,4),y1=+rows.at(-1).month.slice(0,4);let tr='';for(let y=y0;y<=y1;y++){const ys=String(y),sp=spByYear[ys]||0,hist=rows.some(r=>r.month.startsWith(ys)&&r.historic),over=sp>spLimit+0.005;const spH=rows.filter(r=>r.month.startsWith(ys)&&r.historic).reduce((a,r)=>a+r.sp,0),spP=sp-spH;tr+=`<tr${sp===0&&ys!==curYear?' class="sy-leer"':''}${ys===curYear?' style="font-weight:700;background:var(--soft2)"':''}><td>${ys}${ys===curYear?' · aktuell':''}</td><td>${eur0(sp)}${sp>0?(spH>0&&spP>0?` (geleistet ${eur0(spH)}, geplant ${eur0(spP)})`:(spP>0?' (geplant)':' (geleistet)')):''}</td><td>${eur0(spLimit)}</td><td class="${over?'down':''}">${over?'Überschritten um '+eur0(sp-spLimit):eur0(spLimit-sp)}</td></tr>`}syEl.innerHTML='<table class="growth-table"><tr><th>Jahr</th><th>Sondertilgung</th><th>Mögliche Sondertilgung (Wert in €)</th><th>Noch frei</th></tr>'+tr+'</table>'+(MOBILE&&tr.includes('sy-leer')?'<button type="button" class="sy-alle">'+(syEl.classList.contains('alle')?'Nur Jahre mit Sondertilgung':'Alle Jahre anzeigen')+'</button>':'')}
  const totalBindingMonths=calc.bindingMonths;
  $('#loanSummary').innerHTML=
-  `<div class="box"><div class="l">Aktuelle Restschuld – ${currentMonth}</div><div class="v">${eur0(currentBalance)}</div><div class="s">aus Tilgungen berechnet</div>${deltaHtml}</div>`+
-  `<div class="box loan-milestone"><div class="l">Restschuld nach 10 Jahren (${tenYearMonth})</div><div class="v">${eur0(row10?.bal||0)}</div><div class="s">Sonder&shy;kündigungs&shy;recht</div></div>`+
-  `<div class="box loan-milestone"><div class="l">Restschuld am Ende der Zinsbindung</div><div class="v">${eur0(end?.bal??currentBalance)}</div><div class="s">${end?.month||currentMonth} · ${totalBindingMonths} Monate insgesamt</div></div>`+
+  `<div class="box"><div class="l">Aktuelle Restschuld · ${monat(currentMonth)}</div><div class="v">${eur0(currentBalance)}</div><div class="s">aus Tilgungen berechnet</div>${deltaHtml}</div>`+
+  `<div class="box loan-milestone"><div class="l">Restschuld nach 10 Jahren (${monat(tenYearMonth)})</div><div class="v">${eur0(row10?.bal||0)}</div><div class="s">Sonder&shy;kündigungs&shy;recht</div></div>`+
+  `<div class="box loan-milestone"><div class="l">Restschuld am Ende der Zinsbindung</div><div class="v">${eur0(end?.bal??currentBalance)}</div><div class="s">${monat(end?.month||currentMonth)} · ${totalBindingMonths} Monate insgesamt</div></div>`+
   `<div class="box"><div class="l">Zinskosten bis Ende der Zinsbindung</div><div class="v">${eur0(totalInterest)}</div><div class="s">Historisch ${eur0(historicInterest)} · Prognose ${eur0(futureInterest)}</div></div>`+
   `<div class="box"><div class="l">Sonderzahlungen gesamt</div><div class="v">${eur0(totalSpecial)}</div><div class="s">bisher und geplant</div></div>`+specialBox;
  $('#loanSchedule').innerHTML=
@@ -2351,9 +2432,9 @@ function renderLoan(){
    const specialCell=r.forecast?`<input class="loan-inline-sp" inputmode="decimal" data-loan-schedule-sp="${r.month}" value="${r.sp?fmt(r.sp):''}" aria-label="Sondertilgung ${r.month}">`:eur0(r.sp);
    const showAdjust=(r.sp>0)||r.month===currentMonth||Math.abs(r.adjustment)>0.0001;
    const adjustmentCell=showAdjust?`<input class="loan-inline-bal" inputmode="decimal" data-loan-balance-adjust="${r.month}" value="${r.adjustment!==0?fmt(Math.max(0,r.bal)):''}" placeholder="automatisch" aria-label="Restschuld-Abgleich ${r.month}">`:'—';
-   const annotation=r.month===currentMonth?' · AKTUELLER STAND':r.month===tenYearMonth?' · 10 Jahre':r===end?' · ENDE ZINSBINDUNG':r.historic?' · Historie':' · Prognose';
+   const annotation=r.month===currentMonth?' · aktueller Stand':r.month===tenYearMonth?' · 10 Jahre':r===end?' · Ende Zinsbindung':r.historic?' · Historie':' · Prognose';
    const currentId=r.month===currentMonth?' id="loanCurrentRow"':'';
-   return `<tr${currentId} class="${cls}"><td>${r.n}</td><td>${r.month}${annotation}</td><td>${eur0(r.interest)}</td><td>${eur0(r.pay)}</td><td>${eur0(r.principal)}</td><td>${specialCell}</td><td>${adjustmentCell}</td><td>${eur0(Math.floor(r.bal+0.000001))}</td></tr>`;
+   return `<tr${currentId} class="${cls}"><td>${r.n}</td><td>${monat(r.month)}${annotation}</td><td>${eur0(r.interest)}</td><td>${eur0(r.pay)}</td><td>${eur0(r.principal)}</td><td>${specialCell}</td><td>${adjustmentCell}</td><td>${eur0(Math.floor(r.bal+0.000001))}</td></tr>`;
   }).join('')+'</tbody>';
  requestAnimationFrame(scrollLoanToCurrentRow);
 }
@@ -2372,7 +2453,8 @@ $('#bLoanNew').onclick=()=>{
  if(now!==null&&now>=0){const c=calculateLoanSchedule(l),row=c.rows.find(x=>x.month===c.currentMonth);if(row)l.balanceAdjustments[row.month]=now-row.baseBal}
  ['lnSum','lnStart','lnRate','lnPay','lnNow'].forEach(i=>$('#'+i).value='');persist();renderLoan();
 };
-$('#bLoanDel').onclick=async()=>{if(!confirm('Dieses Darlehen mit Tilgungsplan löschen? Vorher wird eine Sicherung angelegt.'))return;await createSafetyBackup('vor-darlehensloeschung');data.loan=null;persist();renderLoan()};
+document.addEventListener('click',e=>{const b=e.target.closest('.sy-alle');if(b){const an=$('#loanSpecialYears').classList.toggle('alle');b.textContent=an?'Nur Jahre mit Sondertilgung':'Alle Jahre anzeigen'}});
+$('#bLoanDel').onclick=async()=>{if(!await ask('Dieses Darlehen mit Tilgungsplan löschen? Vorher wird eine Sicherung angelegt.'))return;await createSafetyBackup('vor-darlehensloeschung');data.loan=null;persist();renderLoan()};
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.loanParam){
@@ -2438,10 +2520,10 @@ function openNotices(){
 }
 function openNoticesHtml(){
  const all=openNotices(),rest=all.slice(3);
- return all.slice(0,3).map(n=>`<button data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${esc(n.name)}: ${n.missed?'Frist seit '+dateDisplay(n.nd)+' vorbei':'kündbar bis '+dateDisplay(n.nd)}</button>`).join('')
-  +(rest.length?`<button data-v="${rest[0].kind==='ins'?'vers':'vertr'}">${rest.length} weitere ${rest.length===1?'Frist':'Fristen'}</button>`:'');
+ return all.slice(0,3).map(n=>`<button type="button" class="todo-row${n.missed?'':' eilig'}" data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${ico(n.kind)}<span><b>${esc(n.name)}</b><small>${n.missed?'Kündigungsfrist seit '+dateDisplay(n.nd)+' vorbei':'Kündbar bis '+dateDisplay(n.nd)}</small></span></button>`).join('')
+  +(rest.length?`<button type="button" class="todo-row" data-v="${rest[0].kind==='ins'?'vers':'vertr'}">${ico('cal')}<span><b>${zahl(rest.length,'weitere Frist','weitere Fristen')}</b></span></button>`:'');
 }
-function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+(openActionCount(list)?'<div class="s down">'+openActionCount(list)+' Kündigungsfrist(en) beachten</div>':'')+'</div></div>'}
+function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+(openActionCount(list)?'<div class="s down">'+zahl(openActionCount(list),'Kündigungsfrist','Kündigungsfristen')+' beachten</div>':'')+'</div></div>'}
 function attachmentListHtml(x,c,editor=false){
  const docs=Array.isArray(x.attachments)?x.attachments:[];
  if(!editor)return '';
@@ -2467,7 +2549,7 @@ function recordEditorHtml(x,c){
  txt=(f,l,ph='',wide='')=>`<label class="${wide}">${l}<input ${at(f)} value="${esc(x[f]||'')}" ${ph?`placeholder="${ph}"`:''}></label>`,
  link=safeUrl(x.url),types=itemTypes(p),notice=effectiveNoticeDate(x);
  return `<div class="sec">
-  <div class="top"><h2>Details bearbeiten</h2><div class="rec-icons">${recordIconsHtml(x,c,true)}</div></div>
+  <h2>Details bearbeiten</h2>
   ${attachmentListHtml(x,c,true)}
   <div class="record-editor">
    <label>Art<select ${at('type')}>${optionList(types,x.type||c.defType)}</select></label>${txt('name','Bezeichnung','z. B. Privathaftpflicht')}${txt(c.main,c.mainLbl)}${txt(c.num,c.numLbl)}
@@ -2478,7 +2560,7 @@ function recordEditorHtml(x,c){
    <div class="wide bar"><button data-notice-reset="${p}" data-id="${esc(x.id)}">Automatisch berechnen</button><span class="rec-urlbox">${recordUrlHtml(x)}</span></div>
    ${txt('url','Internet Link','https://…','wide')}${txt('note','Notiz','','wide')}
   </div>
-  <div class="bar rec-foot"><button type="button" class="rec-del" data-rec-delete="${p}" data-id="${esc(x.id)}">${p==='ins'?'Versicherung':'Vertrag'} löschen</button></div>
+  <div class="bar rec-foot"><button type="button" class="rec-del" data-rec-delete="${p}" data-id="${esc(x.id)}">${p==='ins'?'Versicherung':'Vertrag'} löschen</button><button type="button" class="p" data-rec-toggle="${p}" data-id="${esc(x.id)}">Fertig</button></div>
  </div>`;
 }
 // Version 49: Die Details stehen direkt unter dem gewählten Eintrag, ohne Auswahl ist nichts aufgeklappt.
@@ -2511,7 +2593,7 @@ $('#bAddContract').onclick=()=>{data.contracts=data.contracts||[];const x={id:ne
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;{const kind=b.dataset.recordSelect||b.dataset.recToggle;if(kind){const id=b.dataset.id;if(recUi(kind).sel===id){recSelect(kind,null);renderRecords(kind);scrollToRecord(kind,id,false)}else showRecord(kind,id);return}}
  if(b.dataset.recBook){hhJumpFromRecord(b.dataset.recBook,b.dataset.id);return}
  if(b.dataset.noticeReset){const arr=b.dataset.noticeReset==='ins'?data.insurances:data.contracts,x=arr.find(z=>z.id===b.dataset.id);if(x){x.noticeDateManual=false;x.noticeDate=calculatedNoticeDate(x);persist();b.dataset.noticeReset==='ins'?renderInsurance():renderContracts()}}
- if(b.dataset.recDelete){const is=b.dataset.recDelete==='ins',arr=is?data.insurances:data.contracts;if(confirm(is?'Diese Versicherung löschen?':'Diesen Vertrag löschen?')){await createSafetyBackup(is?'vor-versicherungsloeschung':'vor-vertragsloeschung');if(is){data.insurances=arr.filter(x=>x.id!==b.dataset.id);selectedIns=null;renderInsurance()}else{data.contracts=arr.filter(x=>x.id!==b.dataset.id);selectedCon=null;renderContracts()}persist()}}
+ if(b.dataset.recDelete){const is=b.dataset.recDelete==='ins',arr=is?data.insurances:data.contracts;if(await ask(is?'Diese Versicherung löschen?':'Diesen Vertrag löschen?')){await createSafetyBackup(is?'vor-versicherungsloeschung':'vor-vertragsloeschung');if(is){data.insurances=arr.filter(x=>x.id!==b.dataset.id);selectedIns=null;renderInsurance()}else{data.contracts=arr.filter(x=>x.id!==b.dataset.id);selectedCon=null;renderContracts()}persist()}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.rec)return;const kind=t.dataset.rec,arr=kind==='ins'?data.insurances:data.contracts,x=(arr||[]).find(z=>z.id===t.dataset.id);if(!x)return;const f=t.dataset.field;let v=t.value;if(t.hasAttribute('data-date-input')){const parsed=parseDateInput(v);if(parsed===null){alert('Bitte ein Datum im Format TT.MM.JJJJ oder JJJJ-MM-TT eingeben.');t.focus();return}v=parsed}
  if(f==='noticePeriod')v=v===''?null:Math.max(0,Math.floor(+v||0));else if(f==='renewPeriod')v=Math.max(0,Math.floor(+v||0))||null;else if(f==='contribution'||f==='cost')v=v===''?null:parse(v);x[f]=v;
@@ -2694,7 +2776,7 @@ function hhFreqSuggest(tx){
  const ranked=[...score.entries()].sort((a,b)=>b[1]-a[1]);if(!ranked.length)return null;
  const [cat,s]=ranked[0],second=ranked[1];if(s<2.5||(second&&s<second[1]*1.5))return null;
  const top=why.get(cat).sort((a,b)=>b[2]-a[2]),full=top.filter(x=>!x[0].startsWith('~')).map(x=>x[0]),pre=top.filter(x=>x[0].startsWith('~')&&!full.some(f=>f.startsWith(x[0].slice(1)))).map(x=>x[0].slice(1)+'…'),words=[...full,...pre].slice(0,3).join(', ');
- return {category:cat,confidence:s>=5?'medium':'low',score:s,reason:`Vorschlag nach häufigen Wörtern („${words}“) in ${top[0][1]} Buchung(en) der Kategorie ${cat}.`};
+ return {category:cat,confidence:s>=5?'medium':'low',score:s,reason:`Vorschlag nach häufigen Wörtern („${words}“) in ${zahl(top[0][1],'Buchung','Buchungen')} der Kategorie ${cat}.`};
 }
 function classifyHousehold(t){
  const h=householdData(),ownCat=hhOwnCategory(h,t);if(ownCat)return ownCat;
@@ -2778,7 +2860,7 @@ function renderHouseholdRecheckReport(stats){
  const changed=stats.applied||0;
  const details=(stats.changes||[]).slice(0,30).map(x=>`<li>${esc(dateDisplay(x.date))} · ${esc(x.payer)}: ${esc(x.before)} → <b>${esc(x.after)}</b> (${eur(x.amount)})</li>`).join('');
  el.hidden=false;
- el.innerHTML=`<div class="hh-recheck-head"><span class="hh-recheck-main">${changed} Buchung(en) tatsächlich geändert</span><span class="hh-why">Prüfung abgeschlossen · ${new Date().toLocaleString('de-DE')}</span></div>
+ el.innerHTML=`<div class="hh-recheck-head"><span class="hh-recheck-main">${zahl(changed,'Buchung','Buchungen')} tatsächlich geändert</span><span class="hh-why">Prüfung abgeschlossen · ${new Date().toLocaleString('de-DE')}</span></div>
  <div class="hh-recheck-grid">
   <div class="hh-recheck-stat"><strong>${stats.checked}</strong><span>geprüfte Buchungen</span></div>
   <div class="hh-recheck-stat"><strong>${stats.alreadyCorrect||0}</strong><span>Regel passte bereits</span></div>
@@ -3099,7 +3181,7 @@ function showHouseholdImportPreview(result,fileName){
    const sel=$('#hhImportPrev').querySelector(`[data-hh-preview-cat="${CSS.escape(tx.id)}"]`);
    if(sel&&sel.value!==tx.category){const previous=tx.category;tx.category=sel.value;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';corrections.push({tx,previous,chosen:sel.value})}
   }
-  const learnCorrections=corrections.some(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige')&&confirm(`Du hast ${corrections.filter(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige').length} Buchung(en) von „Sonstige“ einer konkreten Kategorie zugeordnet.\n\nSoll MyOrganizer daraus neue zusätzliche Lernregeln erstellen?\n\nVorhandene Lernregeln werden niemals überschrieben oder verändert.`);
+  const learnCorrections=corrections.some(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige')&&await uiAsk(`Du hast ${zahl(corrections.filter(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige').length,'Buchung','Buchungen')} von „Sonstige“ einer konkreten Kategorie zugeordnet.\n\nSoll MyOrganizer daraus neue zusätzliche Lernregeln erstellen?\n\nVorhandene Lernregeln werden niemals überschrieben oder verändert.`);
   for(const x of corrections){const learned=learnCorrections&&x.previous==='Sonstige'&&x.chosen!=='Sonstige'?learnHouseholdCorrection(x.tx,x.chosen,x.previous):null;x.tx.categoryReason=learned?`In Importvorschau bestätigt · neue zusätzliche Lernregel (${learned.field}${learned.field2?' + '+learned.field2:''})`:'In Importvorschau manuell zugeordnet · keine Lernregel angelegt';x.tx.categoryConfidence='high';x.tx.matchedRuleId=learned?.id||''}
   h.transactions.push(...hhPendingImport.fresh);
   hhPendingImport.fresh.forEach(tx=>{const r=h.rules.find(x=>x.id===tx.matchedRuleId);if(r){r.hitCount=(r.hitCount||0)+1;r.lastUsedAt=new Date().toISOString()}});
@@ -3126,7 +3208,7 @@ function syncHouseholdPeriodToData(){
  yearSelect.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('')||`<option value="${today.getFullYear()}">${today.getFullYear()}</option>`;
  monthSelect.value=months.includes(oldMonth)?oldMonth:(months.includes(latestMonth)?latestMonth:(months.at(-1)||''));
  yearSelect.value=years.includes(oldYear)?oldYear:(years.at(-1)||String(today.getFullYear()));
- $('#hhDataRange').textContent=b.count?`Vorhandene Buchungen: ${dateDisplay(b.min)} bis ${dateDisplay(b.max)} · ${b.count} Buchungen. Monat und Jahr können direkt ausgewählt werden.`:'Noch keine Buchungen vorhanden. Importiere zuerst einen Kontoauszug.';
+ $('#hhDataRange').textContent=b.count?`Vorhandene Buchungen: ${dateDisplay(b.min)} bis ${dateDisplay(b.max)} · ${zahl(b.count,'Buchung','Buchungen')}`:'Noch keine Buchungen vorhanden. Importiere zuerst einen Kontoauszug.';
 }
 function dateRangeForPeriod(){const mode=$('#hhPeriod').value,b=householdDateBounds(),today=new Date(),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='all')return {from:b.min||'0000-01-01',to:b.max||'9999-12-31',label:b.count?`${dateDisplay(b.min)} bis ${dateDisplay(b.max)}`:'Gesamter Datenbestand'};if(mode==='month'){const v=monthKey($('#hhMonth').value||'')||((b.max||iso(today)).slice(0,7));return {from:v+'-01',to:iso(new Date(+v.slice(0,4),+v.slice(5,7),0)),label:label(v)}}if(mode==='year'){const y=+$('#hhYear').value||+(b.max||iso(today)).slice(0,4);return {from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)}}const from=parseDateInput($('#hhFrom').value),to=parseDateInput($('#hhTo').value);return {from:from||b.min||'0000-01-01',to:to||b.max||'9999-12-31',label:`${from?dateDisplay(from):(b.min?dateDisplay(b.min):'Beginn')} bis ${to?dateDisplay(to):(b.max?dateDisplay(b.max):'heute')}`}}
 function previousPeriod(r,mode){if(mode==='all')return null;const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='month'){const y=+r.from.slice(0,4),m=+r.from.slice(5,7),start=new Date(y,m-2,1),end=new Date(y,m-1,0);return {from:f(start),to:f(end)}}if(mode==='year'){const y=+r.from.slice(0,4)-1;return {from:`${y}-01-01`,to:`${y}-12-31`}}const a=new Date(r.from+'T00:00:00'),b=new Date(r.to+'T00:00:00'),days=Math.max(1,Math.round((b-a)/86400000)+1),end=new Date(a.getTime()-86400000),start=new Date(end.getTime()-(days-1)*86400000);return {from:f(start),to:f(end)}}
@@ -3201,13 +3283,30 @@ function syncHhBookingPeriodControls(){
 }
 function hhBookingDateMatch(t){const date=String(t.bookingDate||'');const month=$('#hhBookMonth')?.value||'',year=$('#hhBookYear')?.value||'';return (!month||date.slice(5,7)===month)&&(!year||date.slice(0,4)===year)}
 function updateHhStickyHeaders(){const table=$('#hhTable');if(!table)return;const first=table.querySelector('thead tr:first-child');if(first)table.style.setProperty('--hh-head-row-height',Math.ceil(first.getBoundingClientRect().height)+'px')}
+// Version 83: am Handy eine Zeile je Kategorie statt einer hohen Karte
+let hhVergleichOffen=!MOBILE;
+document.addEventListener('toggle',e=>{if(e.target.dataset&&'hhVergleich' in e.target.dataset)hhVergleichOffen=e.target.open},true);
+const vorher=(p,mode)=>mode==='month'?label(p.from.slice(0,7)):mode==='year'?p.from.slice(0,4):dateDisplay(p.from)+' bis '+dateDisplay(p.to);
+function catCardsHtml(cats,tot){
+ const z=(k,kind,wert,cls,klein,bar)=>`<button type="button" class="cat-row" data-hh-jump="${esc(k)}" data-hh-kind="${kind}"><span class="cat-n">${esc(k)}</span><b class="${cls}">${eur(wert)}</b>${bar===null?'':`<span class="hh-bar"><span style="width:${Math.max(0,Math.min(100,bar))}%"></span></span>`}<small>${klein}</small></button>`;
+ const aus=cats.filter(([,v])=>v.expense||!(v.income||v.special||v.taxback)),ein=cats.filter(([,v])=>v.income||v.special||v.taxback);
+ return (aus.length?'<h3>Ausgaben nach Kategorie</h3><div class="cat-list">'+aus.map(([k,v])=>{const pct=tot.expense?v.expense/tot.expense*100:0;return z(k,'expense',v.expense,'',zahl(v.count,'Buchung','Buchungen')+' · '+pct.toFixed(1).replace('.',',')+' %',pct)}).join('')+'</div>':'')
+  +(ein.length?'<h3>Einnahmen nach Kategorie</h3><div class="cat-list">'+ein.sort((a,b)=>(b[1].income+b[1].special+b[1].taxback)-(a[1].income+a[1].special+a[1].taxback)).map(([k,v])=>z(k,'income',v.income||v.special||v.taxback,'up',(v.expense?'':zahl(v.count,'Buchung','Buchungen'))+(v.income?'':(v.expense?'':' · ')+(v.special?'einmalig, zählt nicht zu den Einnahmen':'Steuererstattung, zählt nicht zu den Einnahmen')),null)).join('')+'</div>':'');
+}
+function compareCardsHtml(names,by,prev){
+ const l=[];for(const k of names)for(const kind of ['expense','income']){const a=(by[k]||{})[kind]||0,b=(prev[k]||{})[kind]||0;if(Math.abs(a)>.004||Math.abs(b)>.004)l.push({k,kind,a,b,d:a-b})}
+ const gleich=l.filter(x=>Math.abs(x.d)<.005),neu=l.filter(x=>Math.abs(x.d)>=.005).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+ const z=x=>`<button type="button" class="cat-row" data-hh-jump="${esc(x.k)}" data-hh-kind="${x.kind}"><span class="cat-n">${esc(x.k)}</span><b class="${Math.abs(x.d)<.005?'':(x.kind==='expense')===(x.d>0)?'down':'up'}">${eurS(x.d)}</b><small>${x.kind==='income'?'Einnahmen':'Ausgaben'}: vorher ${eur(x.b)}, jetzt ${eur(x.a)}</small></button>`;
+ return '<div class="cat-list">'+neu.map(z).join('')+'</div>'+(gleich.length?`<details class="help"><summary>${zahl(gleich.length,'Kategorie','Kategorien')} unverändert</summary><div class="cat-list">${gleich.map(z).join('')}</div></details>`:'');
+}
+const hhAuf=new Set(); // am Handy aufgeklappte Buchungen
 function renderHousehold(){const h=householdData();hhWarmUp();applyOwnAccounts(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';$('#hhFromWrap').hidden=period!=='range';$('#hhToWrap').hidden=period!=='range';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=prev?h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to):[],prevTot=reportTotals(prevTx);
- $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen · ${esc(range.label)}</div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben · ${esc(range.label)}</div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Überschuss / Differenz</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}<div class="hh-kpi"><div class="l">Interne Buchungen (ausgeblendet in Summen)</div><div class="v">${tot.internal}</div><div class="hh-why">Nicht als Einnahmen oder Ausgaben gerechnet</div></div>`;
+ $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen · ${esc(range.label)}</div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben · ${esc(range.label)}</div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Überschuss</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}`;$('#hhIntern').textContent=tot.internal?zahl(tot.internal,'Umbuchung','Umbuchungen')+' zwischen eigenen Konten nicht mitgezählt.':'';
  renderTaxYears();
- {const f=tot.rf,p=[];if(f.applied)p.push(`${eur(f.applied)} Erstattung sind bei den Ausgaben dieses Zeitraums abgezogen.`);if(f.linked)p.push(`${eur(f.linked)} Erstattung sind in diesem Zeitraum eingegangen und bei der verknüpften Ausgabe angerechnet, auch wenn sie in einem anderen Monat liegt.`);if(f.openCount)p.push(`${f.openCount} Erstattung(en) über ${eur(f.open)} sind noch mit keiner Ausgabe verknüpft und mindern die Ausgaben dieses Zeitraums.`);$('#hhRefundInfo').innerHTML=p.length?'<div class="rf-note">↩ '+p.join('<br>')+'</div>':''}
- const cats=Object.entries(tot.by).sort((a,b)=>b[1].expense-a[1].expense||b[1].income-a[1].income),max=Math.max(1,...cats.map(([k,v])=>Math.max(v.income,v.expense)));$('#hhCategoryReport').innerHTML=cats.length?`<div class="scroll"><table><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Buchungen</th><th>Anteil Ausgaben</th><th>Verlauf</th></tr>${cats.map(([k,v])=>{const pct=tot.expense?v.expense/tot.expense*100:0;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="${v.expense>0||!(v.income||v.special||v.taxback)?'expense':'income'}" title="Buchungen dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${v.income?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Einnahmen anzeigen">${eur(v.income)}</button>`:v.special?`<span title="Einmalig, nicht in den Einnahmen enthalten">${eur(v.special)} <small>(Sonder)</small></span>`:v.taxback?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Steuererstattungen anzeigen, nicht in den Einnahmen enthalten">${eur(v.taxback)} <small>(Erstattung)</small></button>`:eur(v.income)}</td><td>${v.expense?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben anzeigen">${eur(v.expense)}</button>`:eur(v.expense)}</td><td>${v.count}</td><td>${pct.toFixed(1).replace('.',',')} %</td><td><div class="hh-bar"><span style="width:${Math.max(0,Math.min(100,v.expense/max*100))}%"></span></div></td></tr>`}).join('')}</table></div>`:'<p class="hint">Für diesen Zeitraum liegen noch keine Buchungen vor.</p>';
+ {const f=tot.rf,p=[];if(f.applied)p.push(`${eur(f.applied)} Erstattung sind bei den Ausgaben dieses Zeitraums abgezogen.`);if(f.linked)p.push(`${eur(f.linked)} Erstattung sind in diesem Zeitraum eingegangen und bei der verknüpften Ausgabe angerechnet, auch wenn sie in einem anderen Monat liegt.`);if(f.openCount)p.push(`${zahl(f.openCount,'Erstattung','Erstattungen')} über ${eur(f.open)} sind noch mit keiner Ausgabe verknüpft und mindern die Ausgaben dieses Zeitraums.`);$('#hhRefundInfo').innerHTML=p.length?'<div class="rf-note">↩ '+p.join('<br>')+'</div>':''}
+ const cats=Object.entries(tot.by).sort((a,b)=>b[1].expense-a[1].expense||b[1].income-a[1].income);$('#hhCategoryReport').innerHTML=cats.length&&MOBILE?catCardsHtml(cats,tot):cats.length?`<div class="scroll"><table><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Buchungen</th><th>Anteil Ausgaben</th><th></th></tr>${cats.map(([k,v])=>{const pct=tot.expense?v.expense/tot.expense*100:0;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="${v.expense>0||!(v.income||v.special||v.taxback)?'expense':'income'}" title="Buchungen dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${v.income?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Einnahmen anzeigen">${eur(v.income)}</button>`:v.special?`<span title="Einmalig, nicht in den Einnahmen enthalten">${eur(v.special)} <small>(Sonder)</small></span>`:v.taxback?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Steuererstattungen anzeigen, nicht in den Einnahmen enthalten">${eur(v.taxback)} <small>(Erstattung)</small></button>`:eur(v.income)}</td><td>${v.expense?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben anzeigen">${eur(v.expense)}</button>`:eur(v.expense)}</td><td>${v.count}</td><td>${pct.toFixed(1).replace('.',',')} %</td><td><div class="hh-bar"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div></td></tr>`}).join('')}</table></div>`:'<p class="hint">Für diesen Zeitraum liegen noch keine Buchungen vor.</p>';
  const compareNames=[...new Set([...Object.keys(tot.by),...Object.keys(prevTot.by)])].sort((a,b)=>a.localeCompare(b,'de'));
- $('#hhCompare').innerHTML=!prev?'<p class="hint">Gesamter vorhandener Datenbestand – für diesen Zeitraum wird kein vorheriger Zeitraum verglichen.</p>':`<div><b>Vergleich mit dem vorherigen Zeitraum</b> (${dateDisplay(prev.from)} bis ${dateDisplay(prev.to)}): Einnahmen ${eur(tot.income-prevTot.income)} Veränderung · Ausgaben ${eur(tot.expense-prevTot.expense)} Veränderung.</div>`+(compareNames.length?`<div class="scroll"><table class="hh-compare-table"><tr><th>Kategorie</th><th>Ausgaben aktuell</th><th>Ausgaben vorher</th><th>Änderung</th><th>Einnahmen aktuell</th><th>Einnahmen vorher</th></tr>${compareNames.map(k=>{const a=tot.by[k]||{income:0,expense:0},b=prevTot.by[k]||{income:0,expense:0},d=a.expense-b.expense;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${eur(a.expense)}</td><td>${eur(b.expense)}</td><td class="${d>0?'down':d<0?'up':''}">${eurS(d)}</td><td>${eur(a.income)}</td><td>${eur(b.income)}</td></tr>`}).join('')}</table></div>`:'');
+ $('#hhCompare').innerHTML=!prev?'<p class="hint">Gesamter vorhandener Datenbestand – für diesen Zeitraum wird kein vorheriger Zeitraum verglichen.</p>':`<details class="fold" data-hh-vergleich${hhVergleichOffen?' open':''}><summary><span>Vergleich mit ${vorher(prev,period)}</span></summary><div><p class="hint">Einnahmen ${eurS(tot.income-prevTot.income)} · Ausgaben ${eurS(tot.expense-prevTot.expense)}</p>`+(compareNames.length&&MOBILE?compareCardsHtml(compareNames,tot.by,prevTot.by):compareNames.length?`<div class="scroll"><table class="hh-compare-table"><tr><th>Kategorie</th><th>Ausgaben aktuell</th><th>Ausgaben vorher</th><th>Änderung</th><th>Einnahmen aktuell</th><th>Einnahmen vorher</th></tr>${compareNames.map(k=>{const a=tot.by[k]||{income:0,expense:0},b=prevTot.by[k]||{income:0,expense:0},d=a.expense-b.expense;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${eur(a.expense)}</td><td>${eur(b.expense)}</td><td class="${d>0?'down':d<0?'up':''}">${eurS(d)}</td><td>${eur(a.income)}</td><td>${eur(b.income)}</td></tr>`}).join('')}</table></div>`:'')+'</div></details>';
 
 
  syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);}
@@ -3234,6 +3333,8 @@ function hhMatchFilters(t){const f=hhF;
  return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit-list]');if(!b)return;const on=b.closest('.sec').classList.toggle('edit-on');b.textContent=on?'Fertig':'Reihenfolge ändern oder löschen'});
 document.addEventListener('click',e=>{const f=e.target.closest('#bHhFilterToggle');if(!f)return;const on=document.documentElement.classList.toggle('hh-filter-open');f.textContent=on?'✕ Filter schließen':'Filter'});
+if(MOBILE)document.addEventListener('click',e=>{const tr=e.target.closest('#hhBody tr[data-hh-row]');if(!tr)return;const b=e.target.closest('[data-hh-mehr]');if(!b&&(e.target.closest('button,select,input,a,label')||String(getSelection())))return;
+ const id=tr.dataset.hhRow,auf=tr.classList.toggle('auf');auf?hhAuf.add(id):hhAuf.delete(id);tr.querySelector('.hh-mehr')?.setAttribute('aria-expanded',auf)});
 const HH_STEP=MOBILE?30:500;let hhShown=HH_STEP,hhShownSig='';
 document.addEventListener('click',e=>{if(!e.target.closest('#bHhMore'))return;const y=window.scrollY,sc=$('#hhBookingScroll');hhShown+=HH_STEP;if(sc)sc.dataset.restoreTop=sc.scrollTop;renderHhBody();window.scrollTo({top:y,left:0,behavior:'instant'})});
 function renderHhBody(){
@@ -3245,18 +3346,18 @@ function renderHhBody(){
   if(sortMode==='amount')cand.sort((a,b)=>absA(b)-absA(a));
   else if(sortMode==='freq'){const cnt=new Map();cand.forEach(t=>{const k=hhGroupKey(t);cnt.set(k,(cnt.get(k)||0)+1)});cand.sort((a,b)=>{const ka=hhGroupKey(a),kb=hhGroupKey(b);return (cnt.get(kb)-cnt.get(ka))||(ka<kb?-1:ka>kb?1:0)||(absA(b)-absA(a))})}
   else cand.sort((a,b)=>b.bookingDate.localeCompare(a.bookingDate));
-  $('#hhCount').textContent=cand.length===h.transactions.length?cand.length+' Buchungen':cand.length+' von '+h.transactions.length+' Buchungen';$('#bHhClearFilter').hidden=!Object.values(hhF).some(Boolean);
+  $('#hhCount').textContent=(cand.length===h.transactions.length?'':cand.length.toLocaleString('de-DE')+' von ')+zahl(h.transactions.length,'Buchung','Buchungen');$('#bHhClearFilter').hidden=!Object.values(hhF).some(Boolean);
   // Version 60: Umbuchungen zählen nicht zu Ein/Aus, außer es sind nur Umbuchungen ausgewählt (z. B. Filter „Intern“)
   {let inc=0,exp=0,intIn=0,intOut=0;const intern=cand.filter(t=>hhCategoryIsInternal(t.category)),own=intern.length<cand.length?intern.length:0;
    for(const t of cand){const a=Number(t.amount)||0;if(own&&hhCategoryIsInternal(t.category)){if(a>=0)intIn+=a;else intOut+=a}else if(a>=0)inc+=a;else exp+=a}const tot=inc+exp,cls=tot>=0?'pos':'neg';
    const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob'),ownText=own===1?'1 Umbuchung':own+' Umbuchungen',
     ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
    sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
-   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${cand.length} Buchungen</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
+   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
-  $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}"${open?' class="hh-open-row"':''}><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select></td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
-  if(hhJump&&hhJump.rec)updateHhJumpBar();
+  $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
+  if(hhJump&&(hhJump.rec||hhJump.suche))updateHhJumpBar();
   renderHhDuplicates();renderWrongIbans();renderReturned();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
@@ -3267,7 +3368,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 
 $('#hhPeriod').onchange=()=>{hhPeriodTouched=true;renderHousehold()};
 $('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
-$('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${stats.applied} Buchung(en) tatsächlich geändert, ${stats.suggested} Vorschlag/Vorschläge zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear','hhFrom','hhTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhApply').onclick=renderHousehold;$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
+$('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${zahl(stats.applied,'Buchung','Buchungen')} tatsächlich geändert, ${zahl(stats.suggested,'Vorschlag','Vorschläge')} zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear','hhFrom','hhTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhApply').onclick=renderHousehold;$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCategory)return;const h=householdData(),tx=h.transactions.find(x=>x.id===t.dataset.hhCategory);if(!tx)return;const previous=tx.category,chosen=t.value;if(previous===chosen)return;
  const wasOpen=previous==='Sonstige'&&chosen!=='Sonstige',rl=tx.matchedRuleId?h.rules.find(r=>r.id===tx.matchedRuleId):null,auto=!wasOpen&&rl&&tx.categorySource==='rule'&&!tx.categoryConfirmed;
  let wantRule=false,changeRule=false;
@@ -3291,18 +3392,18 @@ function renderHhBookChips(){
  const ys=$('#hhBookYear'),ms=$('#hhBookMonth'),yc=$('#hhYearChips'),mc=$('#hhMonthChips');if(!ys||!ms||!yc||!mc)return;
  const years=[...ys.options].map(o=>o.value).filter(Boolean),y=ys.value,m=ms.value;
  const has=new Set(householdData().transactions.filter(t=>!y||String(t.bookingDate||'').slice(0,4)===y).map(t=>String(t.bookingDate||'').slice(5,7)));
- yc.innerHTML=hhChip('year','','Alle',!y)+years.map(v=>hhChip('year',v,v,y===v)).join('');
+ yc.innerHTML=hhChip('year','','Alle',!y)+years.sort().reverse().map(v=>hhChip('year',v,v,y===v)).join('');
  mc.innerHTML=hhChip('month','','Alle',!m)+HH_MONTH_NAMES.map((n,i)=>{const v=String(i+1).padStart(2,'0');return hhChip('month',v,n.slice(0,3),m===v,!has.has(v)&&m!==v)}).join('');
 }
 function renderHhPeriodChips(period){
  const pc=$('#hhPeriodChips');if(!pc)return;
- pc.innerHTML=[['month','Monat'],['year','Jahr'],['range','Freier Zeitraum'],['all','Gesamter Datenbestand']].map(([v,l])=>hhChip('period',v,l,period===v)).join('');
+ pc.innerHTML=[['month','Monat'],['year','Jahr'],['range','Von – bis'],['all','Gesamt']].map(([v,l])=>hhChip('period',v,l,period===v)).join('');
  $('#hhPickRow').hidden=period==='all';$('#hhPickLabel').textContent=period==='month'?'Monat':period==='year'?'Jahr':'Von – bis';
  $('#bHhPrev').hidden=$('#bHhNext').hidden=!(period==='month'||period==='year');$('#bHhApply').hidden=period!=='range';
 }
 function updateHhOpenUi(byDate){
  const b=$('#bHhOpenOnly');if(!b)return;const n=byDate.filter(t=>t.category==='Sonstige').length;
- b.hidden=!n&&hhF.reason!=='open';b.textContent=''+n+' ohne Kategorie'+(hhF.reason==='open'?' · Filter aktiv':'');b.classList.toggle('active',hhF.reason==='open');
+ b.hidden=!n&&hhF.reason!=='open';b.textContent=n.toLocaleString('de-DE')+' ohne Kategorie'+(hhF.reason==='open'?' · Filter aktiv':'');b.classList.toggle('active',hhF.reason==='open');
  b.title='Nur Buchungen ohne Kategorie anzeigen und Lernregeln dafür vorschlagen lassen';
 }
 document.addEventListener('click',e=>{
@@ -3330,7 +3431,7 @@ async function renderStorageDiag(){
  const fmt=v=>{try{return v?new Date(v).toLocaleString('de-DE'):'–'}catch(e){return '–'}};
  el.innerHTML=`<h3>Speicher-Diagnose</h3><div class="scroll"><table><tr><th>Anbindung</th><th>Gespeichert als</th><th>Status</th></tr>${rows.join('')}</table></div><p>Dauerhafter Browserspeicher: <b>${persisted}</b> · Erster Start mit diesen Browserdaten: <b>${fmt(localStorage.getItem('mo-first-run'))}</b> · Vorheriger Start: <b>${fmt(localStorage.getItem('mo-prev-run'))}</b></p><p>Steht nach einem Neustart bei den Anbindungen „nicht gespeichert“, oder ist der erste Start jedes Mal der heutige, dann löscht der Browser die Websitedaten beim Beenden. Das passiert, wenn Edge so eingestellt ist, dass Cookies und andere Websitedaten beim Schließen gelöscht werden (Einstellungen → Datenschutz → Browserdaten löschen → „Wählen Sie aus, was jedes Mal gelöscht werden soll, wenn Sie den Browser schließen“ → „Cookies und andere Websitedaten“ ausschalten). Dabei gehen auch die gespeicherten Datei- und Ordneranbindungen verloren. Mit „Arbeitsordner einbinden“ genügt dann eine Ordnerauswahl pro Start. In InPrivate-Fenstern werden Anbindungen nie gespeichert.</p>`;
 }
-let impTab='fin';
+let impTab='hh';
 function lastImportShort(){const imp=(householdData().imports||[]).at(-1);return imp&&imp.importedAt?'Letzter Import '+dateDisplay(String(imp.importedAt).slice(0,10)):'Noch kein Import'}
 function renderImport(){
  document.querySelectorAll('#impTabs button').forEach(b=>b.classList.toggle('on',b.dataset.imp===impTab));
@@ -3606,12 +3707,12 @@ async function optimizeRules(){
  const html=`<p>${a.rules.length} Regeln geprüft.</p>
  <h4>Redundante Regeln (${a.redundant.length})</h4><p class="hint">Eine allgemeinere Regel mit gleicher Kategorie deckt sie bereits ab.</p>${li(a.redundant,x=>`<li>${rn(x.r)} <span class="hint">(abgedeckt durch „${esc(x.cover.match)}“)</span></li>`)}
  <h4>Regeln ohne Treffer (${a.noHit.length})</h4><p class="hint">Passen auf keine vorhandene Buchung. Für künftige Importe können sie trotzdem sinnvoll sein.</p>${li(a.noHit,x=>`<li>${rn(x)}</li>`)}
- <h4>Widersprüche (${a.conflicts.length})</h4><p class="hint">Zwei Regeln passen auf dieselben Buchungen, aber mit unterschiedlicher Kategorie. Es gilt die genauere Regel.</p>${li(a.conflicts,x=>`<li>${rn(x.a)} gewinnt gegen ${rn(x.b)}: ${x.n} Buchung(en)</li>`,6)}
+ <h4>Widersprüche (${a.conflicts.length})</h4><p class="hint">Zwei Regeln passen auf dieselben Buchungen, aber mit unterschiedlicher Kategorie. Es gilt die genauere Regel.</p>${li(a.conflicts,x=>`<li>${rn(x.a)} gewinnt gegen ${rn(x.b)}: ${zahl(x.n,'Buchung','Buchungen')}</li>`,6)}
  <h4>Doppelte Regeln (${dups})</h4><p class="hint">${dups?'Bitte oben „Doppelte Lernregeln löschen“ verwenden.':'Keine.'}</p>`;
  const ch=[];if(a.redundant.length)ch.push({label:`Redundante löschen (${a.redundant.length})`,val:'red'});if(a.noHit.length)ch.push({label:`Ohne Treffer löschen (${a.noHit.length})`,val:'nohit'});if(a.redundant.length&&a.noHit.length)ch.push({label:'Beides löschen',val:'both',primary:true});ch.push({label:'Schließen',val:'no'});
  const v=await uiPreview('Lernregeln optimieren',html,ch);if(v==='no')return;
  const del=new Set();if(v==='red'||v==='both')a.redundant.forEach(x=>del.add(x.r.id));if(v==='nohit'||v==='both')a.noHit.forEach(x=>del.add(x.id));
- await createSafetyBackup('vor-regeloptimierung',true);h.rules=h.rules.filter(r=>!del.has(r.id));await persist();renderMasterSettings();status(del.size+' Lernregel(n) gelöscht.');
+ await createSafetyBackup('vor-regeloptimierung',true);h.rules=h.rules.filter(r=>!del.has(r.id));await persist();renderMasterSettings();status(zahl(del.size,'Lernregel','Lernregeln')+' gelöscht.');
 }
 document.addEventListener('click',e=>{if(e.target.closest('#bHhRuleOpt'))optimizeRules();const b=e.target.closest('[data-hh-recipient]');if(b)quickRecipientRule(b.dataset.hhRecipient);const dn=e.target.closest('[data-hh-dismiss]');if(dn){const tx=householdData().transactions.find(x=>x.id===dn.dataset.hhDismiss);if(tx){const P=txParties(tx),nm=(Number(tx.amount)||0)<0?P.recipientName:P.senderName;dismissParty(nm||tx.payerName);persist();renderHousehold();status(`„${nm||tx.payerName}“ wird nicht mehr als Regel vorgeschlagen. Rückgängig unter Lernregeln.`)}}if(e.target.closest('#bHhDismissReset')){delete householdData().dismissedParties;persist();renderDismissInfo();renderHousehold();status('Abgelehnte Vorschläge werden wieder angezeigt.')}});
 function ruleImpact(r){
@@ -3648,7 +3749,7 @@ function reachHtml(rule){
  const parts=[`${x.open} ohne Kategorie`];
  if(cat){if(x.other)parts.push(`${x.other} mit anderer Kategorie`);if(x.same)parts.push(`${x.same} bereits „${esc(cat)}“`)}else if(x.other+x.same)parts.push(`${x.other+x.same} mit gesetzter Kategorie`);
  if(x.locked)parts.push(`${x.locked} von dir bestätigt (bleiben unverändert)`);
- return `<p class="hh-reach"><b>Betrifft ${x.total} Buchung(en):</b> ${parts.join(' · ')}</p>`;
+ return `<p class="hh-reach"><b>Betrifft ${zahl(x.total,'Buchung','Buchungen')}:</b> ${parts.join(' · ')}</p>`;
 }
 
 let qrExpanded=false;
@@ -3681,7 +3782,7 @@ function renderAutoRuleProposals(){
  const checkHtml=chk?`<div class="ap-list">${chk.length?chk.map(c=>`<div class="ap-item"><div class="t">${esc(hhFieldLabel(c.r.field))}: ${esc(c.r.match)} → ${esc(c.r.category)}</div><div class="d">${esc(c.why)}</div><div class="b">${c.kind==='stale'?`<button type="button" data-ap-del="${esc(c.r.id)}">Regel löschen</button>`:`<button type="button" data-ap-goto="${esc(c.r.id)}">Regel ansehen</button>`}</div></div>`).join(''):'<div class="ap-more">Alle Regeln sind in Ordnung: keine veralteten, keine oft korrigierten.</div>'}</div>`:'';
  if(!props.length&&!chk){el.innerHTML=`<div class="ap-box"><div class="ap-head"><div><h3>Automatische Regelvorschläge</h3><p class="hint" style="margin:0">Aktuell gibt es keinen Empfänger oder Absender mit mindestens 5 bestätigten, einheitlich kategorisierten Buchungen und offenen Treffern.</p></div><button type="button" id="bApCheck">Regeln prüfen</button></div></div>`;return}
  const shown=apShowAll?props:props.slice(0,5),total=props.reduce((s,x)=>s+x.open,0);
- el.innerHTML=`<div class="ap-box"><div class="ap-head"><div><h3>Automatische Regelvorschläge${props.length?` (${props.length})`:''}</h3><p class="hint" style="margin:0">${props.length?`Diese Empfänger bzw. Absender hast du mindestens 5-mal bestätigt, zu mindestens 90 % in derselben Kategorie. Mit einer Regel würden ${total} offene Buchung(en) zugeordnet.`:'Keine neuen Vorschläge.'}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${props.length>1?'<button type="button" class="p" id="bApAll">Alle annehmen</button>':''}<button type="button" id="bApCheck">Regeln prüfen</button></div></div>${props.length?`<div class="ap-list">${shown.map((p,i)=>`<div class="ap-item"><div class="t">${p.field==='recipientName'?'Empfänger':'Absender'}: ${esc(p.name)} → ${esc(p.category)}</div><div class="d">${p.same} von ${p.n} bestätigten Buchungen in „${esc(p.category)}“ · ${p.open} offene Buchung(en) würden zugeordnet</div><div class="b"><button type="button" class="p" data-ap-ok="${i}">Annehmen</button><button type="button" data-ap-no="${i}">Ablehnen</button></div></div>`).join('')}${props.length>shown.length?`<button type="button" class="qr-more" id="bApMore">… und ${props.length-shown.length} weitere Vorschläge anzeigen ▾</button>`:(apShowAll&&props.length>5?'<button type="button" class="qr-more" id="bApMore">▲ Nur die ersten 5 anzeigen</button>':'')}</div>`:''}${checkHtml}</div>`;
+ el.innerHTML=`<div class="ap-box"><div class="ap-head"><div><h3>Automatische Regelvorschläge${props.length?` (${props.length})`:''}</h3><p class="hint" style="margin:0">${props.length?`Diese Empfänger bzw. Absender hast du mindestens 5-mal bestätigt, zu mindestens 90 % in derselben Kategorie. Mit einer Regel ${total===1?'würde':'würden'} ${zahl(total,'offene Buchung','offene Buchungen')} zugeordnet.`:'Keine neuen Vorschläge.'}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${props.length>1?'<button type="button" class="p" id="bApAll">Alle annehmen</button>':''}<button type="button" id="bApCheck">Regeln prüfen</button></div></div>${props.length?`<div class="ap-list">${shown.map((p,i)=>`<div class="ap-item"><div class="t">${p.field==='recipientName'?'Empfänger':'Absender'}: ${esc(p.name)} → ${esc(p.category)}</div><div class="d">${p.same} von ${p.n} bestätigten Buchungen in „${esc(p.category)}“ · ${zahl(p.open,'offene Buchung','offene Buchungen')} ${p.open===1?'würde':'würden'} zugeordnet</div><div class="b"><button type="button" class="p" data-ap-ok="${i}">Annehmen</button><button type="button" data-ap-no="${i}">Ablehnen</button></div></div>`).join('')}${props.length>shown.length?`<button type="button" class="qr-more" id="bApMore">… und ${props.length-shown.length} weitere Vorschläge anzeigen ▾</button>`:(apShowAll&&props.length>5?'<button type="button" class="qr-more" id="bApMore">▲ Nur die ersten 5 anzeigen</button>':'')}</div>`:''}${checkHtml}</div>`;
  el._props=props;
 }
 function runRuleCheck(){
@@ -3694,9 +3795,9 @@ document.addEventListener('click',async e=>{
  const el=$('#hhAutoProp');if(!el||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return;const h=householdData(),props=el._props||[];
  if(b.id==='bApMore'){apShowAll=!apShowAll;renderAutoRuleProposals();return}
  if(b.id==='bApCheck'){runRuleCheck();renderAutoRuleProposals();return}
- if(b.dataset.apOk!==undefined){const p=(apShowAll?props:props.slice(0,5))[+b.dataset.apOk];if(!p)return;createSafetyBackupThrottled('vor-regelvorschlag');const r=createAutoRule(p);await persist();renderMasterSettings();renderHousehold();status(`Regel „${p.name}“ → ${p.category} gespeichert und angewendet: ${r.applied} Buchung(en) zugeordnet.`);return}
+ if(b.dataset.apOk!==undefined){const p=(apShowAll?props:props.slice(0,5))[+b.dataset.apOk];if(!p)return;createSafetyBackupThrottled('vor-regelvorschlag');const r=createAutoRule(p);await persist();renderMasterSettings();renderHousehold();status(`Regel „${p.name}“ → ${p.category} gespeichert und angewendet: ${zahl(r.applied,'Buchung','Buchungen')} zugeordnet.`);return}
  if(b.dataset.apNo!==undefined){const p=(apShowAll?props:props.slice(0,5))[+b.dataset.apNo];if(!p)return;dismissParty(p.name);await persist();renderMasterSettings();renderHousehold();status(`Vorschlag für „${p.name}“ abgelehnt. Rückgängig mit „Wieder vorschlagen“.`);return}
- if(b.id==='bApAll'){const tot=props.reduce((s,x)=>s+x.open,0);if(!await uiAsk(`${props.length} Regeln anlegen und damit ${tot} offene Buchung(en) zuordnen?`,'Ja, alle annehmen','Nein'))return;createSafetyBackupThrottled('vor-regelvorschlag');let n=0,r0=0;for(const p of props){const r=createAutoRule(p);if(!r.dup){n++;r0+=r.applied}}await persist();renderMasterSettings();renderHousehold();status(`${n} Regeln angelegt, ${r0} Buchung(en) zugeordnet.`);return}
+ if(b.id==='bApAll'){const tot=props.reduce((s,x)=>s+x.open,0);if(!await uiAsk(`${props.length} Regeln anlegen und damit ${zahl(tot,'offene Buchung','offene Buchungen')} zuordnen?`,'Ja, alle annehmen','Nein'))return;createSafetyBackupThrottled('vor-regelvorschlag');let n=0,r0=0;for(const p of props){const r=createAutoRule(p);if(!r.dup){n++;r0+=r.applied}}await persist();renderMasterSettings();renderHousehold();status(`${n} Regeln angelegt, ${zahl(r0,'Buchung','Buchungen')} zugeordnet.`);return}
  if(b.dataset.apDel){const r=h.rules.find(x=>x.id===b.dataset.apDel);if(!r)return;if(!await uiAsk(`Regel „${r.match}“ → ${r.category} löschen?`,'Ja, löschen','Nein'))return;h.rules=h.rules.filter(x=>x.id!==r.id);runRuleCheck();await persist();renderMasterSettings();status('Regel gelöscht.');return}
  if(b.dataset.apGoto){apCheck=null;renderMasterSettings();requestAnimationFrame(()=>{document.querySelector(`[data-rule-row="${CSS.escape(b.dataset.apGoto)}"]`)?.scrollIntoView({block:'center'})});return}
 });
@@ -3704,7 +3805,7 @@ function impactListHtml(imp,rule,max=4){
  const all=imp.out.slice().sort((a,b)=>Math.abs(Number(b.t.amount)||0)-Math.abs(Number(a.t.amount)||0)),n=all.length,rows=qrExpanded?all.slice(0,300):all.slice(0,max);
  if(!n)return '<p class="qr-ok">Es ändert sich keine vorhandene Buchung'+(imp.ids.size?` (${imp.ids.size} passen bereits).`:'.')+'</p>';
  const nm=(s,hit,iban)=>{const n=String(s||'').trim()||'–';return (hit.name?hit.name(n):esc(n))+(hit.iban?` <mark>${esc(iban)}</mark>`:'')};
- return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t),hit=ruleHits(rule,x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName,hit.sender,p.senderIban)} → ${nm(p.recipientName,hit.recipient,p.recipientIban)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${ruleTextHtml(rule,x.t,90)}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${n-max} weitere Buchung(en) anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
+ return `<div class="qr-head">Davon werden geändert: ${n}${imp.ids.size>n?`<span>${imp.ids.size-n} weitere passen bereits</span>`:''}</div><div class="qr-list${qrExpanded?' scroll':''}"><div class="qr-rows">${rows.map(x=>{const p=txParties(x.t),hit=ruleHits(rule,x.t);return `<div class="qr-item"><div class="l1">${dateDisplay(x.t.bookingDate)} · ${nm(p.senderName,hit.sender,p.senderIban)} → ${nm(p.recipientName,hit.recipient,p.recipientIban)}</div><div class="r1">${eur(x.t.amount)}</div><div class="l2">${ruleTextHtml(rule,x.t,90)}</div><div class="r2"><span class="qr-chip">${esc(x.from)}</span> → <span class="qr-chip new">${esc(x.to)}</span></div></div>`}).join('')}</div>${n>max?(qrExpanded?`<button type="button" class="qr-more" data-qr-more>▲ Nur die ersten ${max} anzeigen</button>`:`<button type="button" class="qr-more" data-qr-more>… und ${zahl(n-max,'weitere Buchung','weitere Buchungen')} anzeigen ▾</button>`):''}${qrExpanded&&n>300?'<div class="hint" style="padding:6px 12px">Es werden die 300 betragshöchsten Buchungen gezeigt.</div>':''}</div>`;
 }
 // Version 67 (Wunsch Frank): Regeln werden sofort gespeichert. Gefragt wird nur, wenn schon zugeordnete Buchungen die Kategorie wechseln.
 const impactSwitches=imp=>imp.out.filter(x=>x.from!=='Sonstige');
@@ -3735,14 +3836,15 @@ async function quickRecipientRule(id){
  if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine Regel für „${payer}“ mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;eff=dp}
  else{eff={id:newId('hhr'),...base,field2:'',match2:'',category:cat,exact2:true,enabled:true,source:'manual',priority:100,hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
  createSafetyBackupThrottled('vor-empfaengerregel');const st2=refreshExistingHouseholdAssignments('',eff);persist();renderHousehold();renderMasterSettings();
- status(`Regel „${payer}“ → ${cat} gespeichert. ${st2.applied} Buchung(en) sofort zugeordnet.`);
+ status(`Regel „${payer}“ → ${cat} gespeichert. ${zahl(st2.applied,'Buchung','Buchungen')} sofort zugeordnet.`);
 }
 
 // ===== Version 25: Absprung aus der Auswertung zu den Buchungen =====
 let hhJump=null;
 function updateHhJumpBar(){
- const b=$('#hhJumpBar');if(!b)return;if(hhJump&&hhJump.rec&&!hhF.rec)hhJump=null;if(!hhJump){b.hidden=true;return}
+ const b=$('#hhJumpBar');if(!b)return;if(hhJump&&(hhJump.rec||hhJump.suche)&&!hhF.rec)hhJump=null;if(!hhJump){b.hidden=true;return}
  if(hhJump.rec){hhRecordJumpBar(b);return}
+ if(hhJump.suche){$('#bHhBackAnalysis').textContent='← Zurück zur Suche';$('#bHhRecAll').hidden=true;$('#hhJumpText').textContent=`Suche „${hhJump.suche}“ · ${zahl(hhRecIds.size,'Buchung','Buchungen')}`;b.hidden=false;return}
  $('#bHhBackAnalysis').textContent='← Zurück zur Auswertung';$('#bHhRecAll').hidden=true;
  const per=hhF.from?`Zeitraum ${dateDisplay(hhF.from)} bis ${dateDisplay(hhF.to)}`:(hhJump.label||'');
  $('#hhJumpText').textContent=`Aus der Auswertung: Kategorie „${hhJump.cat}“ · ${hhJump.kind==='income'?'Einnahmen':'Ausgaben'} · ${per}`;b.hidden=false;
@@ -3798,9 +3900,10 @@ document.addEventListener('click',e=>{
  const j=e.target.closest('[data-hh-jump]');if(j){hhJumpFromAnalysis(j.dataset.hhJump,j.dataset.hhKind||'expense');return}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.rec){const {kind,id}=hhJump.rec;hhJumpReset();recSelect(kind,id);showView(kind==='ins'?'vers':'vertr');scrollToRecord(kind,id,true);return}
  if(e.target.closest('#bHhRecAll')&&hhJump&&hhJump.rec){const j=hhJump.rec;j.all=!j.all;hhRecIds=new Set((j.all?j.found.provider:j.found.own).map(t=>t.id));hhF.rec=j.kind+'|'+j.id+'|'+j.all;renderHhBody();return}
+ if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){hhJumpReset();showView('suche');return}
  if(e.target.closest('#bHhBackAnalysis')){hhJumpReset();setHouseholdMainPanel('analysis',true);renderHousehold();window.scrollTo({top:0,left:0,behavior:'instant'});return}
  if(hhJump){
-  if(e.target.closest('[data-hh-chip]')){hhF.from='';hhF.to='';if(!hhJump.rec){hhJump=null;updateHhJumpBar()}}
+  if(e.target.closest('[data-hh-chip]')){hhF.from='';hhF.to='';if(!hhJump.rec&&!hhJump.suche){hhJump=null;updateHhJumpBar()}}
   const tab=e.target.closest('[data-hh-panel]');if(tab&&tab.dataset.hhPanel==='analysis')hhJumpReset();
  }
 },true);
@@ -3822,9 +3925,9 @@ function renderMasterSettings(){
   const visibleField=legacySecond?'combined':(r.field==='purpose'||r.field==='bookingText'?'combined':r.field);
   const displayMatch=legacySecond?[r.match,r.match2].filter(Boolean).join(' · '):r.match;
   const stat=(r.draft?'ENTWURF · ':'')+ruleStatText(r,currentMatches)+(legacySecond?' · ältere Regel mit Zusatzmerkmal; bleibt rückwärtskompatibel':'');
-  return `<div class="master-row rule ${r.draft?'rule-draft':''}${hhRuleEdit&&hhRuleEdit.ruleId===r.id?' rule-focus':''}" data-rule-row="${esc(r.id)}"><label class="rule-enabled" title="Regel aktiv"><input type="checkbox" data-rule="${esc(r.id)}" data-field="enabled" ${r.enabled===false?'':'checked'} ${r.draft?'disabled':''}></label><select data-rule="${esc(r.id)}" data-field="field" ${r.draft?'':' '}>${fieldOpts(visibleField)}</select><input data-rule="${esc(r.id)}" data-field="match" value="${esc(displayMatch)}" placeholder="Erkennungswert" ${legacySecond?'title="Alte Zweifeld-Regel: Der Suchtext wird zur Anzeige zusammengefasst."':''}><select data-rule="${esc(r.id)}" data-field="category"${r.draft&&r.category==='Sonstige'?' class="needs"':''}>${optionList(h.categories.map(c=>c.name),r.category)}</select><select data-rule="${esc(r.id)}" data-field="exact"><option value="false"${r.exact?'':' selected'}>enthält</option><option value="true"${r.exact?' selected':''}>exakt</option></select><button data-rule-del="${esc(r.id)}">${r.draft?'Entwurf verwerfen':'Löschen'}</button><div class="rule-stat" title="${esc(stat)}">${r.hitCount||0} Treffer · ${currentMatches} passend${r.source==='learned'?' · gelernt':''}${r.draft?' · ENTWURF':''}</div></div>`;
+  return `<div class="master-row rule ${r.draft?'rule-draft':''}${hhRuleEdit&&hhRuleEdit.ruleId===r.id?' rule-focus':''}" data-rule-row="${esc(r.id)}"><label class="rule-enabled" title="Regel aktiv"><input type="checkbox" data-rule="${esc(r.id)}" data-field="enabled" ${r.enabled===false?'':'checked'} ${r.draft?'disabled':''}></label><select data-rule="${esc(r.id)}" data-field="field" ${r.draft?'':' '}>${fieldOpts(visibleField)}</select><input data-rule="${esc(r.id)}" data-field="match" value="${esc(displayMatch||'')}" placeholder="Erkennungswert" ${legacySecond?'title="Alte Zweifeld-Regel: Der Suchtext wird zur Anzeige zusammengefasst."':''}><select data-rule="${esc(r.id)}" data-field="category"${r.draft&&r.category==='Sonstige'?' class="needs"':''}>${optionList(h.categories.map(c=>c.name),r.category)}</select><select data-rule="${esc(r.id)}" data-field="exact"><option value="false"${r.exact?'':' selected'}>enthält</option><option value="true"${r.exact?' selected':''}>exakt</option></select><button data-rule-del="${esc(r.id)}">${r.draft?'Entwurf verwerfen':'Löschen'}</button><div class="rule-stat" title="${esc(stat)}">${r.hitCount||0} Treffer · ${currentMatches} passend${r.source==='learned'?' · gelernt':''}${r.draft?' · ENTWURF':''}</div></div>`;
  }).join('')||(h.rules.length?'<p class="hint">Keine Regel passt zur Suche.</p>':'')||'<p class="hint">Noch keine Lernregeln vorhanden. Wähle bei einer Buchung „Lernregel festlegen“ oder lege hier eine Regel manuell an.</p>';
- if(view==='stamm-regeln'){renderDismissInfo();renderAutoRuleProposals();const dl=hhRuleDuplicates(h.rules),dz=$('#hhRuleDupes');if(dz)dz.innerHTML=dl.length?`<div class="hh-prop"><div class="hh-prop-head"><b>${dl.length} doppelte Lernregel(n) gefunden</b><span class="hh-why">Gleiches Merkmal, gleicher Suchwert und gleiche Suchart. Beim Löschen bleibt jeweils die beste Regel erhalten.</span></div><button type="button" class="p" id="bHhDedupe">Doppelte Lernregeln löschen</button></div>`:'';renderHhRuleReturnBar();renderHhRuleEditBar();const q=normText(hhRuleQuery),c=$('#hhRuleSearchCount'),b=$('#bHhRuleSearchClear');if(c)c.textContent=q?filterHhRules(h.rules).length+' von '+h.rules.length+' Regeln':h.rules.length+' Regeln';if(b)b.hidden=!q}
+ if(view==='stamm-regeln'){renderDismissInfo();renderAutoRuleProposals();const dl=hhRuleDuplicates(h.rules),dz=$('#hhRuleDupes');if(dz)dz.innerHTML=dl.length?`<div class="hh-prop"><div class="hh-prop-head"><b>${zahl(dl.length,'doppelte Lernregel','doppelte Lernregeln')} gefunden</b><span class="hh-why">Gleiches Merkmal, gleicher Suchwert und gleiche Suchart. Beim Löschen bleibt jeweils die beste Regel erhalten.</span></div><button type="button" class="p" id="bHhDedupe">Doppelte Lernregeln löschen</button></div>`:'';renderHhRuleReturnBar();renderHhRuleEditBar();const q=normText(hhRuleQuery),c=$('#hhRuleSearchCount'),b=$('#bHhRuleSearchClear');if(c)c.textContent=q?filterHhRules(h.rules).length+' von '+h.rules.length+' Regeln':h.rules.length+' Regeln';if(b)b.hidden=!q}
 }
 
 $('#bAddInsuranceType').onclick=()=>{const v=$('#newInsuranceType').value.trim();if(v&&!itemTypes('ins').includes(v)){st().insuranceTypes=[...itemTypes('ins'),v];$('#newInsuranceType').value='';persist();renderMasterSettings()}};
@@ -3994,7 +4097,7 @@ async function quickRuleDialog(id){
  if(dp){if(dp.category!==cat){if(!await uiAsk(`Es gibt bereits eine gleiche Regel mit der Kategorie „${dp.category}“.\n\nAuf „${cat}“ ändern?`,'Ja, ändern','Nein'))return;dp.category=cat}dp.enabled=true;if(base.priority>(Number(dp.priority)||0))dp.priority=base.priority;eff=dp}
  else{eff={id:newId('hhr'),...base,category:cat,enabled:true,source:'manual',hitCount:0,corrections:0,locked:true,createdAt:new Date().toISOString()};h.rules.push(eff)}
  createSafetyBackupThrottled('vor-lernregel-aus-buchung');const st=refreshExistingHouseholdAssignments('',eff);persist();renderHousehold();renderMasterSettings();
- status(`Lernregel gespeichert und angewendet: ${st.applied} Buchung(en) zugeordnet.`);
+ status(`Lernregel gespeichert und angewendet: ${zahl(st.applied,'Buchung','Buchungen')} zugeordnet.`);
 }
 // ===== Version 47: Lernregel direkt aus der Buchung bearbeiten =====
 let hhRuleEdit=null;
@@ -4040,13 +4143,13 @@ async function returnFromHhRule(applyRule,goNext){
   else{rule.enabled=true;delete rule.draft;rule.locked=true;rule.updatedAt=new Date().toISOString()}
   const stats=refreshExistingHouseholdAssignments('',eff);
   persist().then(ok=>{if(ok===false)status('Achtung: Die Lernregel wurde nur im Browser gespeichert, nicht in der Datei. Bitte Datei prüfen.')});
-  status((dupe?'Regel war bereits vorhanden. ':'Lernregel gespeichert. ')+`${stats.applied} Buchung(en) sofort zugeordnet.`);
+  status((dupe?'Regel war bereits vorhanden. ':'Lernregel gespeichert. ')+`${zahl(stats.applied,'Buchung','Buchungen')} sofort zugeordnet.`);
   if(goNext){const nx=nextOpenTx(state.txId,state.origin);if(nx){await openHhRuleForTransaction(nx.id,'',true);return}status('Lernregel gespeichert. Es gibt keine weiteren offenen Buchungen in der aktuellen Auswahl.')}
  }else if(rule){h.rules=h.rules.filter(x=>x.id!==rule.id);setTimeout(()=>persist(),300)}
  if(state.origin==='rules'){hhRuleReturnState=null;saveHhRuleReturnState();renderMasterSettings();return}
  hhRuleReturnState=null;saveHhRuleReturnState();restoreHhBookings(state);
 }
-document.addEventListener('click',async e=>{if(e.target.closest('#bHhDedupe')){const hh=householdData(),r=dedupeHhRules(hh);await persist();renderMasterSettings();status(r.removed+' doppelte Lernregel(n) gelöscht.'+(r.conflicts?' '+r.conflicts+' Konflikt(e) mit unterschiedlicher Kategorie bleiben zur Prüfung bestehen.':''));return}
+document.addEventListener('click',async e=>{if(e.target.closest('#bHhDedupe')){const hh=householdData(),r=dedupeHhRules(hh);await persist();renderMasterSettings();status(zahl(r.removed,'doppelte Lernregel','doppelte Lernregeln')+' gelöscht.'+(r.conflicts?' '+zahl(r.conflicts,'Konflikt','Konflikte')+' mit unterschiedlicher Kategorie bleiben zur Prüfung bestehen.':''));return}
  const b=e.target.closest('[data-hh-open-rule]');if(b){if(b.closest('#hhBody'))quickRuleDialog(b.dataset.hhOpenRule);else openHhRuleForTransaction(b.dataset.hhOpenRule);return}if(e.target.closest('#bHhRuleSaveNext')){returnFromHhRule(true,true);return}if(e.target.closest('#bHhRuleSaveReturn')){returnFromHhRule(true);return}if(e.target.closest('#bHhRuleCancelReturn')){returnFromHhRule(false);return}
  const cb=e.target.closest('[data-hh-cand]');if(cb&&hhRuleReturnState){const h=householdData(),tx=h.transactions.find(x=>x.id===hhRuleReturnState.txId),rule=h.rules.find(r=>r.id===hhRuleReturnState.draftId),c=tx&&ruleCandidates(tx)[+cb.dataset.hhCand];if(rule&&c){rule.field=c.field;rule.match=c.match;rule.exact=c.exact;rule.priority=rulePriority(tx,c.field,c.exact);delete rule.field2;delete rule.match2;if(rule.category==='Sonstige')rule.category=suggestRuleCategory(tx,c)||'Sonstige';rule.updatedAt=new Date().toISOString();renderHhRuleReturnBar()}}});
 
@@ -4057,9 +4160,9 @@ if(r.draft){persist();renderMasterSettings();renderHousehold()}
 else{(async()=>{const imp=ruleImpact(r),ch=await confirmSwitches(imp,r,'Ja, ändern','Nein, Änderung verwerfen')?'yes':'no';
  if(ch==='no'){Object.keys(r).forEach(k=>delete r[k]);Object.assign(r,before);renderMasterSettings();status('Änderung der Lernregel verworfen.');return}
  let n=0;if(ch==='yes'){n=refreshExistingHouseholdAssignments('',r,imp.ids).applied}
- persist();renderMasterSettings();renderHousehold();status('Lernregel geändert.'+(ch==='yes'?` ${n} Buchung(en) überarbeitet.`:''))})()}
+ persist();renderMasterSettings();renderHousehold();status('Lernregel geändert.'+(ch==='yes'?` ${zahl(n,'Buchung','Buchungen')} überarbeitet.`:''))})()}
 }}});
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.catMove){const h=householdData(),i=h.categories.findIndex(c=>c.id===b.dataset.catMove),j=i+(+b.dataset.delta);if(i>=0&&j>=0&&j<h.categories.length){[h.categories[i],h.categories[j]]=[h.categories[j],h.categories[i]];h.categories.forEach((c,k)=>c.order=k);persist();renderMasterSettings();renderHousehold()}return}if(b.dataset.typeMove){const kind=b.dataset.typeMove,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],i=+b.dataset.index,j=i+(+b.dataset.delta);if(j>=0&&j<list.length){[list[i],list[j]]=[list[j],list[i]];st()[key]=list;persist();renderMasterSettings()}return}if(b.dataset.typeDel){const kind=b.dataset.typeDel,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],v=list[+b.dataset.index];const used=(kind==='ins'?data.insurances:data.contracts).some(x=>x.type===v);if(used){alert('Diese Art wird noch verwendet und kann nicht gelöscht werden.');return}if(confirm(`Art „${v}“ löschen?`)){list.splice(+b.dataset.index,1);st()[key]=list;persist();renderMasterSettings()}return}if(b.dataset.catDel){const h=householdData(),c=h.categories.find(x=>x.id===b.dataset.catDel);if(!c)return;if(c.name==='Sonstige'){alert('Die Kategorie Sonstige bleibt als Auffangkategorie erhalten.');return}if(c.kind==='internal'&&!h.categories.some(x=>x.id!==c.id&&x.kind==='internal')){alert('Mindestens eine Kategorie muss als Intern gekennzeichnet bleiben.');return}const used=h.transactions.some(t=>t.category===c.name)||h.rules.some(r=>r.category===c.name);if(used){if(!confirm(`Die Kategorie wird noch verwendet. Bestehende Buchungen und Regeln werden auf „Sonstige“ umgestellt. Fortfahren?`))return;await createSafetyBackup('vor-kategorienloeschung');h.transactions.forEach(t=>{if(t.category===c.name){t.category='Sonstige';t.categoryReason='Kategorie gelöscht – auf Sonstige umgestellt'}});h.rules.forEach(r=>{if(r.category===c.name)r.category='Sonstige'})}h.categories=h.categories.filter(x=>x.id!==c.id);persist();renderMasterSettings();renderHousehold()}if(b.dataset.ruleDel){const h=householdData();h.rules=h.rules.filter(x=>x.id!==b.dataset.ruleDel);persist();renderMasterSettings();renderHousehold()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.catMove){const h=householdData(),i=h.categories.findIndex(c=>c.id===b.dataset.catMove),j=i+(+b.dataset.delta);if(i>=0&&j>=0&&j<h.categories.length){[h.categories[i],h.categories[j]]=[h.categories[j],h.categories[i]];h.categories.forEach((c,k)=>c.order=k);persist();renderMasterSettings();renderHousehold()}return}if(b.dataset.typeMove){const kind=b.dataset.typeMove,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],i=+b.dataset.index,j=i+(+b.dataset.delta);if(j>=0&&j<list.length){[list[i],list[j]]=[list[j],list[i]];st()[key]=list;persist();renderMasterSettings()}return}if(b.dataset.typeDel){const kind=b.dataset.typeDel,key=kind==='ins'?'insuranceTypes':'contractTypes',list=[...itemTypes(kind)],v=list[+b.dataset.index];const used=(kind==='ins'?data.insurances:data.contracts).some(x=>x.type===v);if(used){alert('Diese Art wird noch verwendet und kann nicht gelöscht werden.');return}if(await ask(`Art „${v}“ löschen?`)){list.splice(+b.dataset.index,1);st()[key]=list;persist();renderMasterSettings()}return}if(b.dataset.catDel){const h=householdData(),c=h.categories.find(x=>x.id===b.dataset.catDel);if(!c)return;if(c.name==='Sonstige'){alert('Die Kategorie Sonstige bleibt als Auffangkategorie erhalten.');return}if(c.kind==='internal'&&!h.categories.some(x=>x.id!==c.id&&x.kind==='internal')){alert('Mindestens eine Kategorie muss als Intern gekennzeichnet bleiben.');return}const used=h.transactions.some(t=>t.category===c.name)||h.rules.some(r=>r.category===c.name);if(used){if(!await ask(`Die Kategorie „${c.name}“ wird noch verwendet. Bestehende Buchungen und Regeln werden auf „Sonstige“ umgestellt.`))return;await createSafetyBackup('vor-kategorienloeschung');h.transactions.forEach(t=>{if(t.category===c.name){t.category='Sonstige';t.categoryReason='Kategorie gelöscht – auf Sonstige umgestellt'}});h.rules.forEach(r=>{if(r.category===c.name)r.category='Sonstige'})}h.categories=h.categories.filter(x=>x.id!==c.id);persist();renderMasterSettings();renderHousehold()}if(b.dataset.ruleDel){const h=householdData();h.rules=h.rules.filter(x=>x.id!==b.dataset.ruleDel);persist();renderMasterSettings();renderHousehold()}});
 // ===== Version 50: Dokumente am Handy =====
 // Handybrowser können sich nicht dauerhaft mit einem OneDrive-Ordner verbinden. Dokumente liegen deshalb im Speicher des Handys
 // (Schlüssel „doc-<id>“), reisen beim „Sichern“ in der JSON-Datei mit und werden am PC in den Dokumentenordner übernommen.
@@ -4081,7 +4184,7 @@ async function addPhoneAttachments(kind,id,files){
  const rec=recUi(kind).arr.find(x=>x.id===id);if(!rec)return;const good=[...files].map(f=>({f,type:docTypeOf(f)})),bad=good.filter(x=>!x.type||x.f.size>12*1048576),ok=good.filter(x=>!bad.includes(x)),neu=[];
  try{for(const {f,type} of ok){const doc={id:newId('doc'),name:f.name||'Dokument',originalName:f.name||'',type,size:f.size,storage:'phone',addedAt:new Date().toISOString()},blob=new Blob([await f.arrayBuffer()],{type});if(window.__MO_DEMO)doc.dataUrl=await blobToDataUrl(blob);else{await phoneDocPut(doc.id,blob);const z=await phoneDocGet(doc.id);if(!z||z.size!==f.size)throw new Error('Der Speicher des Handys ist voll oder gesperrt.')}neu.push(doc)}}
  catch(e){alert('Das Dokument konnte nicht gespeichert werden: '+e.message)}
- if(neu.length){rec.attachments=[...(Array.isArray(rec.attachments)?rec.attachments:[]),...neu];const saved=await persist();renderRecords(kind);if(saved)status(neu.length+' Dokument(e) auf dem Handy gespeichert. '+(DIRECT&&handle?'Sie kommen automatisch mit in deine Datei für den PC.':'Mit „Sichern“ kommen sie in deine Datei für OneDrive und den PC.'))}
+ if(neu.length){rec.attachments=[...(Array.isArray(rec.attachments)?rec.attachments:[]),...neu];const saved=await persist();renderRecords(kind);if(saved)status(zahl(neu.length,'Dokument','Dokumente')+' auf dem Handy gespeichert. '+(DIRECT&&handle?'Sie kommen automatisch mit in deine Datei für den PC.':'Mit „Sichern“ kommen sie in deine Datei für OneDrive und den PC.'))}
  if(bad.length)alert('Nicht übernommen (nur PDF und Bilder bis 12 MB): '+bad.map(x=>x.f.name).join(', '));
 }
 async function phoneDocStates(){if(!MOBILE)return;for(const el of document.querySelectorAll('[data-phone-doc]:not([data-ok])')){el.dataset.ok='1';const doc=allRecordAttachments().find(x=>x.doc.id===el.dataset.phoneDoc)?.doc;if(!doc)continue;const da=!!doc.dataUrl||!!await phoneDocGet(doc.id);el.textContent=(da?'auf diesem Handy':doc.fileName?'in OneDrive':'Datei fehlt')+(da&&doc.fileName?' und in OneDrive':'')}}
@@ -4133,7 +4236,7 @@ async function showPhoneAttachment(kind,id,docId){try{
  const b=$('#bPhoneShare');if(b)b.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')alert('Teilen ist nicht möglich: '+e.message)});
  $('#docPreviewDialog').showModal()}catch(e){alert(e.message)}}
 // Am PC: Dokumente vom Handy mit einem Klick in den Dokumentenordner übernehmen.
-async function takePhoneDocs(){const n=embeddedAttachmentCount();try{const {dir}=await loadSavedDocumentHandles();if(dir)await migrateEmbeddedAttachments();else await chooseDocumentFolder();const rest=embeddedAttachmentCount();if(view==='vers')renderInsurance();if(view==='vertr')renderContracts();updateDocBanner();if(rest<n)status((n-rest)+' Dokument(e) liegen jetzt im Ordner „'+DOC_FOLDER_NAME+'“.')}catch(e){alert('Die Übernahme hat nicht geklappt: '+e.message+' Die Dokumente bleiben in der Datei erhalten.')}}
+async function takePhoneDocs(){const n=embeddedAttachmentCount();try{const {dir}=await loadSavedDocumentHandles();if(dir)await migrateEmbeddedAttachments();else await chooseDocumentFolder();const rest=embeddedAttachmentCount();if(view==='vers')renderInsurance();if(view==='vertr')renderContracts();updateDocBanner();if(rest<n)status(zahl(n-rest,'Dokument','Dokumente')+(n-rest===1?' liegt':' liegen')+' jetzt im Ordner „'+DOC_FOLDER_NAME+'“.')}catch(e){alert('Die Übernahme hat nicht geklappt: '+e.message+' Die Dokumente bleiben in der Datei erhalten.')}}
 
 // Dokumentanhänge liegen getrennt in MyOrganizer_Dokumente neben der JSON-Datei.
 const DOC_FOLDER_NAME='MyOrganizer_Dokumente';
@@ -4145,15 +4248,15 @@ let docAccess='unknown';
 let docBannerHidden=false,docAskTries=0;
 async function refreshDocAccess(force){if(!force&&docAccess==='granted')return docAccess;try{const {dir}=await loadSavedDocumentHandles();if(!dir){docAccess='none';updateDocBanner();return docAccess}docAccess=await dir.queryPermission({mode:'readwrite'})}catch(e){docAccess='none'}updateDocBanner();return docAccess}
 const DOC_BANNER_TXT=document.getElementById('docBannerTxt').textContent;
-function updateDocBanner(){const b=$('#docBanner');if(!b)return;if(MOBILE){b.hidden=true;return}const neu=window.__MO_DEMO?0:embeddedAttachmentCount();$('#docBannerTxt').textContent=neu?''+neu+' Dokument(e) vom Handy sind noch nicht im Dokumentenordner.':DOC_BANNER_TXT;$('#bDocBannerGrant').textContent=neu?'In den Ordner übernehmen':'Zugriff freigeben';if(neu){b.hidden=docBannerHidden;return}b.hidden=!(docAccess==='prompt'&&externalAttachmentCount()>0&&!docBannerHidden)}
+function updateDocBanner(){const b=$('#docBanner');if(!b)return;if(MOBILE){b.hidden=true;return}const neu=window.__MO_DEMO?0:embeddedAttachmentCount();$('#docBannerTxt').textContent=neu?''+zahl(neu,'Dokument','Dokumente')+' vom Handy '+(neu===1?'ist':'sind')+' noch nicht im Dokumentenordner.':DOC_BANNER_TXT;$('#bDocBannerGrant').textContent=neu?'In den Ordner übernehmen':'Zugriff freigeben';if(neu){b.hidden=docBannerHidden;return}b.hidden=!(docAccess==='prompt'&&externalAttachmentCount()>0&&!docBannerHidden)}
 async function loadSavedDocumentHandles(){if(window.__MO_DEMO)return {dir:null,parent:null};try{if(!docDirHandle)docDirHandle=await kvGet('documentDir');if(!docParentDirHandle)docParentDirHandle=await kvGet('documentParentDir')}catch(e){}return {dir:docDirHandle,parent:docParentDirHandle}}
 async function getDocumentFolder(requestPermission=true){const {dir,parent}=await loadSavedDocumentHandles();if(!dir)return null;try{let p=docAccess==='granted'?'granted':await dir.queryPermission({mode:'readwrite'});if(p!=='granted'&&requestPermission){p=await dir.requestPermission({mode:'readwrite'});if(p!=='granted'&&parent){const pp=await parent.requestPermission({mode:'readwrite'});if(pp==='granted')p=await dir.requestPermission({mode:'readwrite'})}}if(docAccess!==p&&(p==='granted'||p==='prompt'||p==='denied')){docAccess=p;updateDocBanner()}return p==='granted'?dir:null}catch(e){return null}}
-async function renderDocStorageInfo(){if(MOBILE){const n=allRecordAttachments().length,b=$('#docStateBadge');b.className='doc-state ok';b.textContent='Dokumente am Handy';$('#docStorageInfo').textContent=(n?n+' Dokument(e) sind mit deinen Einträgen verknüpft. ':'Noch keine Dokumente angehängt. ')+'Der OneDrive-Ordner lässt sich am Handy nicht zuverlässig mit dem Browser verbinden. Deshalb speichert MyOrganizer neue Dokumente auf diesem Handy und gibt sie beim Sichern in deiner Datei mit. Am PC übernimmst du sie mit einem Klick in den OneDrive-Ordner.';phoneDocsMissing().then(m=>{$('#bDocFetch').hidden=!m.length;$('#docCheckResult').textContent=m.length?(m.length===1?'1 Dokument liegt':m.length+' Dokumente liegen')+' bisher nur in OneDrive. Öffne in der Dateiauswahl über das Menü ☰ OneDrive und den Ordner „'+DOC_FOLDER_NAME+'“, halte eine Datei gedrückt und markiere alle. MyOrganizer ordnet sie von selbst zu.':externalAttachmentCount()?'Alle Dokumente sind auf diesem Handy vorhanden, auch ohne Internet.':''});['#bDocDir','#bDocAccess','#bDocCheck','#bDocRename','#bDocMigrate'].forEach(q=>$(q).hidden=true);updateDocBanner();renderDocList();return}
+async function renderDocStorageInfo(){if(MOBILE){const n=allRecordAttachments().length,b=$('#docStateBadge');b.className='doc-state ok';b.textContent='Dokumente am Handy';$('#docStorageInfo').textContent=(n?zahl(n,'Dokument','Dokumente')+(n===1?' ist':' sind')+' mit deinen Einträgen verknüpft. ':'Noch keine Dokumente angehängt. ')+'Der OneDrive-Ordner lässt sich am Handy nicht zuverlässig mit dem Browser verbinden. Deshalb speichert MyOrganizer neue Dokumente auf diesem Handy und gibt sie beim Sichern in deiner Datei mit. Am PC übernimmst du sie mit einem Klick in den OneDrive-Ordner.';phoneDocsMissing().then(m=>{$('#bDocFetch').hidden=!m.length;$('#docCheckResult').textContent=m.length?(m.length===1?'1 Dokument liegt':m.length+' Dokumente liegen')+' bisher nur in OneDrive. Öffne in der Dateiauswahl über das Menü ☰ OneDrive und den Ordner „'+DOC_FOLDER_NAME+'“, halte eine Datei gedrückt und markiere alle. MyOrganizer ordnet sie von selbst zu.':externalAttachmentCount()?'Alle Dokumente sind auf diesem Handy vorhanden, auch ohne Internet.':''});['#bDocDir','#bDocAccess','#bDocCheck','#bDocRename','#bDocMigrate'].forEach(q=>$(q).hidden=true);updateDocBanner();renderDocList();return}
  const {dir}=await loadSavedDocumentHandles();const embedded=embeddedAttachmentCount(),external=externalAttachmentCount();
  let permission='missing';if(dir){try{permission=await dir.queryPermission({mode:'readwrite'});docAccess=permission}catch(e){permission='unknown'}}else docAccess='none';
  const info=$('#docStorageInfo'),badge=$('#docStateBadge');if(!info)return;
- if(dir&&permission==='granted'){badge.className='doc-state ok';badge.textContent='Ordner verbunden';info.textContent=`Zugriff aktiv: ${DOC_FOLDER_NAME} · ${external} Datei(en) im Ordner.`}
- else if(dir){badge.className='doc-state wait';badge.textContent='Freigabe nötig';info.textContent=`Ordner gespeichert: ${DOC_FOLDER_NAME} · ${external} Datei(en). Der Browser benötigt eine kurze Bestätigung. Der Ordner muss nicht neu ausgewählt werden.`}
+ if(dir&&permission==='granted'){badge.className='doc-state ok';badge.textContent='Ordner verbunden';info.textContent=`Zugriff aktiv: ${DOC_FOLDER_NAME} · ${zahl(external,'Datei','Dateien')} im Ordner.`}
+ else if(dir){badge.className='doc-state wait';badge.textContent='Freigabe nötig';info.textContent=`Ordner gespeichert: ${DOC_FOLDER_NAME} · ${zahl(external,'Datei','Dateien')}. Der Browser benötigt eine kurze Bestätigung. Der Ordner muss nicht neu ausgewählt werden.`}
  else{badge.className='doc-state none';badge.textContent='Nicht eingerichtet';info.textContent='Noch kein Dokumentenordner gespeichert. Wähle ihn einmalig aus; MyOrganizer merkt sich den Ordner anschließend.'}
  if(embedded)info.textContent+=` ${embedded} vorhandene(r) Anhang/Anhänge liegt/liegen noch eingebettet in der JSON-Datei und kann/können ausgelagert werden.`;
  $('#bDocMigrate').hidden=!embedded;$('#bDocAccess').hidden=!dir||permission==='granted';$('#bDocDir').textContent=dir?'Anderen Ordner auswählen':'Ordner mit der JSON-Datei auswählen (einmalig)';$('#bDocDir').classList.toggle('p',!dir);$('#bDocCheck').hidden=!external;
@@ -4202,8 +4305,8 @@ async function renameAllDocuments(){
   }else if(!docIsUnified(x,d,d.name||'')){const nn=await uniqueDocName(null,x.kind,x.record,d.originalName||d.name,d.addedAt,taken,d.name);plan.push({x,nn,embedded:true})}
  }
  const missing=plan.filter(p=>p.missing),todo=plan.filter(p=>!p.missing);
- if(!todo.length){if(missing.length)alert(`${missing.length} Dokument(e) wurden im Dokumentenordner nicht gefunden:\n${missing.slice(0,10).map(p=>p.x.doc.name||p.x.doc.fileName).join('\n')}\n\nBitte prüfen, ob der richtige Ordner verbunden ist.`);else status('Alle Dokumente sind einheitlich benannt und im Ordner vorhanden.');return}
- if(!await uiAsk(`${todo.length} Dokument(e) werden abgeglichen und nach dem Schema JJJJ-MM-TT_Anbieter_Art_Dokumenttyp benannt, zum Beispiel 2026-01-15_Allianz_Hausrat_Police.pdf.\n\nDie Dateien im Dokumentenordner werden dabei umbenannt, es werden keine Ordner angelegt. Vorher wird eine Sicherung erstellt.${missing.length?`\n\n${missing.length} Dokument(e) wurden im Ordner nicht gefunden und bleiben unverändert.`:''}`,'Ja, abgleichen','Nein'))return;
+ if(!todo.length){if(missing.length)alert(`${zahl(missing.length,'Dokument','Dokumente')} wurden im Dokumentenordner nicht gefunden:\n${missing.slice(0,10).map(p=>p.x.doc.name||p.x.doc.fileName).join('\n')}\n\nBitte prüfen, ob der richtige Ordner verbunden ist.`);else status('Alle Dokumente sind einheitlich benannt und im Ordner vorhanden.');return}
+ if(!await uiAsk(`${zahl(todo.length,'Dokument','Dokumente')} werden abgeglichen und nach dem Schema JJJJ-MM-TT_Anbieter_Art_Dokumenttyp benannt, zum Beispiel 2026-01-15_Allianz_Hausrat_Police.pdf.\n\nDie Dateien im Dokumentenordner werden dabei umbenannt, es werden keine Ordner angelegt. Vorher wird eine Sicherung erstellt.${missing.length?`\n\n${zahl(missing.length,'Dokument','Dokumente')} wurden im Ordner nicht gefunden und bleiben unverändert.`:''}`,'Ja, abgleichen','Nein'))return;
  await createSafetyBackup('vor-dokumente-abgleich');
  let n=0;const leftover=[],fail=[];
  for(const p of todo){const d=p.x.doc;
@@ -4211,20 +4314,20 @@ async function renameAllDocuments(){
    if(!p.embedded){if(p.cur!==p.nn){const r=await renameDocFile(dir,p.cur,p.nn);if(r.leftover)leftover.push(p.cur)}d.fileName=p.nn}
    d.name=p.nn;n++}catch(e){fail.push(d.name||d.fileName)}}
  await persist();await renderDocStorageInfo();
- status(`${n} Dokument(e) abgeglichen.`+(leftover.length?` Bei ${leftover.length} Datei(en) konnte der alte Name nicht gelöscht werden (OneDrive hält sie evtl. noch fest). Bitte später erneut „abgleichen“ wählen.`:'')+(fail.length?` Nicht möglich: ${fail.join(', ')}.`:''));
+ status(`${zahl(n,'Dokument','Dokumente')} abgeglichen.`+(leftover.length?` Bei ${zahl(leftover.length,'Datei','Dateien')} konnte der alte Name nicht gelöscht werden (OneDrive hält sie evtl. noch fest). Bitte später erneut „abgleichen“ wählen.`:'')+(fail.length?` Nicht möglich: ${fail.join(', ')}.`:''));
 }
 
 // ===== Version 24: Dokumente ohne zusätzliche Kopie anhängen =====
 async function finishAttach(copied,inPlaceN,skipped,leftovers,dir){
- let msg=`${inPlaceN+copied.length} Dokument(e) übernommen`+(inPlaceN?`, ${inPlaceN} davon direkt im Dokumentenordner verknüpft (keine Kopie)`:'')+(copied.length?`, ${copied.length} in den Dokumentenordner kopiert`:'')+'.';
+ let msg=`${zahl(inPlaceN+copied.length,'Dokument','Dokumente')} übernommen`+(inPlaceN?`, ${inPlaceN} davon direkt im Dokumentenordner verknüpft (keine Kopie)`:'')+(copied.length?`, ${copied.length} in den Dokumentenordner kopiert`:'')+'.';
  if(skipped.length)msg+=` Bereits angehängt und übersprungen: ${skipped.join(', ')}.`;
- if(leftovers.length)msg+=` Der alte Dateiname von ${leftovers.length} Datei(en) konnte nicht gelöscht werden.`;
+ if(leftovers.length)msg+=` Der alte Dateiname von ${zahl(leftovers.length,'Datei','Dateien')} konnte nicht gelöscht werden.`;
  if(copied.length){
   const removable=copied.filter(c=>c.handle&&typeof c.handle.remove==='function');
-  if(removable.length&&await uiAsk(`${copied.length} Dokument(e) lagen außerhalb des Dokumentenordners und wurden hineinkopiert.\n\nSoll die Originaldatei an ihrem alten Ort jetzt gelöscht werden, damit keine doppelte Kopie bleibt? Die Datei wurde vorher im Dokumentenordner geprüft.`,'Ja, Original löschen','Nein, behalten')){
+  if(removable.length&&await uiAsk(`${zahl(copied.length,'Dokument','Dokumente')} lagen außerhalb des Dokumentenordners und wurden hineinkopiert.\n\nSoll die Originaldatei an ihrem alten Ort jetzt gelöscht werden, damit keine doppelte Kopie bleibt? Die Datei wurde vorher im Dokumentenordner geprüft.`,'Ja, Original löschen','Nein, behalten')){
    let del=0;
    for(const c of removable){try{const f=await (await dir.getFileHandle(c.fileName)).getFile();if(f.size!==c.size)continue;let p=await c.handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await c.handle.requestPermission({mode:'readwrite'});if(p!=='granted')continue;await c.handle.remove();del++}catch(e){}}
-   msg+=` ${del} Originaldatei(en) gelöscht.`;
+   msg+=` ${zahl(del,'Originaldatei','Originaldateien')} gelöscht.`;
   }else msg+=' Die Originale liegen noch an ihrem alten Ort und können dort gelöscht werden, damit keine doppelten Dateien bleiben.';
  }
  status(msg+' JSON-Datei und Dokumentenordner gemeinsam sichern.');
@@ -4271,7 +4374,7 @@ async function chooseDocumentFolder(){
   await kvSet('documentParentDir',parent);await kvSet('documentDir',dir);
   await migrateEmbeddedAttachments();await refreshDocAccess(true);await renderDocStorageInfo();if(view==='vers')renderInsurance();if(view==='vertr')renderContracts();
   let n=0;try{n=(await listDocDir(dir)).length}catch(e){}
-  status(`${how} ${n} Datei(en) im Ordner. Bitte danach „Dokumente abgleichen und benennen“ wählen.`);
+  status(`${how} ${zahl(n,'Datei','Dateien')} im Ordner. Bitte danach „Dokumente abgleichen und benennen“ wählen.`);
  }catch(e){if(e?.name!=='AbortError')alert('Der Dokumentenordner konnte nicht eingerichtet werden: '+e.message)}
 }
 async function migrateEmbeddedAttachments(){const pending=allRecordAttachments().filter(x=>x.doc.dataUrl&&!x.doc.fileName);if(!pending.length){await renderDocStorageInfo();return}const dir=await getDocumentFolder(true);if(!dir)throw new Error('Kein Zugriff auf den Dokumentenordner.');await createSafetyBackup('vor-dokumenten-auslagerung');const staged=[];for(const item of pending){const doc=item.doc,fileName=await uniqueDocName(dir,item.kind,item.record,doc.name,doc.addedAt),blob=dataUrlBlob(doc.dataUrl);await writeDocumentFile(dir,fileName,blob);doc.originalName=doc.originalName||doc.name;doc.name=fileName;doc.fileName=fileName;doc.storage='folder';doc.storageFolder=DOC_FOLDER_NAME;staged.push(doc)}const saved=await persist();if(!saved){for(const doc of staged){delete doc.fileName;delete doc.storage;delete doc.storageFolder}await persist();throw new Error('Die Referenzen konnten nicht sicher in der JSON-Datei gespeichert werden. Die eingebetteten Originalanhänge bleiben erhalten.')}for(const doc of staged)delete doc.dataUrl;const finalSaved=await persist();if(!finalSaved)status('Die Dokumente wurden ausgelagert, aber die abschließende JSON-Speicherung ist fehlgeschlagen. Bitte Datei erneut öffnen und speichern.');await renderDocStorageInfo();}
@@ -4295,7 +4398,7 @@ $('#bDocCheck').onclick=async()=>{const out=$('#docCheckResult'),items=allRecord
  for(const x of items){const f=await findDocFile(dir,x.doc,names);if(f){ok++;if(f.name!==x.doc.fileName){x.doc.fileName=f.name;relinked++}}else missing.push(x);const c=document.querySelector(`[data-doc-state="${CSS.escape(x.doc.id)}"]`);if(c)c.textContent=f?'vorhanden':'fehlt'}
  if(relinked)await persist();
  const known=new Set(allRecordAttachments().map(x=>x.doc.fileName).filter(Boolean)),orphans=names.filter(n=>!known.has(n));
- out.textContent=(missing.length?`${ok} von ${items.length} Dateien gefunden. Es fehlen: ${missing.map(x=>x.doc.name||x.doc.fileName).join(', ')}.`:`Alle ${items.length} Dateien sind im Dokumentenordner vorhanden.`)+(relinked?` ${relinked} Datei(en) lagen unter einem anderen Namen und wurden neu verknüpft. Mit „Dokumente abgleichen und benennen“ erhalten sie den einheitlichen Namen.`:'')+(orphans.length?` Im Ordner liegen außerdem ${orphans.length} Datei(en), die keinem Dokument zugeordnet sind.`:'');
+ out.textContent=(missing.length?`${ok} von ${items.length} Dateien gefunden. Es fehlen: ${missing.map(x=>x.doc.name||x.doc.fileName).join(', ')}.`:`Alle ${items.length} Dateien sind im Dokumentenordner vorhanden.`)+(relinked?` ${zahl(relinked,'Datei','Dateien')} lagen unter einem anderen Namen und wurden neu verknüpft. Mit „Dokumente abgleichen und benennen“ erhalten sie den einheitlichen Namen.`:'')+(orphans.length?` Im Ordner liegen außerdem ${zahl(orphans.length,'Datei','Dateien')}, die keinem Dokument zugeordnet sind.`:'');
 };
 
 $('#bDocMigrate').onclick=async()=>{try{await migrateEmbeddedAttachments();if(view==='vers')renderInsurance();if(view==='vertr')renderContracts();status('Bestehende Anhänge wurden in den separaten Dokumentenordner ausgelagert.')}catch(e){alert('Die Auslagerung konnte nicht abgeschlossen werden: '+e.message)}};
@@ -4304,8 +4407,8 @@ $('#docPreviewDialog').addEventListener('close',()=>{if(docPreviewUrl){URL.revok
 $('#docPreviewDialog').addEventListener('click',e=>{if(e.target===$('#docPreviewDialog'))$('#docPreviewDialog').close()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');const open=e.target.closest('[data-doc-open]');if(open){e.preventDefault();openAttachment(open.dataset.kind,open.dataset.id,open.dataset.docOpen);return}if(!b)return;if(b.dataset.docChoose){const kind=b.dataset.docChoose;if(MOBILE){document.querySelector(`[data-doc-input="${kind}"][data-id="${CSS.escape(b.dataset.id)}"]`)?.click();return}
  if(docAccess!=='granted'){docAccess==='none'?await chooseDocumentFolder():await requestSavedDocumentAccess();await refreshDocAccess();kind==='ins'?renderInsurance():renderContracts();if(docAccess==='granted')status('Zugriff erteilt. Jetzt „Datei auswählen“ klicken.');return}
- pickDocuments(kind,b.dataset.id);return}if(b.dataset.docPreview){previewAttachment(b.dataset.kind,b.dataset.id,b.dataset.docPreview);return}if(b.dataset.docRemove){const found=findRecordAttachment(b.dataset.kind,b.dataset.id,b.dataset.docRemove);if(MOBILE&&found.rec&&found.doc){if(!confirm(`Anhang „${found.doc.name}“ aus dem Eintrag entfernen? `+(found.doc.fileName?'Die Datei in OneDrive bleibt erhalten.':'Das Dokument wird von diesem Handy gelöscht.')))return;found.rec.attachments=found.rec.attachments.filter(x=>x.id!==b.dataset.docRemove);if(await persist()&&!window.__MO_DEMO)await kvDel(phoneDocKey(b.dataset.docRemove)).catch(()=>{});renderRecords(b.dataset.kind);status('Anhang entfernt.');return}
- if(found.rec&&found.doc&&confirm(`Anhang „${found.doc.name}“ aus dem Eintrag entfernen? Die Datei bleibt als Sicherheitskopie im Dokumentenordner erhalten.`)){await createSafetyBackup('vor-dokumentenentfernung');found.rec.attachments=found.rec.attachments.filter(x=>x.id!==b.dataset.docRemove);await persist();b.dataset.kind==='ins'?renderInsurance():renderContracts();await renderDocStorageInfo();status('Anhangsverknüpfung entfernt. Die Originaldatei bleibt im Dokumentenordner erhalten.')}return}});
+ pickDocuments(kind,b.dataset.id);return}if(b.dataset.docPreview){previewAttachment(b.dataset.kind,b.dataset.id,b.dataset.docPreview);return}if(b.dataset.docRemove){const found=findRecordAttachment(b.dataset.kind,b.dataset.id,b.dataset.docRemove);if(MOBILE&&found.rec&&found.doc){if(!await ask(`Anhang „${found.doc.name}“ aus dem Eintrag entfernen? `+(found.doc.fileName?'Die Datei in OneDrive bleibt erhalten.':'Das Dokument wird von diesem Handy gelöscht.'),'Entfernen'))return;found.rec.attachments=found.rec.attachments.filter(x=>x.id!==b.dataset.docRemove);if(await persist()&&!window.__MO_DEMO)await kvDel(phoneDocKey(b.dataset.docRemove)).catch(()=>{});renderRecords(b.dataset.kind);status('Anhang entfernt.');return}
+ if(found.rec&&found.doc&&await ask(`Anhang „${found.doc.name}“ aus dem Eintrag entfernen? Die Datei bleibt als Sicherheitskopie im Dokumentenordner erhalten.`,'Entfernen')){await createSafetyBackup('vor-dokumentenentfernung');found.rec.attachments=found.rec.attachments.filter(x=>x.id!==b.dataset.docRemove);await persist();b.dataset.kind==='ins'?renderInsurance():renderContracts();await renderDocStorageInfo();status('Anhangsverknüpfung entfernt. Die Originaldatei bleibt im Dokumentenordner erhalten.')}return}});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-doc-input]')){const files=[...(t.files||[])],kind=t.dataset.docInput,id=t.dataset.id;t.value='';if(files.length)addRecordAttachments(kind,id,files)}});
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-doc-drop]');if(z){e.preventDefault();z.classList.add('drag-over')}});
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-doc-drop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('drag-over')});
@@ -4357,11 +4460,13 @@ function computeSuggestions(){
 const suggestionList=kind=>computeSuggestions().filter(s=>s.kind===kind);
 const suggestionCount=kind=>suggestionList(kind).length;
 function sugCard(s){return '<div class="sug-card"><b>'+esc(s.provider)+'</b><span class="m">'+eur(s.last)+' · '+esc(s.frequency)+' · '+s.count+' Buchungen ('+esc(dateDisplay(s.first))+' bis '+esc(dateDisplay(s.lastDate))+')</span><span class="m">Art: '+esc(s.type)+(s.category?' · Kategorie: '+esc(s.category):'')+'</span><div class="bar"><button class="p" data-sug-accept="'+esc(s.key)+'">Übernehmen</button><button data-sug-ignore="'+esc(s.key)+'">Ignorieren</button></div></div>'}
+const sugOpen={ins:false,con:false};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sugFold)sugOpen[d.dataset.sugFold]=d.open},true);
 function renderSuggestions(kind){
   const el=$(kind==='ins'?'#insuranceSuggest':'#contractSuggest');if(!el)return;
   const list=suggestionList(kind),dec=householdData().recordSuggestionDecisions||{},ign=Object.keys(dec).filter(k=>dec[k]==='ignored'&&k.startsWith(kind+'|')).length;
   if(!list.length&&!ign){el.innerHTML='';return}
-  el.innerHTML='<div class="sec sug"><div class="top" style="margin-bottom:4px"><h3>Vorschläge aus dem Haushaltsbuch'+(list.length?' ('+list.length+')':'')+'</h3>'+(ign?'<button data-sug-reset="'+kind+'">'+ign+' ignorierte wieder anzeigen</button>':'')+'</div>'+(list.length?'<p class="hint">Diese regelmäßigen Abbuchungen sehen nach '+(kind==='ins'?'Versicherungen':'Verträgen')+' aus und fehlen noch in der Liste. „Ignorieren“ blendet einen Vorschlag dauerhaft aus.</p><div class="sug-list">'+list.map(sugCard).join('')+'</div>':'<p class="hint">Keine offenen Vorschläge.</p>')+'</div>';
+  el.innerHTML='<details class="fold sug-fold" data-sug-fold="'+kind+'"'+(sugOpen[kind]?' open':'')+'><summary><span>'+(list.length?zahl(list.length,'Vorschlag','Vorschläge')+' aus dem Haushaltsbuch':'Vorschläge aus dem Haushaltsbuch')+'</span></summary><div class="sec sug">'+(ign?'<button data-sug-reset="'+kind+'">'+zahl(ign,'ignorierten','ignorierte')+' wieder anzeigen</button>':'')+(list.length?'<p class="hint">Diese regelmäßigen Abbuchungen sehen nach '+(kind==='ins'?'Versicherungen':'Verträgen')+' aus und fehlen noch in der Liste. „Ignorieren“ blendet einen Vorschlag dauerhaft aus.</p><div class="sug-list">'+list.map(sugCard).join('')+'</div>':'<p class="hint">Keine offenen Vorschläge.</p>')+'</div></details>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sugAccept){const s=computeSuggestions().find(x=>x.key===b.dataset.sugAccept);if(!s)return;const cfg=s.kind==='ins'?INS_CFG:CON_CFG;const rec={id:newId(s.kind),type:s.type,frequency:s.frequency,name:'',[cfg.main]:s.provider,[cfg.num]:s.ref||'',[cfg.cost]:s.amount,noticePeriod:3,noticeDateManual:false,note:'Aus dem Haushaltsbuch übernommen ('+s.count+' Buchungen, zuletzt '+dateDisplay(s.lastDate)+'). Bitte Vertragsende und Kündigungsfrist ergänzen.'};(s.kind==='ins'?(data.insurances=data.insurances||[]):(data.contracts=data.contracts||[])).push(rec);householdData().recordSuggestionDecisions[s.key]='accepted';if(s.kind==='ins')selectedIns=rec.id;else selectedCon=rec.id;persist();showRecord(s.kind,rec.id);status('Übernommen: '+s.provider+'. Bitte Vertragsende und Kündigungsfrist ergänzen.');return}
@@ -4414,10 +4519,14 @@ function renderHome(){
   let loan='';try{if(data.loan&&data.loan.originationDate&&((data.loan.history||[]).length||+data.loan.principal>0))loan=eur0(calculateLoanSchedule(loanData()).currentBalance)}catch(e){}
   const fr=openActionCount(data.insurances)+openActionCount(data.contracts),sug=suggestionCount('ins')+suggestionCount('con');
   const insY=(data.insurances||[]).reduce((a,x)=>a+(+x.contribution||0)*(FREQ_YEAR[x.frequency]||0),0);
-  const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:data.accounts.length+' Konten / Depots'},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:hb.transactions.length+' Buchungen'},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
-  $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+((fr||sug)?'<div class="alertbox">'+(fr?openNoticesHtml():'')+(suggestionCount('ins')?'<button data-v="vers">'+suggestionCount('ins')+' Versicherungs-Vorschlag/-Vorschläge</button>':'')+(suggestionCount('con')?'<button data-v="vertr">'+suggestionCount('con')+' Vertrags-Vorschlag/-Vorschläge</button>':'')+'</div>':'')+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
+  const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:zahl(data.accounts.length,'Konto oder Depot','Konten und Depots')},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:zahl(hb.transactions.length,'Buchung','Buchungen')},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
+  const offen=openBookingCount(),conY=(data.contracts||[]).reduce((a,x)=>a+(+x.cost||0)*(FREQ_YEAR[x.frequency]||0),0);if(conY)tiles[3].n=eur0(conY)+' jährlich';
+  const zeile=(sym,titel,text,attr)=>`<button type="button" class="todo-row" ${attr}>${ico(sym)}<span><b>${titel}</b><small>${text}</small></span></button>`;
+  const todo=fr||sug||offen?'<div class="sec alertbox todo"><h2>Zu erledigen</h2>'+(fr?openNoticesHtml():'')+(offen?zeile('hh',zahl(offen,'Buchung','Buchungen')+' ohne Kategorie','Gesammelt zuordnen','data-todo="offen"'):'')+['ins','con'].map(k=>{const n=suggestionCount(k);return n?zeile(k,zahl(n,'Vorschlag','Vorschläge')+' für '+(k==='ins'?'Versicherungen':'Verträge'),'Regelmäßige Abbuchungen, die noch fehlen','data-todo="'+k+'"'):''}).join('')+'</div>':'';
+  $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+todo+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
 }
-document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
+document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const o=e.target.closest('[data-todo]');if(o){const k=o.dataset.todo;if(k==='offen'){hhJumpReset();setHouseholdMainPanel('bookings');showView('haushalt');const p=$('#hhAssignPanel');if(p.hidden)$('#bHhAssign').click();else renderAssign();p.scrollIntoView({block:'start',behavior:'instant'})}else{sugOpen[k]=true;showView(k==='ins'?'vers':'vertr');$(k==='ins'?'#insuranceSuggest':'#contractSuggest').scrollIntoView({block:'start',behavior:'instant'})}return}
+ const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
 // Navigation
 let prof='eltern';
 function modOf(){return 'app'}
@@ -4427,14 +4536,14 @@ const HUB_PARENT={'stamm-bereiche':'hub-stamm','stamm-konten':'hub-stamm','stamm
 function hubTileList(h){
   if(h==='hub-stamm'){const hb=householdData(),openN=openBookingCount();return [
     {g:'Finanzen',v:'stamm-bereiche',t:'Bereiche',d:'Finanzen trennen, zum Beispiel Haushalt und Kinder',n:data.profiles.length+(data.profiles.length===1?' Bereich':' Bereiche')},
-    {g:'Finanzen',v:'stamm-konten',t:'Konten',d:'Bank, Inhaber, IBAN, Art und Reihenfolge',n:data.accounts.filter(a=>a.type!=='Depot').length+' Konten'},
-    {g:'Finanzen',v:'stamm-depots',t:'Depots',d:'Wertpapierdepots',n:data.accounts.filter(a=>a.type==='Depot').length+' Depots'},
+    {g:'Finanzen',v:'stamm-konten',t:'Konten',d:'Bank, Inhaber, IBAN, Art und Reihenfolge',n:zahl(data.accounts.filter(a=>a.type!=='Depot').length,'Konto','Konten')},
+    {g:'Finanzen',v:'stamm-depots',t:'Depots',d:'Wertpapierdepots',n:zahl(data.accounts.filter(a=>a.type==='Depot').length,'Depot','Depots')},
     {g:'Haushaltsbuch',v:'stamm-kategorien',t:'Haushaltsbuch-Kategorien',d:'Arten, Typ und Reihenfolge',n:hb.categories.length+' Kategorien'},
-    {g:'Haushaltsbuch',v:'stamm-regeln',t:'Lernregeln',d:'Automatische Zuordnung von Buchungen',n:hb.rules.length+' Regeln'+(openN?' · '+openN+' Buchung(en) ohne Kategorie':'')},
+    {g:'Haushaltsbuch',v:'stamm-regeln',t:'Lernregeln',d:'Automatische Zuordnung von Buchungen',n:hb.rules.length+' Regeln'+(openN?' · '+zahl(openN,'Buchung','Buchungen')+' ohne Kategorie':'')},
     {g:'Versicherungen und Verträge',v:'stamm-arten',t:'Versicherungs- und Vertragsarten',d:'Auswahllisten mit änderbarer Reihenfolge',n:itemTypes('ins').length+' + '+itemTypes('con').length+' Arten'}]}
   if(h==='hub-set')return [
-    {g:'Daten und Sicherung',v:'set-backup',t:'Datei und Sicherung',d:'JSON-Datei, Sicherungsordner, Wiederherstellung',n:handle?handle.name:'Keine Datei verbunden'},
-    {g:'Daten und Sicherung',v:'set-docs',t:'Dokumentenablage',d:'Ordner für Anhänge zu Versicherungen und Verträgen',n:externalAttachmentCount()+' Dokumente'},
+    {g:'Daten und Sicherung',v:'set-backup',t:'Datei und Sicherung',d:'JSON-Datei, Sicherungsordner, Wiederherstellung',n:fileState().t},
+    {g:'Daten und Sicherung',v:'set-docs',t:'Dokumentenablage',d:'Ordner für Anhänge zu Versicherungen und Verträgen',n:zahl(allRecordAttachments().length,'Dokument','Dokumente')},
     {g:'Daten und Sicherung',v:'import',t:'Import',d:'Kontoauszüge und Kontostände einlesen',n:lastImportShort()}];
   const out=[];data.profiles.forEach(p=>{out.push({v:'staende@'+p.id,t:p.name+': Kontostände',d:'Monatliche Stände eintragen und vergleichen',n:profAccs(p.id).length+' Konten / Depots'});});return out;
 }
@@ -4548,6 +4657,7 @@ function buildTree(){
   const fin=[];data.profiles.forEach(p=>{fin.push({v:'staende@'+p.id,label:'Kontostände – '+p.name});});
   return [
    {v:'home',label:'Start'},
+   {v:'suche',label:'Suche'},
    {key:'fin',label:'Finanzen',kids:fin},
    {v:'darlehen',label:'Darlehen'},
    {v:'vers',label:'Versicherungen'},
@@ -4557,7 +4667,7 @@ function buildTree(){
    {key:'set',label:'Einstellungen',kids:[{v:'set-backup',label:'Datei und Sicherung'},{v:'set-docs',label:'Dokumentenablage'},{v:'import',label:'Import'}]}
   ];
 }
-const TITLES={'home':'Start','import':'Import','haushalt':'Haushaltsbuch','kinder-kapital':'Zustehendes Kapital','vers':'Versicherungen','vertr':'Verträge','stamm-bereiche':'Bereiche','stamm-konten':'Konten','stamm-depots':'Depots','stamm-kategorien':'Haushaltsbuch-Kategorien','stamm-regeln':'Lernregeln','stamm-arten':'Versicherungs- und Vertragsarten','set-backup':'Datei und Sicherung','set-docs':'Dokumentenablage','hub-fin':'Finanzen','hub-stamm':'Stammdaten','hub-set':'Einstellungen','darlehen':'Darlehen'};
+const TITLES={'home':'Start','suche':'Suche','import':'Import','haushalt':'Haushaltsbuch','kinder-kapital':'Zustehendes Kapital','vers':'Versicherungen','vertr':'Verträge','stamm-bereiche':'Bereiche','stamm-konten':'Konten','stamm-depots':'Depots','stamm-kategorien':'Haushaltsbuch-Kategorien','stamm-regeln':'Lernregeln','stamm-arten':'Versicherungs- und Vertragsarten','set-backup':'Datei und Sicherung','set-docs':'Dokumentenablage','hub-fin':'Finanzen','hub-stamm':'Stammdaten','hub-set':'Einstellungen','darlehen':'Darlehen'};
 let closed=new Set(['fin','stamm','set']); // Beim Start bleiben alle Modulgruppen geschlossen.
 function saveClosed(){try{localStorage.setItem('myorganizer-nav-closed',JSON.stringify([...closed]))}catch(e){}}
 let view='home';
@@ -4569,7 +4679,7 @@ function navHtml(nodes,depth){
     const pad=' style="padding-left:'+(10+depth*16)+'px"',icon='<span class="nav-symbol" aria-hidden="true">'+navIcon(n)+'</span>';
     if(n.kids){const key=n.key,o=!closed.has(key);
       const hub=HUB_OF_GROUP[key];return '<button class="grp'+(hub&&view===hub?' on':'')+'" data-mod="'+modOf(key)+'" data-grp="'+esc(key)+'"'+(hub?' data-hub="'+hub+'"':'')+' aria-expanded="'+o+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span></span><span data-toggle="'+esc(key)+'" title="Auf- oder zuklappen">'+(o?'▾':'▸')+'</span></button>'+(o?navHtml(n.kids,depth+1):'');}
-    const dot='';const oc=(n.v==='stamm-regeln'||n.v==='haushalt')?openBookingCount():0,openB=oc?'<i class="navcount navopen" title="'+oc+' Buchung(en) ohne Kategorie">'+oc+'</i>':'';const sc=n.v==='vers'?suggestionCount('ins'):(n.v==='vertr'?suggestionCount('con'):0),sugB=sc?'<i class="navsug" title="'+sc+' Vorschläge aus dem Haushaltsbuch">'+sc+'</i>':'';const cnt=n.v==='vers'?openActionCount(data.insurances):(n.v==='vertr'?openActionCount(data.contracts):0);const badge=cnt?'<i class="navcount" title="'+cnt+' Kündigungsfrist(en) beachten">'+cnt+'</i>':'';return '<button class="'+(depth?'kid':'grp')+(n.v===view.replace(/^kinder@/,'staende@')?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+badge+sugB+openB+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
+    const dot='';const oc=(n.v==='stamm-regeln'||n.v==='haushalt')?openBookingCount():0,openB=oc?'<i class="navcount navopen" title="'+zahl(oc,'Buchung','Buchungen')+' ohne Kategorie">'+oc+'</i>':'';const sc=n.v==='vers'?suggestionCount('ins'):(n.v==='vertr'?suggestionCount('con'):0),sugB=sc?'<i class="navsug" title="'+sc+' Vorschläge aus dem Haushaltsbuch">'+sc+'</i>':'';const cnt=n.v==='vers'?openActionCount(data.insurances):(n.v==='vertr'?openActionCount(data.contracts):0);const badge=cnt?'<i class="navcount" title="'+zahl(cnt,'Kündigungsfrist','Kündigungsfristen')+' beachten">'+cnt+'</i>':'';return '<button class="'+(depth?'kid':'grp')+(n.v===view.replace(/^kinder@/,'staende@')?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+badge+sugB+openB+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
   }).join('');
 }
 function groupKeys(nodes,out){out=out||[];nodes.forEach(n=>{if(n.kids){out.push(n.key);groupKeys(n.kids,out)}});return out}
@@ -4603,7 +4713,7 @@ function showView(v){
   $('#kidLink').hidden=!pid||pid==='eltern';
   updTitle();renderNav();applyNav();renderCrumb(v);if(v.startsWith('hub-'))renderHub(v);
   if(pid){if(v.startsWith('kinder@'))renderKids(pid);else render();}
-  if(v==='set-backup')backupInfo();if(v==='set-docs')renderDocStorageInfo();if(v==='import')renderImport();if(v==='set-backup'){renderSafetyList();renderFileHandleInfo();renderStorageDiag()}if(v==='darlehen')renderLoan();if(v==='vers'){renderInsurance();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vers')renderInsurance()})}if(v==='vertr'){renderContracts();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vertr')renderContracts()})}if(v==='home')renderHome();if(v==='haushalt'){setHouseholdMainPanel(hhMainPanel,false);renderHousehold()}if(v.startsWith('stamm-'))renderMasterSettings();
+  if(v==='set-backup')backupInfo();if(v==='set-docs')renderDocStorageInfo();if(v==='import')renderImport();if(v==='set-backup'){renderSafetyList();renderFileHandleInfo();renderStorageDiag()}if(v==='darlehen')renderLoan();if(v==='vers'){renderInsurance();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vers')renderInsurance()})}if(v==='vertr'){renderContracts();const was=docAccess;refreshDocAccess().then(()=>{if(docAccess!==was&&view==='vertr')renderContracts()})}if(v==='home')renderHome();if(v==='suche')renderSuche(true);if(v==='haushalt'){setHouseholdMainPanel(hhMainPanel,false);renderHousehold()}if(v.startsWith('stamm-'))renderMasterSettings();
   if(prevView!==v)window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 
@@ -4861,8 +4971,8 @@ if(MOBILE)(()=>{
   function schalten(tr,auf){tr.classList.toggle('mc-open',auf);const t=tr.querySelector('.mc-t')||tr.cells[0];t.setAttribute('aria-expanded',auf);offen.set(tr.dataset.mcKey,auf)}
   function bedienbar(td,auf){td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-expanded',auf)}
   function jahre(t){ // Tilgungsplan nach Jahren gruppieren, nur das laufende Jahr ist offen
-    const g=new Map();[...t.tBodies[0].rows].forEach(r=>{const y=r.cells[1].textContent.trim().slice(0,4);if(!g.has(y))g.set(y,[]);g.get(y).push(r)});
-    const jetzt=(t.querySelector('#loanCurrentRow')?.cells[1].textContent.trim()||[...g.keys()][0]).slice(0,4);
+    const g=new Map();[...t.tBodies[0].rows].forEach(r=>{const y=(r.cells[1].textContent.match(/\d{4}/)||[''])[0];if(!g.has(y))g.set(y,[]);g.get(y).push(r)});
+    const jetzt=(t.querySelector('#loanCurrentRow')?.cells[1].textContent.match(/\d{4}/)||[[...g.keys()][0]])[0];
     g.forEach((rows,y)=>{
       const k='loan|'+y,auf=offen.has(k)?offen.get(k):y===jetzt,h=document.createElement('tr');h.className='ly mc-done';
       const marke=[rows.some(r=>r.classList.contains('loan-current'))?'aktuell':'',rows.some(r=>r.classList.contains('loan-tenyear'))?'10-Jahres-Marke':'',rows.some(r=>r.classList.contains('loan-end'))?'Ende der Zinsbindung':''].filter(Boolean).join(' · ');
@@ -4928,6 +5038,93 @@ if(MOBILE)(()=>{
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mc-t[role=button],.mc-ops>th[role=button]')){e.preventDefault();klick(e)}});
   new MutationObserver(alle).observe(document.body,{childList:true,subtree:true});alle();
 })();
+
+// ===== Version 83: Suche über alle Bereiche =====
+let suche='',sucheT=null;
+const sucheHay=new WeakMap();
+function sucheText(t){let h=sucheHay.get(t);if(h===undefined){h=normText([t.payerName,t.purpose,t.bookingText,t.accountName,t.mandateReference,t.creditorId].join(' '))+' '+String(t.payerIban||'').replace(/\s/g,'').toLowerCase();sucheHay.set(t,h)}return h}
+function sucheWorte(q){
+ const iban=q.replace(/\s/g,'');if(/^[a-z]{2}\d{2}[a-z0-9]{4,}$/i.test(iban))return [{n:iban.toLowerCase()}];
+ return q.trim().split(/\s+/).filter(w=>w!=='€').map(w=>{const z=w.replace(/€$/,''),m=/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(z);return {n:normText(w),raw:w,betrag:m?Math.abs(parse(z)):null,cent:z.includes(','),datum:/\d\./.test(w)}}).filter(w=>w.n);
+}
+const sucheTreffer=(hay,ws)=>ws.every(w=>hay.includes(w.n));
+function sucheBuchungen(ws){
+ return householdData().transactions.filter(t=>{const h=sucheText(t),a=Math.abs(Number(t.amount)||0),c=normText(t.category||'');
+  return ws.every(w=>h.includes(w.n)||c.includes(w.n)||(w.betrag!=null&&(w.cent?Math.abs(a-w.betrag)<.005:Math.floor(a+.001)===w.betrag))||(w.datum&&dateDisplay(t.bookingDate).includes(w.raw)))})
+  .sort((a,b)=>String(b.bookingDate).localeCompare(String(a.bookingDate)));
+}
+let sucheIds=[];
+function renderSuche(neu){
+ const f=$('#sucheFeld'),el=$('#sucheErgebnis');if(neu){f.value=suche;if(!MOBILE)f.focus()}
+ const ws=sucheWorte(suche);if(!ws.length||suche.trim().length<2){sucheIds=[];el.innerHTML='<p class="hint">Durchsucht Buchungen, Versicherungen, Verträge, Konten und Dokumente. Beispiele: „Rewe“, „39,99“ oder „Telekom 11.2026“.</p>';return}
+ const zeile=(sym,titel,klein,attr,rechts='')=>`<button type="button" class="todo-row" ${attr}>${ico(sym)}<span><b>${titel}</b><small>${klein}</small></span>${rechts}</button>`;
+ const gruppe=(titel,l)=>l.length?`<h3>${titel}</h3><div class="such-liste">${l.join('')}</div>`:'';
+ const tx=sucheBuchungen(ws);sucheIds=tx.map(t=>t.id);
+ const rec=kind=>(recUi(kind).arr||[]).filter(x=>{const c=recUi(kind).cfg;return sucheTreffer(normText([x.name,x[c.main],x[c.num],x.type,x.note,x.url,...(x.attachments||[]).map(d=>d.name)].join(' ')),ws)}).map(x=>{const c=recUi(kind).cfg;return zeile(kind,esc(x.name||x[c.main]||'Eintrag'),esc([x.name?x[c.main]:'',x.type].filter(Boolean).join(' · ')),`data-such-rec="${kind}" data-id="${esc(x.id)}"`,`<em>${eur(+x[c.cost]||0)}</em>`)});
+ const konten=data.accounts.filter(a=>sucheTreffer(normText([a.name,a.bank,a.owner,a.type].join(' '))+' '+[a.iban,a.depotNumber].join(' ').replace(/\s/g,'').toLowerCase(),ws)).map(a=>zeile(a.type==='Depot'?'depot':'bank',esc(a.name),esc([a.bank,a.owner,a.type].filter(Boolean).join(' · ')),`data-such-konto="${esc(a.id)}"`));
+ const seiten=Object.entries(TITLES).filter(([v,t])=>v!=='suche'&&v!=='kinder-kapital'&&sucheTreffer(normText(t),ws)).map(([v,t])=>zeile(ICON_OF[v]||'list',esc(t),'Bereich öffnen',`data-such-view="${v}"`));
+ const teile=gruppe('Bereiche',seiten)+gruppe('Versicherungen',rec('ins'))+gruppe('Verträge',rec('con'))+gruppe('Konten und Depots',konten)
+  +gruppe(zahl(tx.length,'Buchung','Buchungen'),tx.slice(0,20).map(t=>zeile('hh',esc(t.payerName||t.bookingText||'Buchung'),dateDisplay(t.bookingDate)+' · '+esc(t.category||''),`data-such-tx="${esc(t.id)}"`,`<em class="${t.amount<0?'down':'up'}">${eur(t.amount)}</em>`)))
+  +(tx.length>1?`<button type="button" class="p such-alle" data-such-alle>${tx.length>20?'Alle '+zahl(tx.length,'Buchung','Buchungen'):'Diese Buchungen'} mit Summe anzeigen</button>`:'');
+ el.innerHTML=teile||'<p class="hint">Nichts gefunden. Versuche es mit einem kürzeren Begriff.</p>';
+}
+$('#sucheFeld').addEventListener('input',e=>{suche=e.target.value;clearTimeout(sucheT);sucheT=setTimeout(()=>renderSuche(),160)});
+$('#sucheFeld').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(sucheT);renderSuche();if(MOBILE)e.target.blur()}});
+function sucheZeigen(ids){
+ hhJumpReset();hhRecIds=new Set(ids);hhF.rec='suche';hhJump={suche:suche.trim()};if(ids.length===1)hhAuf.add(ids[0]);
+ hhBookPeriodTouched=true;setHouseholdMainPanel('bookings');showView('haushalt');$('#hhBookYear').value='';$('#hhBookMonth').value='';renderHousehold();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-such-view],[data-such-rec],[data-such-konto],[data-such-tx],[data-such-alle]');if(!b)return;const d=b.dataset;
+ if(d.suchView)showView(d.suchView);
+ else if(d.suchRec){showView(d.suchRec==='ins'?'vers':'vertr');showRecord(d.suchRec,d.id,true)}
+ else if(d.suchKonto){const a=data.accounts.find(x=>x.id===d.suchKonto);if(!a)return;accOpen.add(a.id);['#fText','#fOwner','#fGroup'].forEach(x=>$(x).value='');renderAccList();showView(a.type==='Depot'?'stamm-depots':'stamm-konten');document.querySelector(`[data-view="${view}"] [data-row="${CSS.escape(a.id)}"]`)?.scrollIntoView({block:'center',behavior:'instant'})}
+ else sucheZeigen(d.suchTx?[d.suchTx]:sucheIds);
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'&&!document.querySelector('.uiask-back')){e.preventDefault();showView('suche')}});
+
+// ===== Version 83: Leiste unten am Handy =====
+const TABS=[['home','Start','home'],['hub-fin','Finanzen','fin'],['haushalt','Haushaltsbuch','hh'],['suche','Suche','search']];
+const tabOf=v=>v.includes('@')?'hub-fin':v==='stamm-regeln'?'haushalt':v;
+function renderTabs(){if(!MOBILE)return;const an=tabOf(view);document.querySelectorAll('#tabBar button').forEach(b=>{const x=b.dataset.tab===an;b.classList.toggle('on',x);if(x)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+if(MOBILE){
+ const bar=$('#tabBar');bar.hidden=false;bar.innerHTML=TABS.map(([v,t,i])=>`<button type="button" data-tab="${v}">${ico(i)}<span>${t}</span></button>`).join('');
+ bar.onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(view===b.dataset.tab)window.scrollTo({top:0,behavior:'smooth'});else showView(b.dataset.tab);if(b.dataset.tab==='suche')$('#sucheFeld').focus()};
+ // Selten gebrauchte Einstellungen der Kontostände stehen am Handy eingeklappt
+ const d=document.createElement('details');d.className='fold';d.innerHTML='<summary>Ansicht ändern</summary><div class="bar"></div>';const sort=$('#monthOrder');sort.closest('.bar').after(d);d.lastElementChild.append($('#showInact').closest('label'),sort);
+}
+
+// ===== Version 83: Zurück-Taste =====
+// Jede geöffnete Ansicht ist ein Eintrag im Verlauf. Zurück schließt zuerst ein offenes Fenster oder das Menü, dann geht es zur vorigen Ansicht.
+let navPop=false,navY=0,navN=(history.state&&history.state.n)||0;
+const navState=()=>({n:navN,k:view+(view==='haushalt'?'|'+hhMainPanel:''),v:view,p:hhMainPanel});
+let navCur=navState();
+const navTry=f=>{try{f()}catch(e){}};
+function navPush(){
+ renderTabs();const s=navState();if(navPop||s.k===navCur.k)return;
+ navTry(()=>history.replaceState({...navCur,y:navY},''));navCur={...s,n:++navN};navTry(()=>history.pushState(navCur,''));
+}
+{const show=showView,panel=setHouseholdMainPanel;let innen=false;
+ showView=function(v){navY=scrollY;innen=true;try{show(v)}finally{innen=false}navPush()};
+ setHouseholdMainPanel=function(p,r){if(view==='haushalt'&&!innen)navY=scrollY;panel(p,r);if(view==='haushalt'&&!innen)navPush()}}
+navTry(()=>{history.scrollRestoration='manual';
+ if(MOBILE&&view!=='home'&&!(history.state&&history.state.v)){history.replaceState({n:0,k:'home',v:'home',p:hhMainPanel},'');navCur.n=navN=1;history.pushState(navCur,'')}else history.replaceState(navCur,'')});
+addEventListener('popstate',e=>{
+ const s=e.state;if(!s||s.cp||s.n===navCur.n||document.querySelector('.cp-back'))return;
+ const bg=[...document.querySelectorAll('body>.uiask-back')].pop(),dlg=document.querySelector('dialog[open]'),root=document.documentElement;
+ if(bg||dlg||root.classList.contains('nav-open')){
+  if(bg){const n=bg.querySelector('[data-n]');if(n)n.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}else if(dlg)dlg.close();else root.classList.remove('nav-open');
+  navTry(()=>history.pushState(navCur,''));return}
+ navCur=s;navPop=true;
+ try{
+  if(view==='stamm-regeln'&&s.v==='haushalt'&&hhRuleReturnState&&hhRuleReturnState.origin!=='rules'){returnFromHhRule(false);return}
+  if(view==='stamm-regeln'&&s.v==='haushalt'&&hhRuleEdit){const x=hhRuleEdit;hhRuleEdit=null;restoreHhBookings(x);return}
+  if(hhJump)hhJumpReset();
+  setHouseholdMainPanel(s.p);showView(s.v);window.scrollTo({top:s.y||0,left:0,behavior:'instant'});
+ }finally{navPop=false;renderTabs()}
+});
+renderTabs();
+if(view==='suche')renderSuche(true);
 
 // ===== Version 71: Kategorieauswahl am Handy =====
 // Statt der langen Android-Liste: Vorschlag und häufigste Kategorien oben, der Rest von A bis Z, dazu eine Suche.
