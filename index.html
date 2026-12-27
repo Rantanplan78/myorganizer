@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 76</title>
+<title>MyOrganizer – Version 77</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -524,7 +524,8 @@ nav .grp span[data-toggle]{margin-left:auto!important}
 .as-card.on{border-color:var(--acc)}
 .as-top{display:flex;gap:10px;font-weight:700;align-items:flex-start;cursor:pointer}.as-top input{flex:none;width:20px;height:20px;margin:1px 0 0}
 .as-top span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.as-top span:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.as-top small{display:block;font-weight:400;font-size:12.5px;color:#64748b}
+.as-part{display:block;margin:2px 0 0 30px;overflow-wrap:anywhere}
+.as-why{display:block;margin:2px 0 0 30px;font-size:12.5px;color:#64748b}
 .as-card>select{margin-top:10px;max-width:100%}html.mobile .as-card>select{width:100%}
 .as-card details{margin:8px 0 0;font-size:13px;color:#475569}.as-card li{margin:3px 0;overflow-wrap:anywhere}
 .as-foot{display:grid;gap:10px;margin-top:16px;justify-items:start}.as-foot label{display:flex;gap:10px;align-items:center}.as-foot label input{flex:none;width:20px;height:20px;margin:0}
@@ -3325,38 +3326,87 @@ function asInfo(t){
 }
 let asSkip=new Set(),asUndo=null,asKeepRules=true;
 const AS_PAGE=12;
+// Version 77: Empfänger mit verschiedenen Zwecken (Gemeinde: Essen Hort, Nutzungsgebühr, Steuer) nach dem Verwendungszweck unterteilen
+const AS_NOISE=new Set('sepa umsatz euro eur jew svwz abwa kref purp deb folgelastschrift erstlastschrift einzugsermaechtigung dauerlastschrift echtzeit echtzeituberweisung internet uebertrag ubertrag auftrag kundenreferenz verwendungszweck rechnung rechnungsnr rechnungsnummer kunde kundennr kundennummer vertrag betrag fuer mit aus bei zum zur ihr ihre ihnen wir januar februar marz maerz april mai juni juli august september oktober november dezember jan feb mar apr jun jul aug sep okt nov dez herr frau'.split(' '));
+const asFold=w=>w.replace(/([aou])e/g,'$1'),asWordCache=new WeakMap();
+function asWords(t){
+ let l=asWordCache.get(t);if(l)return l;
+ l=String(t.purpose||'').split(/[^\p{L}\d]+/u).map(raw=>({raw,n:normText(raw)})).filter(w=>w.n.length>2&&!/\d/.test(w.n)&&!HH_STOP.has(w.n)&&!AS_NOISE.has(w.n)).map(w=>({...w,k:asFold(w.n).slice(0,7)}));
+ asWordCache.set(t,l);return l;
+}
+// Teilt nach dem ersten Wort, das im Zweck mehrerer Buchungen vorkommt. null: einheitlich, nicht teilen.
+function asSplit(b,people){
+ const all=[...b.open,...b.past],n=all.length;if(b.known&&!b.known.any||b.open.length<6)return null;
+ // Kartenzahlungen: Im Text stehen Ort und Terminal, kein Zweck
+ if(all.filter(x=>/karten|girocard|\belv\d|debit/i.test(x.t.bookingText+' '+x.t.purpose)).length>n/2)return null;
+ const skip=new Set(people);all.forEach(x=>normText(x.name).split(' ').forEach(w=>skip.add(asFold(w))));
+ const names=[...skip],own=k=>names.some(w=>w.startsWith(k)||w.length>6&&k.startsWith(w.slice(0,7))),cache=new Map(),isOwn=k=>{if(!cache.has(k))cache.set(k,own(k));return cache.get(k)};
+ const count=new Map();for(const x of all)if(x.kind!=='shop')for(const k of new Set(asWords(x.t).map(w=>w.k)))if(!isOwn(k))count.set(k,(count.get(k)||0)+1);
+ const min=Math.max(3,Math.ceil(n*.02)),parts=new Map();
+ for(const x of all){const w=x.kind==='shop'?null:asWords(x.t).find(w=>(count.get(w.k)||0)>=min),k=x.kind==='shop'?'+paypal':w?w.k:'';x.w=w;let p=parts.get(k);if(!p){p={k,open:[],past:[]};parts.set(k,p)}(x.t.category==='Sonstige'?p.open:p.past).push(x)}
+ // Zu kleine Teile gehören zu „andere Zwecke“
+ const rest=parts.get('')||{k:'',open:[],past:[]};for(const [k,p] of parts)if(k&&k!=='+paypal'&&p.open.length+p.past.length<min){rest.open.push(...p.open);rest.past.push(...p.past);parts.delete(k)}
+ if(rest.open.length+rest.past.length)parts.set('',rest);
+ const real=[...parts.values()].filter(p=>p.k&&p.k!=='+paypal');if(!real.length)return null;
+ const others=n-Math.max(...real.map(p=>p.open.length+p.past.length));if(others<3)return null;
+ // Hat der Nutzer verschiedene Zwecke bisher immer gleich zugeordnet, bleibt der Empfänger zusammen
+ const own2=real.map(p=>asEvidence(p.past.filter(x=>x.own))).filter(e=>e.n>1);
+ if(own2.length>1&&own2.every(e=>e.cat&&e.cat===own2[0].cat)&&own2.reduce((a,e)=>a+e.n,0)>=b.open.length/10)return null;
+ return [...parts.values()].filter(p=>p.open.length);
+}
+// Kategorie der bisherigen Buchungen; cat nur, wenn mindestens neun von zehn gleich sind
+function asEvidence(list){
+ const c={};list.forEach(x=>c[x.t.category]=(c[x.t.category]||0)+1);const b=Object.entries(c).sort((a,d)=>d[1]-a[1])[0];
+ return {n:list.length,same:b?b[1]:0,cat:b&&b[1]>=list.length*.9&&hhCategory(b[0])?b[0]:''};
+}
 function asGroups(){
- const groups=new Map(),past=new Map();let nameless=0;
+ const base=new Map(),list=[];let nameless=0;
+ const people=[...(data.profiles||[]).map(p=>p.name),...(data.accounts||[]).map(a=>a.owner)].flatMap(v=>normText(v).split(' ')).filter(w=>w.length>2).map(asFold);
  for(const t of householdData().transactions){
   const open=t.category==='Sonstige';if(open&&t.categoryConfirmed)continue;const x=asInfo(t);if(!x){if(open)nameless++;continue}
-  if(!open){if(hhCategoryIsInternal(t.category))continue;let p=past.get(x.key);if(!p){p={own:{},all:{}};past.set(x.key,p)}p.all[t.category]=(p.all[t.category]||0)+1;if(t.categoryConfirmed===true||t.categorySource==='manual')p.own[t.category]=(p.own[t.category]||0)+1;continue}
-  let g=groups.get(x.key);if(!g){g={key:x.key,known:x.known,name:x.name,names:new Map(),shops:new Map(),text:'',pay:false,txs:[],sum:0};groups.set(x.key,g)}
-  if(x.kind==='shop')g.shops.set(normText(x.name),t);else if(x.kind==='text')g.text=x.name;else{if(x.kind==='pay')g.pay=true;const r=String(t.payerName).trim();g.names.set(normText(r),r)}
-  g.txs.push(t);g.sum+=Number(t.amount)||0}
- // Eindeutig heißt: mehr als doppelt so oft wie jede andere Kategorie
- const clear=o=>{const b=Object.entries(o).sort((a,c)=>c[1]-a[1]);return b.length&&(b.length===1||b[0][1]>b[1][1]*2)&&hhCategory(b[0][0])?b[0][0]:''};
- for(const g of groups.values()){
-  g.sure='';if(g.pay)continue;const p=past.get(g.key);
-  if(p){g.sure=clear(p.own)||(Object.keys(p.own).length?'':clear(p.all));if(g.sure)g.why='Wie deine bisherigen Buchungen'}
-  // Eigene, aber uneinheitliche Zuordnungen: dann lieber nichts vorschlagen
-  if(!g.sure&&!p&&g.key[0]==='r'){g.sure=topicCategory(g.known);if(g.sure)g.why='Bekannter Händler'}
+  if(!open&&hhCategoryIsInternal(t.category))continue;
+  let b=base.get(x.key);if(!b){b={key:x.key,known:x.known,open:[],past:[]};base.set(x.key,b)}
+  x.t=t;x.own=t.categoryConfirmed===true||t.categorySource==='manual';(open?b.open:b.past).push(x)}
+ for(const b of base.values()){
+  if(!b.open.length)continue;const parts=asSplit(b,people);
+  for(const p of parts||[{open:b.open,past:b.past}]){
+   const g={key:b.key+(parts?'|~'+p.k:''),base:b.key,known:b.known,name:b.open[0].name,names:new Map(),shops:new Map(),text:'',pay:false,part:parts?p.k:null,words:new Map(),label:'',txs:[],sum:0,sure:''};
+   for(const x of p.open){const t=x.t;
+    if(x.kind==='shop')g.shops.set(normText(x.name),t);else if(x.kind==='text')g.text=x.name;else{if(x.kind==='pay')g.pay=true;const r=String(t.payerName).trim();g.names.set(normText(r),r)}
+    if(x.w)g.words.set(x.w.n,(g.words.get(x.w.n)||0)+1);g.txs.push(t);g.sum+=Number(t.amount)||0}
+   if(parts)asPartLabel(g);list.push(g);
+   if(g.pay||parts&&!p.k)continue;
+   // Wenige bisherige Buchungen genügen nicht für Hunderte offene: mindestens zwei und eine je zwanzig offene
+   const own=p.past.filter(x=>x.own),e=asEvidence(own.length?own:p.past),topic=!parts&&b.key[0]==='r'?topicCategory(b.known):'';
+   if(e.cat&&e.same>=Math.max(2,g.txs.length/20)){g.sure=e.cat;g.why=e.same===1?'Wie eine frühere Buchung':`Wie ${e.same.toLocaleString('de-DE')} frühere Buchungen`}
+   else if(topic&&(!e.n||e.cat===topic)){g.sure=topic;g.why='Bekannter Händler'}
+  }
  }
- const list=[...groups.values()].sort((a,b)=>!!b.sure-!!a.sure||b.txs.length-a.txs.length||Math.abs(b.sum)-Math.abs(a.sum));
+ list.sort((a,b)=>!!b.sure-!!a.sure||b.txs.length-a.txs.length||Math.abs(b.sum)-Math.abs(a.sum));
  return {list,nameless};
 }
-function asLabel(g){
- if(g.key[2]==='#'){const n=g.key.slice(3);return n.length<4?n.toUpperCase():n.replace(/(^| )([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ S$/,'’s')}
- if(g.names.size+g.shops.size<2)return g.name;return g.name.split(/\s+(?=\S*\d)/)[0]||g.name;
+// Bezeichnung des Zwecks: das gemeinsame Wort und, wenn meist dasselbe folgt, auch das nächste
+function asPartLabel(g){
+ if(!g.part){g.label='andere Zwecke';return}if(g.part==='+paypal'){g.label='über PayPal';return}
+ const next=new Map();let raw='';g.txs.forEach(t=>{const l=asWords(t),i=l.findIndex(w=>w.k===g.part);if(i<0)return;raw=raw||l[i].raw;const w=l[i+1];if(w){const e=next.get(w.k)||{n:0,raw:w.raw,word:l[i].n+' '+w.n};e.n++;next.set(w.k,e)}});
+ const b=[...next.values()].sort((a,c)=>c.n-a.n)[0];g.label=raw;if(b&&b.n>=g.txs.length*.7){g.label+=' '+b.raw;g.phrase=b.word}
 }
-// Unsicherer Hinweis aus dem Buchungstext: steht nur in der Auswahl oben, ist aber nicht vorausgewählt
-function asHint(g){
- if(g.pay||g.shops.size)return ''; // PayPal-Texte ähneln sich zu sehr
- const cnt={};g.txs.slice(0,5).forEach(t=>{const x=t.suggestedCategory||hhFreqSuggest(t)?.category;if(x&&!hhCategoryIsInternal(x)&&hhCategory(x))cnt[x]=(cnt[x]||0)+1});
- return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+const asLabel=g=>asName(g)+(g.label?' · '+g.label:'');
+function asName(g){
+ if(g.base[2]==='#'){const n=g.base.slice(3);return n.length<4?n.toUpperCase():n.replace(/(^| )([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/ S$/,'’s')}
+ if(g.names.size+g.shops.size<2)return g.name;return g.name.split(/\s+(?=\S*\d)/)[0]||g.name;
 }
 // Regeln für eine Gruppe. Je Teil mehrere Möglichkeiten, die breiteste zuerst; genommen wird die erste ohne Nebenwirkung.
 function asRuleParts(g){
- const parts=[],dir=g.key[0]==='r'?'recipientName':'senderName',word=g.key[2]==='#'?g.key.slice(3):'';
+ const parts=[],dir=g.key[0]==='r'?'recipientName':'senderName',word=g.base[2]==='#'?g.base.slice(3):'';
+ // Teil eines Empfängers: Name und Zweck müssen passen. „andere Zwecke“ haben kein gemeinsames Merkmal, also keine Regel.
+ if(g.part==='')return parts;
+ if(g.words.size){
+  const names=[...g.names.values()],mk=list=>names.flatMap(match=>list.map(match2=>({field:dir,match,exact:true,field2:'combined',match2,exact2:false})));
+  if(names.length*g.words.size>8)return parts;
+  const opts=[mk([...g.words.keys()])];if(g.phrase&&g.txs.every(t=>hhRuleValue(t,'combined').includes(g.phrase)))opts.unshift(mk([g.phrase]));
+  return [opts];
+ }
  if(g.names.size&&!g.pay){
   const all=[...g.names.keys()],opts=[];
   if(word.length>=4&&all.every(n=>n.includes(word)))opts.push([{field:dir,match:word,exact:false}]);
@@ -3375,13 +3425,13 @@ function renderAssign(){
  const el=$('#hhAssignPanel');if(!el||el.hidden)return;const {list,nameless}=asGroups(),cats=householdData().categories.filter(c=>c.name!=='Sonstige'),nf=n=>n.toLocaleString('de-DE');
  let rest=list.filter(g=>!asSkip.has(g.key));if(!rest.length&&list.length){asSkip.clear();rest=list}
  const shown=rest.slice(0,AS_PAGE),total=list.reduce((n,g)=>n+g.txs.length,0),sure=list.filter(g=>g.sure);el._list=shown;delete el.dataset.dirty;
- const card=(g,i)=>{const n=g.txs.length,hint=g.sure||asHint(g),tx=g.txs.slice().sort((a,b)=>String(b.bookingDate).localeCompare(String(a.bookingDate))),name=asLabel(g),why=[g.why,g.shops.size&&!g.names.size?'über PayPal':''].filter(Boolean).join(' · ');
-  return `<div class="as-card${g.sure?' on':''}"><label class="as-top"><input type="checkbox" data-as-on="${i}"${g.sure?' checked':''}><span>${esc(name)}${why?`<small>${esc(why)}</small>`:''}</span><span>${eur(g.sum)}</span></label>
-  <select data-as-cat="${i}" data-cat-tx="${esc(g.txs[0].id)}" aria-label="Kategorie für ${esc(name)}"><option value="">Kategorie wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===g.sure?' selected':''}>${esc(c.name)}${c.name===hint?' (Vorschlag)':''}</option>`).join('')}</select>
+ const card=(g,i)=>{const n=g.txs.length,tx=g.txs.slice().sort((a,b)=>String(b.bookingDate).localeCompare(String(a.bookingDate))),name=asLabel(g),why=[g.why,g.shops.size&&!g.names.size&&!g.label?'über PayPal':''].filter(Boolean).join(' · ');
+  return `<div class="as-card${g.sure?' on':''}"><label class="as-top"><input type="checkbox" data-as-on="${i}"${g.sure?' checked':''}><span>${esc(asName(g))}</span><span>${eur(g.sum)}</span></label>${g.label?`<b class="as-part">${esc(g.label)}</b>`:''}${why?`<small class="as-why">${esc(why)}</small>`:''}
+  <select data-as-cat="${i}" data-cat-tx="${esc(g.txs[0].id)}" aria-label="Kategorie für ${esc(name)}"><option value="">Kategorie wählen …</option>${cats.map(c=>`<option value="${esc(c.name)}"${c.name===g.sure?' selected':''}>${esc(c.name)}${c.name===g.sure?' (Vorschlag)':''}</option>`).join('')}</select>
   <details><summary>${hhCount(n)} ansehen</summary><ul>${tx.slice(0,20).map(t=>`<li>${dateDisplay(t.bookingDate)} · ${eur(t.amount)} · ${esc([t.payerName,String(t.purpose||t.bookingText||'').slice(0,80)].filter(Boolean).join(' · '))}</li>`).join('')}${n>20?`<li>… und ${nf(n-20)} weitere</li>`:''}</ul></details></div>`};
  const first=shown.findIndex(g=>!g.sure);
  el.innerHTML=`<div class="as-head"><b>Offene Buchungen zuordnen</b><button type="button" data-as-close aria-label="Schließen">✕</button></div>
- <p class="hint">${hhCount(total)} von ${nf(list.length)} Händlern und Personen.${sure.length?` Für ${hhCount(sure.reduce((n,g)=>n+g.txs.length,0))} gibt es schon einen Vorschlag.`:''}</p>
+ <p class="hint">${hhCount(total)} in ${nf(list.length)} Gruppen nach Händler, Person oder Zweck.${sure.length?` Für ${hhCount(sure.reduce((n,g)=>n+g.txs.length,0))} gibt es schon einen Vorschlag.`:''}</p>
  ${asUndo?'<div class="bar"><button type="button" data-as-undo>↩ Letzte Zuordnung rückgängig</button></div>':''}`+
  (shown.length?shown.map((g,i)=>(i===0&&g.sure?'<h4>Mit Vorschlag: kurz prüfen, unten bestätigen</h4>':'')+(i===first?'<h4>Ohne Vorschlag: Kategorie wählen</h4>':'')+card(g,i)).join('')+
  `<div class="as-foot"><label><input type="checkbox" data-as-rules${asKeepRules?' checked':''}><span>Neue Buchungen künftig genauso zuordnen</span></label><button type="button" class="p" data-as-go></button><small>Ohne Haken bleibt eine Gruppe offen.</small></div>`:'<p class="hint">Alles erledigt: Es gibt keine offenen Buchungen mit Namen.</p>')+
