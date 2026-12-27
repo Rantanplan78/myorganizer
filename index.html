@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 71</title>
+<title>MyOrganizer – Version 72</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1390,11 +1390,11 @@ let handle=null;
 // Version 53: Anzeige, ob und welche Datei verbunden ist
 // Version 56: Über eine HTTPS-Adresse kann das Handy die Datei wie der PC direkt verbinden (z. B. aus OneDrive)
 const DIRECT=MOBILE&&!window.__MO_DEMO&&window.isSecureContext&&/^https?:$/.test(location.protocol)&&typeof window.showOpenFilePicker==='function';
-let mobDirty=false,mobSince='',mobFileInfo=null,pendingName='',mobReady=false;
+let mobDirty=false,mobPending=false,mobSince='',mobFileInfo=null,pendingName='',mobReady=false;
 function fileState(){
  if(window.__MO_DEMO)return {c:'warn',t:'Beispieldaten',s:'Es wird nichts gespeichert'};
  if(MOBILE){
-  if(DIRECT&&handle)return {c:mobDirty?'warn':'',t:handle.name,s:mobWriting?'wird gespeichert …':mobDirty?'nicht gesichert':mobFileInfo&&mobFileInfo.direct?'gespeichert '+whenShort(mobFileInfo.direct):'speichert automatisch',file:true};
+  if(DIRECT&&handle)return {c:mobDirty&&!mobPending?'warn':'',t:handle.name,s:mobWriting?'wird gespeichert …':mobPending?'wird gleich gespeichert':mobDirty?'nicht gesichert':mobFileInfo&&mobFileInfo.direct?'gespeichert '+whenShort(mobFileInfo.direct):'speichert automatisch',file:true};
   if(DIRECT&&pendingName)return {c:'warn',t:pendingName,s:'antippen und Zugriff erlauben',file:true};
   if(DIRECT&&mobFileInfo)return {c:'warn',t:mobFileInfo.name,s:mobDirty?'nicht gesichert':mobReady?'nicht verbunden':'wird geöffnet …',file:true};
   if(mobFileInfo)return {c:mobDirty?'warn':'',t:mobFileInfo.name,s:mobDirty?'nicht gesichert':'gesichert',file:true};
@@ -1410,8 +1410,8 @@ function updateFileUi(){
  const big=$('#fileState');if(big)big.innerHTML=dot+'<span><b>'+esc(f.t)+'</b><small>'+esc(/klicke/.test(f.s)?'':f.s)+'</small></span>';
  const ch=$('#fileChange');if(ch){const no=!f.file;if(no!==ch.classList.contains('nofile')||!ch.dataset.init){ch.dataset.init='1';ch.classList.toggle('nofile',no);ch.open=no}}
  if(!MOBILE)$('#saveHint').textContent=handle?'Im Alltag musst du nichts sichern: Jede Änderung steht sofort in der verbundenen Datei. Eine Kopie schützt dich, falls die Datei beschädigt wird oder verloren geht.':'Sobald eine Datei verbunden ist, wird jede Änderung sofort darin gespeichert.';
- if(DIRECT)$('#saveHint').textContent=handle?'Im Alltag musst du nichts sichern: Jede Änderung steht sofort in der verbundenen Datei. Klappt das einmal nicht, erscheint unten die gelbe Leiste.':'Verbinde deine Datei einmal. Danach wird jede Änderung sofort darin gespeichert.';
- if(MOBILE){$('#mobFileTxt').textContent=f.file?f.t+' · '+f.s:f.t;$('#mobState .fdot').className='fdot '+f.c;$('#mobLoad').hidden=!!f.file||!!window.__MO_DEMO;$('#mobSaveBar').hidden=!mobDirty||mobWriting;$('#mobSaveSince').textContent=mobSince?'seit '+whenText(mobSince):'Nur auf diesem Handy gespeichert';document.documentElement.classList.toggle('unsaved',mobDirty&&!mobWriting)}
+ if(DIRECT)$('#saveHint').textContent=handle?'Im Alltag musst du nichts sichern: Jede Änderung liegt sofort auf diesem Handy. In die Datei kommt sie, sobald du 15 Sekunden nichts änderst oder die App verlässt, spätestens nach 2 Minuten. Klappt das einmal nicht, erscheint unten die gelbe Leiste.':'Verbinde deine Datei einmal. Danach werden Änderungen automatisch darin gespeichert.';
+ if(MOBILE){$('#mobFileTxt').textContent=f.file?f.t+' · '+f.s:f.t;$('#mobState .fdot').className='fdot '+f.c;$('#mobLoad').hidden=!!f.file||!!window.__MO_DEMO;$('#mobSaveBar').hidden=!mobDirty||mobWriting||mobPending;$('#mobSaveSince').textContent=mobSince?'seit '+whenText(mobSince):'Nur auf diesem Handy gespeichert';document.documentElement.classList.toggle('unsaved',mobDirty&&!mobWriting&&!mobPending)}
 }
 async function setMobFile(name,what,at){const now=at||new Date().toISOString(),was=mobFileInfo||{};mobFileInfo={...was,name,[what]:now};if(what==='loaded'){delete mobFileInfo.saved;delete mobFileInfo.direct}updateFileUi();try{await kvSet('mobFile',mobFileInfo)}catch(e){}if(view==='set-backup')renderPathInfo()}
 
@@ -1480,6 +1480,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-safe
 async function saveLocal(json){
   let kv=false,ls=false;
   try{await kvSet(LOCAL_KEY,json);kv=true}catch(e){}
+  if(MOBILE&&kv){try{localStorage.removeItem('finanzen')}catch(e){}return true} // Version 72: am Handy genügt die eine Ablage
   try{localStorage.setItem('finanzen',json);ls=true}catch(e){if(kv)try{localStorage.removeItem('finanzen')}catch(x){}}
   return kv||ls;
 }
@@ -1502,7 +1503,7 @@ async function checkFileConflict(){
   const a=await addSafetyCopy('vor-ueberschreiben-datei',other),b=await addSafetyCopy('vor-ueberschreiben-eigene');
   const mine=await uiAsk('Die Datei „'+handle.name+'“ wurde inzwischen an anderer Stelle geändert, zum Beispiel '+(MOBILE?'am PC':'am Handy')+'.\n\nIn der Datei: Stand '+whenText(savedAt(other))+', '+shortSummary(other)+'\nHier: '+shortSummary(data)+'\n\nWelche Fassung soll gelten?'+(a&&b?' Beide liegen unter Einstellungen → Datei und Sicherung → „Früheren Stand wiederherstellen“.':' Achtung: Es konnten nicht beide Fassungen als Sicherheitskopie abgelegt werden.'),'Meine Fassung hier behalten','Fassung aus der Datei laden');
   if(mine){fileMod=f.lastModified;lastFileText=text;return true}
-  data=normalize(other);ownIbanCache=null;if(MOBILE){await absorbPhoneDocs();mobSig=contentSig()}fileMod=f.lastModified;lastFileText=text;await saveLocal(toJson(data));render();showView(view);
+  data=normalize(other);ownIbanCache=null;if(MOBILE){await absorbPhoneDocs();mobNote()}fileMod=f.lastModified;lastFileText=text;await saveLocal(toJson(data));render();showView(view);
   return false;
 }
 // Version 62: OneDrive nimmt am Handy manchmal kurz nichts an, etwa während es noch die vorige Fassung hochlädt.
@@ -1512,8 +1513,8 @@ async function writeText(){
   for(let n=0;;n++){
     try{
       if(!await checkFileConflict())return false;
-      const pack=await dataWithPhoneDocs();if(pack.missing.length)throw Object.assign(new Error('Dokumente fehlen'),{final:true});
-      const text=toJson(pack.data);lastTryText=text;
+      if(MOBILE)mobNote();const pack=await dataWithPhoneDocs();if(pack.missing.length)throw Object.assign(new Error('Dokumente fehlen'),{final:true});
+      const text=toJson(pack.data);lastTryText=text;if(MOBILE){try{await kvSet('mobTry',mobWritten.at)}catch(e){}}
       if(!(n&&await fileHas(text,1))){
         const w=await handle.createWritable();await w.write(MOBILE?await padded(text):text);await w.close();
         // Am Handy meldet nicht jeder Speicheranbieter einen Fehler, deshalb zur Kontrolle zurücklesen
@@ -1536,7 +1537,7 @@ async function writeFile(){
       loaded=false;lastWriteError='';
       await setBrowserOnly(false);
     }while(dirty);
-    status(loaded?'Die Fassung aus „'+handle.name+'“ wurde geladen.':'Gespeichert in „'+handle.name+'“ ('+new Date().toLocaleTimeString('de-DE')+')');
+    if(loaded||!mobQuiet)status(loaded?'Die Fassung aus „'+handle.name+'“ wurde geladen.':'Gespeichert in „'+handle.name+'“ ('+new Date().toLocaleTimeString('de-DE')+')');
     ok=true;
   }catch(e){lastWriteError=[e&&e.name!=='Error'&&e.name,e&&e.message].filter(Boolean).join(': ');await setBrowserOnly(true);status(MOBILE?'Direktes Speichern hat nicht geklappt. Deine Änderung liegt auf diesem Handy. Tippe auf „Jetzt sichern“.':'Speichern in die Datei fehlgeschlagen. Ist der OneDrive-Tresor gesperrt? Bitte entsperren und „Datei öffnen“ erneut wählen. Deine Änderungen liegen bis dahin im Browser.')}
   finally{writing=false;done(ok)}
@@ -1550,7 +1551,7 @@ const contentSig=()=>JSON.stringify(data,(k,v)=>SIG_DROP.has(k)?undefined:v);
 async function persist(mode){
   if(window.__MO_DEMO){return true}
   await localReady;
-  if(mode!==KEEP_STAMP)data._meta={...(data._meta||{}),savedAt:new Date().toISOString(),device:MOBILE?'Handy':'PC'};
+  if(mode!==KEEP_STAMP){mobChange++;data._meta={...(data._meta||{}),savedAt:new Date().toISOString(),device:MOBILE?'Handy':'PC'}}
   const localOk=localSaved=await saveLocal(toJson(data));
   if(!localOk&&(MOBILE||!handle)){
     status('Achtung: Der Speicher dieses Browsers ist voll oder gesperrt. Die letzte Änderung ist NICHT gespeichert.');
@@ -1559,7 +1560,11 @@ async function persist(mode){
     return false;
   }
   storeWarned=false;
-  if(MOBILE){const sig=contentSig(),neu=sig!==mobSig;mobSig=sig;if(DIRECT&&handle&&mode!==KEEP_STAMP&&(neu||mobDirty))mobWriting=true;if(mode!==KEEP_STAMP&&neu)await mobMarkDirty(true);if(DIRECT&&handle&&mobDirty&&mode!==KEEP_STAMP)return await mobWrite();status('Auf diesem Handy gespeichert.');return true}
+  if(MOBILE){
+    // Schon als geändert markiert: Der Vergleich ist dann unnötig, writeText merkt sich den geschriebenen Stand
+    if(mode!==KEEP_STAMP&&!mobDirty){const sig=contentSig();if(sig!==mobSig){mobSig=sig;if(DIRECT&&handle)mobPending=true;await mobMarkDirty(true)}}else if(mode===KEEP_STAMP)mobSig=contentSig();
+    if(DIRECT&&handle&&mobDirty&&mode!==KEEP_STAMP)mobPlan();else status('Auf diesem Handy gespeichert.');
+    return true}
   if(handle)return await writeFile();
   await setBrowserOnly(true);
   status('Achtung: Nur im Browser gespeichert. Diese Daten gehen verloren, wenn der Browser beim Beenden die Websitedaten löscht. Bitte „Arbeitsordner einbinden“ oder „Datei öffnen“ wählen.');
@@ -2011,7 +2016,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-path
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#bFileCheck');if(!b||!handle)return;const say=t=>{const o=$('#fileCheck');if(o)o.textContent=t};
   b.disabled=true;say('Datei wird gelesen …');let t='';
-  try{if(writing)await writing;const f=await handle.getFile(),text=await f.text(),d=normalize(parseData(text)),pack=await dataWithPhoneDocs(),now=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr',n=(d.householdBook&&d.householdBook.transactions||[]).length;
+  try{if(mobPending)await mobFlush();if(mobJob)await mobJob;const f=await handle.getFile(),text=await f.text(),d=normalize(parseData(text)),pack=await dataWithPhoneDocs(),now=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr',n=(d.householdBook&&d.householdBook.transactions||[]).length;
     t=isClean(text)&&contentOf(d)===contentOf(normalize(JSON.parse(toJson(pack.data))))?'✓ Geprüft um '+now+': „'+handle.name+'“ enthält deinen aktuellen Stand, '+n.toLocaleString('de-DE')+' Buchungen, '+(f.size/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB. Ob OneDrive die Datei schon hochgeladen hat, siehst du in der OneDrive-App.':'Die Datei hat einen anderen Stand als dieses Handy. '+(mobDirty?'Tippe unten auf „Jetzt sichern“.':'Lade MyOrganizer neu, dann wird sie abgeglichen.')
   }catch(err){t='Die Datei konnte nicht gelesen werden. Grund: '+[err.name,err.message].filter(Boolean).join(': ')}
   say(t);b.disabled=false});
@@ -4317,10 +4322,35 @@ const originalPersist=persist;let bcTimer=null;persist=async function(mode){if(M
 
 // ===== Version 20: Smartphone =====
 function mobShowDirty(v){mobDirty=v;updateFileUi()}
-async function mobMarkDirty(v){if(!v)mobSince='';else if(!mobDirty)mobSince=new Date().toISOString();mobShowDirty(v);try{await kvSet('mobDirty',v);await kvSet('mobSince',mobSince)}catch(e){}}
+async function mobMarkDirty(v){if(!v){mobSince='';mobUnplan()}else if(!mobDirty)mobSince=new Date().toISOString();mobShowDirty(v);try{await kvSet('mobDirty',v);await kvSet('mobSince',mobSince)}catch(e){}}
 // Direkt verbundene Datei am Handy (nur DIRECT)
-async function mobSynced(){try{await kvSet('mobBase',savedAt(data))}catch(e){}}
-async function mobWrite(){mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}if(ok){await mobSynced();await mobMarkDirty(false);document.querySelector('[data-save-ask] [data-n]')?.click();await setMobFile(handle.name,'direct')}else await mobMarkDirty(true);return ok}
+async function mobSynced(at){try{await kvSet('mobBase',at||savedAt(data));await kvDel('mobTry')}catch(e){}}
+// Version 72 (Wunsch Frank): Jede Änderung liegt sofort im Speicher des Handys. In die Datei wird gesammelt geschrieben:
+// nach 15 Sekunden ohne weitere Änderung, spätestens nach 2 Minuten und sofort beim Verlassen der App.
+const WRITE_IDLE=15000,WRITE_MAX=120000;
+let mobTimer=null,mobPlanSince=0,mobChange=0,mobWritten={n:0,at:''},mobQuiet=false,mobJob=null;
+function mobNote(){mobWritten={n:mobChange,at:savedAt(data)};mobSig=contentSig()} // Stand, der gerade in die Datei geht
+function mobUnplan(){clearTimeout(mobTimer);mobTimer=null;mobPlanSince=0;mobPending=false}
+function mobPlan(){
+ clearTimeout(mobTimer);mobPlanSince=mobPlanSince||Date.now();mobPending=true;
+ mobTimer=setTimeout(mobFlush,document.visibilityState==='hidden'?0:Math.max(0,Math.min(WRITE_IDLE,mobPlanSince+WRITE_MAX-Date.now())));updateFileUi();
+}
+async function mobFlush(){
+ if(!mobDirty||!handle)return;
+ mobQuiet=true;try{return await mobWrite()}finally{mobQuiet=false}
+}
+async function mobWrite(){
+ while(mobJob){await mobJob;if(!mobDirty)return true} // nie zwei Schreibvorgänge zugleich, danach nur, wenn noch etwas fehlt
+ const job=mobWriteNow();mobJob=job.catch(()=>{});
+ try{return await job}finally{mobJob=null}
+}
+async function mobWriteNow(){
+ mobUnplan();mobWriting=true;updateFileUi();let ok=false;try{ok=await writeFile()}finally{mobWriting=false}
+ if(!ok){mobUnplan();await mobMarkDirty(true);return ok}
+ const w=mobWritten,name=handle.name;document.querySelector('[data-save-ask] [data-n]')?.click();
+ if(w.n===mobChange)await mobMarkDirty(false);else mobPlan(); // während des Schreibens kam eine Änderung dazu
+ await mobSynced(w.at);await setMobFile(name,'direct');return ok;
+}
 async function linkFile(){
  let h;try{[h]=await showOpenFilePicker({id:'myorganizer-json'})}catch(e){if(e&&e.name==='AbortError')return;mobLoad();return}
  let p='denied';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}
@@ -4345,7 +4375,11 @@ async function mobResume(ask){
  try{const h=handle||await kvGet('handle').catch(()=>null);if(!h)return;
   let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
   if(p!=='granted'){handle=null;pending=!ask;pendingName=h.name;updateFileUi();return}
-  const f=await h.getFile(),text=await f.text(),next=normalize(parseData(text)),base=await kvGet('mobBase').catch(()=>'');
+  const f=await h.getFile(),text=await f.text(),base=await kvGet('mobBase').catch(()=>''),tried=await kvGet('mobTry').catch(()=>'');
+  let next;try{next=normalize(parseData(text))}catch(e){
+   // Version 72: Das Schreiben wurde mittendrin beendet, etwa weil Android die App geschlossen hat. Der vollständige Stand liegt auf dem Handy.
+   if(!tried||!mobDirty||!hasAnyStoredData())throw e;
+   handle=h;pending=false;pendingName='';fileMod=f.lastModified;lastFileText=text;await mobWrite();return}
   handle=h;pending=false;pendingName='';
   // Nach dem Herunterladen gilt der Handystand als gesichert, die verbundene Datei kann aber noch die ältere Fassung haben
   const same=contentOf(next)===contentOf(data);
@@ -4353,7 +4387,7 @@ async function mobResume(ask){
   if(!mobDirty&&!isClean(text)){data=next;ownIbanCache=null;await mobMarkDirty(true)}
   if(mobDirty){
    // Unveränderte Datei: Handystand hineinschreiben. Sonst fragt die Konfliktprüfung, welche Fassung gilt.
-   if(savedAt(next)===base||savedAt(next)===savedAt(data)||(!isClean(text)&&savedAt(data)>savedAt(next))){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
+   if(savedAt(next)===base||(tried&&savedAt(next)===tried)||savedAt(next)===savedAt(data)||(!isClean(text)&&savedAt(data)>savedAt(next))){fileMod=f.lastModified;lastFileText=text}else{fileMod=-1;lastFileText=''}
    await mobWrite();render();
   }else{
    fileMod=f.lastModified;lastFileText=text;
@@ -4366,10 +4400,10 @@ async function mobResume(ask){
 }
 async function mobSave(){
  if(DIRECT){if(!handle)await mobResume(true);
-  if(handle&&writing)await writing;
+  if(mobJob)await mobJob;
   if(handle){if(!mobDirty){await mobMarkDirty(false);status('Alles ist in „'+handle.name+'“ gespeichert.');return}
    let p='';try{p=await handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await handle.requestPermission({mode:'readwrite'})}catch(e){lastWriteError=e.name}if(p!=='granted'&&!lastWriteError)lastWriteError='Schreiben nicht erlaubt';if(p==='granted'&&await mobWrite())return;
-   if(writing)await writing;if(!mobDirty)return; // inzwischen doch gespeichert: keine Meldung
+   if(mobJob)await mobJob;if(!mobDirty)return; // inzwischen doch gespeichert: keine Meldung
    const ask=uiAsk('Direktes Speichern in „'+handle.name+'“ hat nicht geklappt. Deine Änderungen liegen sicher auf diesem Handy. Meist hilft es, OneDrive kurz zu öffnen und es dann noch einmal zu versuchen.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu kannst die Datei auch herunterladen und selbst in OneDrive ablegen.','Herunterladen','Abbrechen');document.body.lastElementChild.dataset.saveAsk='1';if(!await ask)return}
   else if((await kvGet('handle').catch(()=>null))&&!await uiAsk('Die verbundene Datei ist gerade nicht erreichbar. Deine Änderungen liegen sicher auf diesem Handy.'+(lastWriteError?'\n\nGrund: '+lastWriteError:'')+'\n\nDu musst nichts herunterladen. Verbinde die Datei am besten neu: Einstellungen → Datei und Sicherung → „Andere Datei verbinden“.','Herunterladen','Abbrechen'))return}
  let pack;try{pack=await dataWithPhoneDocs()}catch(e){alert('Die Dokumente konnten nicht in die Datei gepackt werden: '+e.message+'\n\nEs wurde nichts gesichert.');return}
@@ -4410,6 +4444,8 @@ if(MOBILE){
  if(DIRECT){
   $m('mobLoad').textContent='Datei verbinden';$m('bOpen').textContent='Datei verbinden';document.querySelector('#fileChange>summary').textContent='Andere Datei verbinden';
   // Zurück in der App: am PC geänderten Stand holen, aber nicht mitten in einer Eingabe
+  // Beim Verlassen sofort schreiben. Hat das nicht geklappt, beim Zurückkommen noch einmal.
+  document.addEventListener('visibilitychange',()=>{if(handle&&mobDirty&&(mobPending||document.visibilityState==='visible'))mobFlush()});addEventListener('pagehide',()=>{if(mobPending)mobFlush()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&handle&&!writing&&!mobDirty&&!root.classList.contains('typing')&&!document.querySelector('.uiask'))handle.getFile().then(f=>{if(f.lastModified!==fileMod)return mobResume(false)}).catch(()=>{})});
  }
 }
