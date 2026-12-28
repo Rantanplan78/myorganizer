@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 96</title>
+<title>MyOrganizer – Version 97</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1133,15 +1133,22 @@ html.mobile .uiask.cp .uiask-body{margin:0;padding:0 0 calc(16px + env(safe-area
 .upd-bar #updLater{padding:8px}
 .upd-bar{position:fixed;right:18px;bottom:18px;z-index:46;display:flex;align-items:center;gap:8px;max-width:460px;padding:12px;border-radius:14px;background:var(--acc);color:var(--acc-ink);box-shadow:0 4px 18px #0005}
 .upd-bar[hidden]{display:none}
+/* Version 97: Stichpunkte, was neu ist */
+.upd-act{display:flex;gap:8px;margin-left:auto}
+.upd-bar.mit{flex-wrap:wrap}.upd-bar.mit>span{flex:1 1 100%}
+#updNews{flex:1 1 100%;max-height:40vh;overflow:auto;overscroll-behavior:contain}#updNews[hidden]{display:none}
+#updNews ul,.neu-liste ul{margin:0;padding-left:18px}#updNews li,.neu-liste li{margin:4px 0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.upd-bar #updAll{min-height:44px;padding:6px 0;font-size:14px;text-decoration:underline}
+.neu-liste{margin-top:8px}.neu-liste b{display:block;margin-top:10px;font-size:13px}
 .upd-bar span{flex:1;min-width:0}.upd-bar b{display:block;font-size:15px;line-height:1.25}.upd-bar small{display:block;font-size:12.5px;line-height:1.3}
 .upd-bar button,.upd-bar button:hover{min-height:46px;margin:0;padding:8px 14px;border:0;border-radius:10px;background:transparent;color:inherit;box-shadow:none;white-space:nowrap}
 .upd-bar button.go,.upd-bar button.go:hover{background:#ffd166;color:#3d2a00;font-weight:700}
-html.upd #status{bottom:100px}
+html{--upd:78px}
+html.upd #status{bottom:calc(var(--upd) + 26px)}
 html.mobile .upd-bar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:none}
-html.mobile.upd body{padding-bottom:96px}
+html.mobile.upd body{padding-bottom:calc(var(--upd) + 18px)}
 html.mobile.upd.unsaved .upd-bar{bottom:calc(80px + env(safe-area-inset-bottom))}
-html.mobile.upd.unsaved body{padding-bottom:172px}
-html.mobile.upd.unsaved #status{bottom:172px}
+html.mobile.upd.unsaved body{padding-bottom:calc(var(--upd) + 94px)}
 html.mobile.typing .upd-bar{display:none}
 /* ===== Version 83: Leiste unten, Suche, ruhigere Listen ===== */
 :root{accent-color:var(--acc);--tab:0px}
@@ -1181,8 +1188,8 @@ html.mobile #status{left:10px;right:10px;max-width:none;bottom:calc(var(--tab) +
 html.mobile .save-bar{bottom:var(--tab);padding-bottom:10px}
 html.mobile.unsaved #status{bottom:calc(var(--tab) + 80px)}
 html.mobile .upd-bar{bottom:calc(var(--tab) + 10px)}
-html.mobile.upd #status{bottom:calc(var(--tab) + 100px)}
-html.mobile.upd.unsaved .upd-bar{bottom:calc(var(--tab) + 78px)}html.mobile.upd.unsaved #status{bottom:calc(var(--tab) + 172px)}
+html.mobile.upd #status{bottom:calc(var(--tab) + var(--upd) + 18px)}
+html.mobile.upd.unsaved .upd-bar{bottom:calc(var(--tab) + 78px)}html.mobile.upd.unsaved #status{bottom:calc(var(--tab) + var(--upd) + 86px)}
 html.mobile #hhSummary>:last-child:nth-child(odd){grid-column:1/-1}
 html.mobile #loanSpecialYears:not(.alle) .sy-leer{display:none!important}
 html.mobile #bHhImport{order:5}
@@ -1244,7 +1251,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 <body>
 <div id="mobTop" class="mob-top" hidden><button id="mobMenu" aria-label="Menü öffnen">☰</button><div id="mobState" class="mob-id" role="button" tabindex="0" title="Datei und Sicherung öffnen"><b>MyOrganizer<i class="ver" data-ver></i></b><small><i class="fdot none"></i><span id="mobFileTxt"></span></small></div><button id="mobLoad">Laden</button></div>
 <div id="mobSaveBar" class="save-bar" role="status" hidden><span><b>Noch nicht gesichert</b><small id="mobSaveSince"></small></span><button id="mobSave">Jetzt sichern</button></div>
-<div id="updBar" class="upd-bar" role="status" hidden><span><b id="updTitle"></b><small>Deine Daten bleiben erhalten.</small></span><button type="button" id="updLater">Später</button><button type="button" class="go" id="updGo">Jetzt laden</button></div>
+<div id="updBar" class="upd-bar" role="status" hidden><span><b id="updTitle"></b><small id="updSafe">Deine Daten bleiben erhalten.</small></span><div id="updNews" hidden></div><div class="upd-act"><button type="button" id="updLater">Später</button><button type="button" class="go" id="updGo">Jetzt laden</button></div></div>
 <div id="mobScrim" class="mob-scrim"></div>
 <div id="tabBar" class="tab-bar" role="navigation" aria-label="Schnellzugriff" hidden></div>
 <div id="demoRibbon" class="demo-ribbon" hidden>Demo-Modus · Beispieldaten · nichts wird gespeichert</div>
@@ -1530,6 +1537,33 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 </div>
 <dialog id="docPreviewDialog" class="doc-dialog"><div class="doc-dialog-head"><strong id="docPreviewTitle">Dokumentvorschau</strong><button type="button" id="docPreviewClose">Schließen</button></div><div id="docPreviewBody" class="doc-preview-body"></div></dialog>
 
+<!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
+<script type="application/json" id="neues">
+[
+[97, ["Bei jeder neuen Version steht hier kurz, was neu ist", "Alle Neuerungen findest du unter „Datei und Sicherung“ bei „Was ist neu“"]],
+[96, ["„Alles prüfen lassen“ ordnet auch offene Buchungen zu"]],
+[95, ["Offene Erstattungen direkt aus den Auswertungen öffnen und verknüpfen"]],
+[94, ["Keine Regelvorschläge mehr für PayPal und Klarna selbst, nur für den Händler dahinter"]],
+[93, ["Lernregeln löschen geht viel schneller", "Regeln ohne Treffer lassen sich gesammelt löschen"]],
+[92, ["Neue Nutzer starten mit fertigen Kategorien und Lernregeln", "„Mit KI zuordnen“ führt in vier Schritten durch die Zuordnung"]],
+[91, ["Falsch zugeordnete Buchungen werden beim Prüfen wieder geöffnet"]],
+[90, ["Neu: „Alles prüfen lassen“ für Buchungen und Lernregeln"]],
+[89, ["Auswertungen am Handy übersichtlicher, ohne Zeilenumbrüche"]],
+[88, ["Neu: Liste offener Buchungen für eine KI erstellen und die Antwort einlesen"]],
+[87, ["Kontostände werden aus den importierten Buchungen vorgeschlagen"]],
+[86, ["Lernregeln von Hand anlegen: eigenes Formular mit Trefferzahl"]],
+[85, ["Statt „Eigenes Konto“ steht der Name des Kontos", "Zahlungen auf das Baufinanzierungskonto zählen immer als Tilgung"]],
+[83, ["Neue Leiste unten am Handy", "Suche über Buchungen, Verträge, Konten und Dokumente", "Die Zurück-Taste führt zur vorigen Ansicht"]],
+[82, ["„Zustehendes Kapital“ öffnest du jetzt bei den Kontoständen des Kindes"]],
+[81, ["„Zustehendes Kapital“ der Kinder ist einfacher aufgebaut"]],
+[79, ["Zurückgekommene Überweisungen werden erkannt"]],
+[78, ["Speichern am Handy fängt sich nach Störungen von selbst"]],
+[77, ["Offene Buchungen eines Empfängers werden nach Zweck aufgeteilt"]],
+[76, ["Offene Buchungen je Händler gesammelt zuordnen"]],
+[75, ["Lernregel festlegen: Die Trefferzahl läuft beim Tippen mit"]],
+[74, ["Das Programm meldet neue Versionen selbst"]]
+]
+</script>
 <script>
 const MOBILE=!window.showOpenFilePicker||!!window.__MO_MOBILE||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // Version 51: eigene Liniensymbole
@@ -2191,7 +2225,11 @@ async function knownPaths(){
   if(root)for(const k in out.rel)if(!out.path[k])out.path[k]=out.rel[k]?root+'\\'+out.rel[k]:root;
   return out;
 }
-const programRow=row=>row('Programm',APP_VERSION?'Version '+APP_VERSION:'Demo',WEB_APP||MOBILE?'':localPath(),WEB_APP?'<button type="button" id="bUpdCheck">Nach neuer Version suchen</button><div id="updCheckInfo" class="hint" role="status"></div>':'');
+// Version 97: Neuerungen stehen im Block „neues“ über dem Programm
+const readNews=t=>{try{const l=JSON.parse(t);return Array.isArray(l)?l.filter(x=>Array.isArray(x)&&+x[0]&&Array.isArray(x[1])).map(x=>[+x[0],x[1].map(String)]):[]}catch(e){return []}};
+const NEWS=readNews($('#neues').textContent);
+const newsHtml=()=>'<details class="help neu-liste"><summary>Was ist neu</summary>'+NEWS.map(([v,t])=>'<b>Version '+v+'</b><ul>'+t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</details>';
+const programRow=row=>row('Programm',APP_VERSION?'Version '+APP_VERSION:'Demo',WEB_APP||MOBILE?'':localPath(),(WEB_APP?'<button type="button" id="bUpdCheck">Nach neuer Version suchen</button><div id="updCheckInfo" class="hint" role="status"></div>':'')+newsHtml());
 async function renderPathInfo(){
   const el=$('#pathInfo');if(!el)return;
   const row=(l,v,h,k)=>'<div class="path-row"><b>'+l+'</b><div><code>'+esc(v)+'</code>'+(h?'<div class="hint">'+esc(h)+'</div>':'')+(k||'')+'</div></div>';
@@ -5543,15 +5581,35 @@ if(MOBILE){
 // kurz nach dem Start, beim Zurückkehren und alle 30 Minuten. sw.js ist klein und nennt die veröffentlichte Version.
 let updNew=0,updLater=false,updLast=0,updBusy=false;
 const updWait=ms=>new Promise(r=>setTimeout(r,ms));
+// Version 97: Stichpunkte zu allen Versionen, die auf diesem Gerät noch nicht liefen. Vor dem Laden kommen sie aus der
+// veröffentlichten Seite. Hat der Browser die neue Version schon selbst geladen, erscheinen sie einmal danach.
+let updNews=[],updNewsFor=0,updAfter=[],updAll=false;
+const NEWS_KEY='mo-neues',newsSeen=v=>{try{localStorage.setItem(NEWS_KEY,String(v))}catch(e){}};
 function updShow(){
- const on=updNew>APP_VERSION&&!updLater;$('#updBar').hidden=!on;document.documentElement.classList.toggle('upd',on);
- if(on)$('#updTitle').textContent='Version '+updNew+' ist da';
+ const neu=updNew>APP_VERSION&&!updLater,on=neu||updAfter.length>0,list=(neu?updNews:updAfter).flatMap(x=>x[1]),bar=$('#updBar'),box=$('#updNews');
+ bar.hidden=!on;document.documentElement.classList.toggle('upd',on);if(!on)return;
+ $('#updTitle').textContent=neu?'Version '+updNew+' ist da':'Neu in Version '+APP_VERSION;$('#updSafe').hidden=$('#updLater').hidden=!neu;
+ if(!updBusy)$('#updGo').textContent=neu?'Jetzt laden':'Alles klar';
+ bar.classList.toggle('mit',list.length>0);box.hidden=!list.length;
+ box.innerHTML='<ul>'+(updAll?list:list.slice(0,4)).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+(!updAll&&list.length>4?'<button type="button" id="updAll">Alle '+list.length+' Neuerungen anzeigen</button>':'');
+ document.documentElement.style.setProperty('--upd',bar.offsetHeight+'px');
+}
+async function updFetchNews(){
+ if(updNew<=APP_VERSION||updNewsFor===updNew)return;
+ try{const r=await fetch('./',{cache:'no-store'}),t=r.ok?await r.text():'',n=+(t.match(/<title>MyOrganizer – Version (\d+)/)||[])[1]||0;if(n<updNew)return;
+  const m=t.match(/<script type="application\/json" id="neues">([\s\S]*?)<\/script>/);updNews=m?readNews(m[1]).filter(x=>x[0]>APP_VERSION):[];updNew=updNewsFor=n}catch(e){}
+}
+// Aufruf beim Start, sobald die Daten geladen sind
+function newsAfterStart(){
+ if(!WEB_APP)return;let seen=0;try{seen=+localStorage.getItem(NEWS_KEY)||0}catch(e){return}
+ if(noDataYet()||seen>=APP_VERSION){if(!seen)newsSeen(APP_VERSION);return}
+ updAfter=NEWS.filter(x=>x[0]<=APP_VERSION&&x[0]>(seen||APP_VERSION-1));if(updAfter.length)updShow();else newsSeen(APP_VERSION);
 }
 // Liefert die veröffentlichte Versionsnummer, 0 wenn sie nicht abrufbar ist
 async function updCheck(force){
  if(!WEB_APP||updBusy||(!force&&(document.visibilityState!=='visible'||Date.now()-updLast<60000)))return 0;
  updLast=Date.now();
- try{const r=await fetch('sw.js',{cache:'no-store'}),n=r.ok?+((await r.text()).match(/myorganizer-(\d+)/)||[])[1]||0:0;if(n>updNew)updNew=n;updShow();return n}catch(e){return 0}
+ try{const r=await fetch('sw.js',{cache:'no-store'}),n=r.ok?+((await r.text()).match(/myorganizer-(\d+)/)||[])[1]||0:0;if(n>updNew){updNew=n;updAll=false}await Promise.race([updFetchNews(),updWait(6000)]);updShow();return n}catch(e){return 0}
 }
 // Angefangenes, das erst mit einem eigenen Knopf gespeichert wird
 const updDraft=()=>!!hhPendingImport||!!$('#hhPasteText').value.trim()||!!document.querySelector('.rule-form-open,#hhAssignPanel[data-dirty]:not([hidden])');
@@ -5570,11 +5628,13 @@ async function updLoad(){
   while((writing||mobWriting)&&Date.now()<end)await updWait(200);
   if(writing||mobWriting)return stop('Deine Datei wird noch gespeichert. Bitte versuche es gleich noch einmal.');
   if(DIRECT&&handle&&mobDirty&&!await uiAsk('Die letzte Änderung steht noch nicht in deiner Datei. Sie ist auf diesem Handy gespeichert und bleibt erhalten.\n\nNeue Version trotzdem laden?','Trotzdem laden','Abbrechen'))return;
-  location.reload();await updWait(10000);
- }finally{updBusy=false;b.disabled=false;b.textContent='Jetzt laden'}
+  if(updNews.length)newsSeen(updNew);location.reload();await updWait(10000);
+ }finally{updBusy=false;b.disabled=false;updShow()}
 }
 if(WEB_APP){
- $('#updGo').onclick=updLoad;$('#updLater').onclick=()=>{updLater=true;updShow()};
+ $('#updGo').onclick=()=>{if(updNew>APP_VERSION&&!updLater)return updLoad();updAfter=[];updAll=false;newsSeen(APP_VERSION);updShow()};
+ $('#updNews').onclick=e=>{if(e.target.id==='updAll'){updAll=true;updShow()}};
+$('#updLater').onclick=()=>{updLater=true;updShow()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updLater=false;updShow();updCheck()}});
  setTimeout(updCheck,4000);setInterval(updCheck,1800000);
  document.addEventListener('click',async e=>{if(!e.target.closest('#bUpdCheck'))return;const say=t=>{const o=$('#updCheckInfo');if(o)o.textContent=t};
@@ -5607,7 +5667,7 @@ try{if(!window.__MO_DEMO){const lr=localStorage.getItem('mo-last-run');if(!local
 const now=new Date();$('#newMonth').value=String(now.getMonth()+1).padStart(2,'0')+'.'+now.getFullYear();
 $('#accType').innerHTML=typeOpts('');showView(view);render();
 localReady=loadLocal();
-(async()=>{await localReady;
+(async()=>{await localReady;newsAfterStart();
  if(MOBILE&&mobSig===null)mobSig=contentSig();updateFileUi();if(MOBILE){try{if(!window.__MO_DEMO&&!mobDirty&&(await kvGet('mobDirty'))){mobSince=(await kvGet('mobSince'))||'';mobShowDirty(true);if(!(DIRECT&&await kvGet('handle')))uiAsk('Deine letzten Änderungen sind noch nicht gesichert'+(mobSince?' (seit '+whenText(mobSince)+')':'')+'.\n\nSie liegen nur auf diesem Handy und fehlen am PC. Jetzt die Datei sichern?','Jetzt sichern','Später').then(ja=>{if(ja)mobSave()})}}catch(e){}mobWelcomeUpdate()}
  else if(!window.__MO_DEMO&&!handle&&hasAnyStoredData())status('Du siehst den Stand aus dem Browser. Verbinde deine Datendatei über „Arbeitsordner einbinden“ oder „Datei öffnen“, damit Änderungen dauerhaft gespeichert werden.');
  try{await resume(false)}catch(e){}startReady=true;mobReady=true;updateFileUi();if(view==='home')renderHome()})();
