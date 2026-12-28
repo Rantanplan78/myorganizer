@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 99</title>
+<title>MyOrganizer – Version 100</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1540,6 +1540,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[100, ["Wer beim Einlesen die Liste statt der Antwort einfügt, bekommt einen Hinweis", "Das Muster aus der Liste legt keine Kategorie „Name“ mehr an"]],
 [99, ["„Alles prüfen lassen“ nimmt nur noch Neues und Ungeprüftes in die Liste", "Schon geprüfte Buchungen und Lernregeln kommen nicht noch einmal dran"]],
 [98, ["„Alles prüfen lassen“ nennt bei PayPal jetzt die einzelnen Händler", "Dadurch lassen sich mehr offene Buchungen zuordnen"]],
 [97, ["Bei jeder neuen Version steht hier kurz, was neu ist", "Alle Neuerungen findest du unter „Datei und Sicherung“ bei „Was ist neu“"]],
@@ -4202,9 +4203,14 @@ async function auExport(all){
 //  "buchungen":[{"id":"k…","von":"heutige Kategorie","zu":"Kategorie","monate":["2026-08"],"wort":"optional"}],
 //  "zu":"Sonstige" heißt: nach Lernregel neu zuordnen, sonst wieder öffnen
 //  "regeln":[{"id":"r…","loeschen":true},{"id":"r…","zu":"Kategorie","suchwert":"…","exakt":false,"aktiv":true},{"neu":{"merkmal":"recipientName","suchwert":"…","exakt":false,"merkmal2":"","suchwert2":"","exakt2":false},"zu":"Kategorie"}]}
+// Das Muster aus der Anleitung ist keine Antwort. Wer den ganzen Chat einfügt, hat beides dabei: Dann zählt die letzte Antwort.
+const auSample=d=>(d.kategorien||[]).some?.(k=>k&&k.von==='Alter Name'&&k.zu==='Neuer oder vorhandener Name');
+const auIsList=text=>/^\s*(\uFEFF)?MyOrganizer: Gesamtprüfung/.test(text)||/"Alter Name"/.test(text)&&/\[BUCHUNGEN\]/.test(text);
 function auParse(text){
- let d;try{d=JSON.parse(firstJson(String(text).replace(/^\uFEFF/,'')))}catch(e){return null}
- if(!d||d.format!==AU_FORMAT)return null;const l=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+ let d=null;text=String(text);
+ for(const m of text.matchAll(/\{\s*"format"/g))try{const x=JSON.parse(firstJson(text.slice(m.index)));if(x&&x.format===AU_FORMAT&&!auSample(x))d=x}catch(e){}
+ if(!d)try{const x=JSON.parse(firstJson(text));if(x&&x.format===AU_FORMAT&&!auSample(x))d=x}catch(e){}
+ if(!d)return null;const l=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
  return {liste:/^[AN][0-9a-z]{6}$/.test(d.liste)?d.liste:'',kategorien:l(d.kategorien),buchungen:l(d.buchungen),regeln:l(d.regeln)};
 }
 // Welche Buchungen meint die Datei? Nur solche, die noch die erwartete Kategorie haben.
@@ -4212,7 +4218,9 @@ function auRows(d){
  const groups=new Map(auGroups().list.map(g=>[g.id,g])),seen=new Set(),rows=[],only=auKnownList(householdData(),d.liste)?d.liste+'|':'';let gone=0;
  for(const x of d.buchungen){
   const g=groups.get(x.id),word=normText(x.wort||''),mon=Array.isArray(x.monate)?new Set(x.monate):null,to=String(x.zu||'');
-  const txs=g?g.txs.filter(t=>!seen.has(t)&&t.category===x.von&&(!only||String(t.auList||'').startsWith(only))&&(!mon||mon.has(String(t.bookingDate||'').slice(0,7)))&&(!word||normText([t.purpose,t.bookingText].join(' ')).includes(word))):[];
+  // Steht vom Händler etwas in der Liste, ist nur das gemeint. Schon geprüfte Buchungen bleiben dann, wie sie sind.
+  const part=only&&g&&g.txs.some(t=>String(t.auList||'').startsWith(only));
+  const txs=g?g.txs.filter(t=>!seen.has(t)&&t.category===x.von&&(!part||String(t.auList||'').startsWith(only))&&(!mon||mon.has(String(t.bookingDate||'').slice(0,7)))&&(!word||normText([t.purpose,t.bookingText].join(' ')).includes(word))):[];
   if(!txs.length){gone++;continue}
   const by={auto:[],group:[],hand:[]};txs.forEach(t=>{seen.add(t);const k=auKind(t);by[k==='H'?'hand':k==='G'||k==='P'?'group':'auto'].push(t)});
   for(const kind of ['auto','group','hand'])if(by[kind].length)rows.push({key:rows.length,kind,from:x.von,to,txs:by[kind],out:g.key[0]==='r',label:[auName(g),g.label,mon?[...mon].join(', '):''].filter(Boolean).join(' · ')});
@@ -4283,7 +4291,8 @@ function auSimulate(d,rows,off){
 }
 async function auImport(given){
  const text=typeof given==='string'?given:await askTextFile('Korrekturen einlesen','den Korrekturen','Vorschau zeigen');if(text===null)return;
- const d=auParse(text);if(!d){await uiPreview('Nichts erkannt','<p>Das ist keine vollständige Korrekturdatei für MyOrganizer. Geändert wurde nichts.</p><p>Kommt der Text von einer KI, war die Antwort vielleicht abgeschnitten. Schreib ihr: „Gib mir das vollständige JSON noch einmal in einem Codeblock.“</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
+ const d=auParse(text);if(!d&&auIsList(text)){await uiPreview('Das ist die Liste','<p>Hier gehört die Antwort der KI hinein, nicht die Liste selbst. Geändert wurde nichts.</p><p>Schick die Liste zuerst an deine KI und füge dann ihre Antwort hier ein.</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
+ if(!d){await uiPreview('Nichts erkannt','<p>Das ist keine vollständige Korrekturdatei für MyOrganizer. Geändert wurde nichts.</p><p>Kommt der Text von einer KI, war die Antwort vielleicht abgeschnitten. Schreib ihr: „Gib mir das vollständige JSON noch einmal in einem Codeblock.“</p>',[{label:'Verstanden',val:'ok',primary:true}]);return}
  status('Vorschau wird berechnet …');await new Promise(r=>setTimeout(r,30));auTakeOver(auGroups());
  const book=householdData(),{rows,gone}=auRows(d),sim=auSimulate(d,rows,new Set(rows.filter(r=>r.kind==='hand').map(r=>r.key))),good=rows.filter(r=>!r.bad);status('');
  const note=[...sim.notes.map(esc),gone?`${zahl(gone,'Korrektur passt','Korrekturen passen')} nicht mehr, weil sich die Buchungen inzwischen geändert haben.`:''].filter(Boolean);
