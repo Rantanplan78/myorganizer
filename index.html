@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 108</title>
+<title>MyOrganizer – Version 109</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -91,7 +91,6 @@ td input.money{text-align:right}
 
 
 .action-input{min-width:150px;width:100%}
-.navcount{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#b91c1c;color:white;font-size:11px;font-style:normal;font-weight:700;margin-left:7px}
 @media(max-width:850px){.acc.sub{grid-template-columns:minmax(0,1fr);padding-left:0}}
 nav .iconbtn{display:inline-flex;width:30px;height:30px;padding:0;margin:0;align-items:center;justify-content:center;font-size:15px}
 .iconbtn{width:30px;height:30px;padding:0;border-radius:8px;font-size:15px}
@@ -248,8 +247,6 @@ body{background:radial-gradient(1100px 480px at 88% -8%,#e6eeff 0%,transparent 6
 nav{background:linear-gradient(180deg,#fff 0%,var(--soft) 100%)}
 nav .brand{font:700 19px var(--font);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
 nav button .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.navsug{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px;font-style:normal;font-weight:700;margin-left:6px;flex:0 0 auto}
-.navcount{flex:0 0 auto}
 button{transition:background .15s,border-color .15s,transform .12s,box-shadow .15s}
 button.p{background:var(--grad);border-color:transparent}
 button.p:hover{background:var(--grad);transform:translateY(-1px);box-shadow:0 6px 16px #0b647744}
@@ -426,7 +423,6 @@ nav button.on,nav button.on .nl-t,nav button.on .nav-symbol{color:#fff!important
 nav .grp[data-grp]{background:#eef3fb;border-color:#cfdaeb}
 nav .grp[data-grp].on{background:var(--acc);border-color:var(--acc)}
 nav .grp[data-grp] span[data-toggle]{width:24px;height:24px;font-size:13px;color:#334155;background:#fff}
-nav .navopen{background:#b45309}
 .hub-group{grid-column:1/-1;margin:12px 0 0;font:700 14px system-ui,sans-serif;color:#334155;border-bottom:1px solid var(--line);padding-bottom:4px}
 .hub-group:first-child{margin-top:0}
 .hh-heading-actions button{font-size:13px}
@@ -1156,9 +1152,8 @@ a{color:var(--acc)}
 .master-panel,#docStorageSection,.balance-check{border-top:1px solid var(--line)}
 .uiask .danger,.uiask .danger:hover{background:#b42318;border-color:#b42318;color:#fff}
 .uiask-in{display:block;width:100%;margin:0 0 16px;padding:11px 12px;font-size:16px}
-.todo{display:block;margin:12px 0 16px;padding:14px 16px 6px}.todo h2{margin:0 0 4px}
 .todo-row,.alertbox .todo-row,.todo-row:hover,.alertbox .todo-row:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400;white-space:normal}
-.todo h2+.todo-row,.such-liste .todo-row:first-child{border-top:0}
+.fristen .todo-row:first-child,.such-liste .todo-row:first-child{border-top:0}
 .todo-row .ico{flex:0 0 22px;width:22px;height:22px;color:var(--acc)}
 .todo-row span{flex:1;min-width:0}.todo-row b{display:block;font-weight:650;overflow-wrap:anywhere}.todo-row small{display:block;color:#46565e;font-size:13px}
 .todo-row::after{content:'›';color:#8aa0a8;font-size:19px;line-height:1}
@@ -1259,6 +1254,16 @@ html.mobile #hhSummary>.hh-kpi{flex:1 1 calc(50% - 5px);min-width:max-content}
 html.mobile #hhSummary>.hh-kpi:nth-child(n+3){flex-basis:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
 html.mobile #hhSummary>.hh-kpi .hh-why{flex:1 1 100%;margin:0}
 html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+/* Version 109: Signalpunkte */
+.sig{display:inline-block;flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#e39a00}.sig.rot{background:#d02424}
+nav button .nav-label .sig{margin-left:2px}
+.tile .tt>.sig{margin-left:8px;vertical-align:1px}
+.hh-main-switch button>.sig{width:8px;height:8px;margin-left:6px;vertical-align:2px}
+#mobMenu,html.mobile .tab-bar button{position:relative}
+#mobMenu>.sig{position:absolute;top:4px;right:4px;width:10px;height:10px;margin:0}
+.tab-bar button>.sig{position:absolute;top:7px;left:calc(50% + 9px);width:11px;height:11px;border:2px solid #fff;box-sizing:content-box;margin:-2px}
+.brand::after{display:none!important}
+.fristen{margin:10px 0 14px;padding:2px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 </style>
 </head>
 <body>
@@ -1553,6 +1558,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[109,["Punkte im Menü zeigen, wo etwas offen ist: Rot eilt, Gelb hat Zeit","„Zu erledigen“ auf der Startseite entfällt","Kündigungsfristen stehen jetzt direkt bei Versicherungen und Verträgen"]],
 [108,["Ampel: Bei jedem Jahr steht klar, ob es verteilt ist und was jeder Knopf tut","„Jetzt verteilen“ wirkt sofort, ganz ohne Speichern","Fenster am Handy lassen sich nicht mehr versehentlich vergrößern"]],
 [107,["„Mit KI zuordnen“ fragt nur noch, was die KI noch nicht geprüft hat","Mit „KI noch einmal fragen“ kommt schon Geprüftes bewusst wieder dran","Eine Korrektur gilt jetzt für alle offenen Buchungen des Händlers"]],
 [106,["Nach dem Verteilen öffnet sich gleich die Auswertung mit dem Ergebnis","Die Ampel zeigt, welche Jahre schon verteilt sind"]],
@@ -2658,12 +2664,10 @@ function openNotices(){
  const out=[];for(const kind of ['ins','con'])for(const x of (kind==='ins'?data.insurances:data.contracts)||[]){const i=noticeInfo(x);if(!i||(i.state!=='soon'&&i.state!=='missed'))continue;const c=kind==='ins'?INS_CFG:CON_CFG;out.push({kind,id:x.id,nd:i.nd,missed:i.state==='missed',name:x.name||(x[c.main]?x[c.main]+(x.type?' ('+x.type+')':''):x.type||c.defType)})}
  return out.sort((a,b)=>a.missed-b.missed||a.nd.localeCompare(b.nd));
 }
-function openNoticesHtml(){
- const all=openNotices(),rest=all.slice(3);
- return all.slice(0,3).map(n=>`<button type="button" class="todo-row${n.missed?'':' eilig'}" data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${ico(n.kind)}<span><b>${esc(n.name)}</b><small>${n.missed?'Kündigungsfrist seit '+dateDisplay(n.nd)+' vorbei':'Kündbar bis '+dateDisplay(n.nd)}</small></span></button>`).join('')
-  +(rest.length?`<button type="button" class="todo-row" data-v="${rest[0].kind==='ins'?'vers':'vertr'}">${ico('cal')}<span><b>${zahl(rest.length,'weitere Frist','weitere Fristen')}</b></span></button>`:'');
+function openNoticesHtml(kind){
+ return openNotices().filter(n=>n.kind===kind).map(n=>`<button type="button" class="todo-row${n.missed?'':' eilig'}" data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${sigDot({col:n.missed?'gelb':'rot',text:''})}<span><b>${esc(n.name)}</b><small>${n.missed?'Kündigungsfrist seit '+dateDisplay(n.nd)+' vorbei':'Kündbar bis '+dateDisplay(n.nd)}</small></span></button>`).join('');
 }
-function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+(openActionCount(list)?'<div class="s down">'+zahl(openActionCount(list),'Kündigungsfrist','Kündigungsfristen')+' beachten</div>':'')+'</div></div>'}
+function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+'</div></div>'+(openActionCount(list)?'<div class="fristen">'+openNoticesHtml(c===INS_CFG?'ins':'con')+'</div>':'')}
 function attachmentListHtml(x,c,editor=false){
  const docs=Array.isArray(x.attachments)?x.attachments:[];
  if(!editor)return '';
@@ -5573,16 +5577,12 @@ function renderHome(){
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
   const hb=householdData();
   let loan='';try{if(data.loan&&data.loan.originationDate&&((data.loan.history||[]).length||+data.loan.principal>0))loan=eur0(calculateLoanSchedule(loanData()).currentBalance)}catch(e){}
-  const fr=openActionCount(data.insurances)+openActionCount(data.contracts),sug=suggestionCount('ins')+suggestionCount('con');
   const insY=(data.insurances||[]).reduce((a,x)=>a+(+x.contribution||0)*(FREQ_YEAR[x.frequency]||0),0);
   const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:zahl(data.accounts.length,'Konto oder Depot','Konten und Depots')},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:zahl(hb.transactions.length,'Buchung','Buchungen')},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
-  const offen=openBookingCount(),wait=hhShareWait(),ready=wait.filter(a=>a.col==='gruen'),alt=wait.reduce((n,a)=>n+a.n,0),fertig=[...hhShareYears(hhShareO())].sort(),conY=(data.contracts||[]).reduce((a,x)=>a+(+x.cost||0)*(FREQ_YEAR[x.frequency]||0),0);if(conY)tiles[3].n=eur0(conY)+' jährlich';
-  const zeile=(sym,titel,text,attr)=>`<button type="button" class="todo-row" ${attr}>${ico(sym)}<span><b>${titel}</b><small>${text}</small></span></button>`;
-  const todo=fr||sug||offen?'<div class="sec alertbox todo"><h2>Zu erledigen</h2>'+(fr?openNoticesHtml():'')+(offen?zeile('hh',zahl(offen,'Buchung','Buchungen')+' ohne Kategorie','Gesammelt zuordnen','data-todo="offen"'):'')+(ready.length||alt>=HH_SHARE_MIN?zeile('hh',ready.length?ready.map(a=>a.y).sort().join(', ')+(ready.length===1?' ist':' sind')+' grün':(alt===offen?'Alle':alt.toLocaleString('de-DE')+' davon')+' aus früheren Jahren',ready.length?'Bereit zum Verteilen':fertig.length?`Noch nicht grün. Verteilt: ${fertig.join(', ')}`:'Ampel ansehen, ab Grün anteilig verteilen','data-share="open"'):'')+['ins','con'].map(k=>{const n=suggestionCount(k);return n?zeile(k,zahl(n,'Vorschlag','Vorschläge')+' für '+(k==='ins'?'Versicherungen':'Verträge'),'Regelmäßige Abbuchungen, die noch fehlen','data-todo="'+k+'"'):''}).join('')+'</div>':'';
-  $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+todo+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
+  const conY=(data.contracts||[]).reduce((a,x)=>a+(+x.cost||0)*(FREQ_YEAR[x.frequency]||0),0);if(conY)tiles[3].n=eur0(conY)+' jährlich';
+  $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p><div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';showSignals();
 }
-document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const o=e.target.closest('[data-todo]');if(o){const k=o.dataset.todo;if(k==='offen'){hhJumpReset();setHouseholdMainPanel('bookings');showView('haushalt');const p=$('#hhAssignPanel');if(p.hidden)$('#bHhAssign').click();else renderAssign();p.scrollIntoView({block:'start',behavior:'instant'})}else{sugOpen[k]=true;showView(k==='ins'?'vers':'vertr');$(k==='ins'?'#insuranceSuggest':'#contractSuggest').scrollIntoView({block:'start',behavior:'instant'})}return}
- const t=e.target.closest('.alertbox [data-v]');if(t)showView(t.dataset.v)});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-notice-kind]');if(n)showRecord(n.dataset.noticeKind,n.dataset.id,true)});
 // Navigation
 let prof='eltern';
 function modOf(){return 'app'}
@@ -5730,12 +5730,39 @@ let view='home';
 try{let v=localStorage.getItem('finanzen-view');if(v==='fin-uebersicht'||(v&&v.startsWith('uebersicht@')))v='hub-fin';if(v==='fin-staende')v='staende@eltern';if(v&&(v.includes('@')||TITLES[v]))view=v}catch(e){}
 try{if(location.hash.startsWith('#module=')){let h=decodeURIComponent(location.hash.slice(8));if(h.startsWith('uebersicht@'))h='hub-fin';if(h&&(h.includes('@')||TITLES[h]))view=h}}catch(e){}
 function navIcon(n){return viewIco(n.v||n.key)}
+// ===== Version 109: Signalpunkte =====
+// Je Ansicht höchstens ein Punkt: Rot = eine Kündigungsfrist läuft bald ab, Gelb = etwas ist offen, eilt aber nicht.
+// Neue Hinweise hier ergänzen, dann erscheinen sie im Menü, am Menüknopf, in der Leiste unten und auf der Startseite.
+let sigs={};
+function signals(){
+ const out={},add=(v,col,text)=>{const x=out[v]||(out[v]={col,text:''});if(col==='rot')x.col='rot';x.text+=(x.text?', ':'')+text};
+ for(const [kind,v] of [['ins','vers'],['con','vertr']]){
+  const fr=openNotices().filter(n=>n.kind===kind),bald=fr.filter(n=>!n.missed).length,sug=suggestionCount(kind);
+  if(bald)add(v,'rot',zahl(bald,'Kündigungsfrist läuft bald ab','Kündigungsfristen laufen bald ab'));
+  if(fr.length>bald)add(v,'gelb',zahl(fr.length-bald,'Kündigungsfrist ist vorbei','Kündigungsfristen sind vorbei'));
+  if(sug)add(v,'gelb',zahl(sug,'Vorschlag aus dem Haushaltsbuch','Vorschläge aus dem Haushaltsbuch'));
+ }
+ const offen=openBookingCount(),ready=hhShareWait().filter(a=>a.col==='gruen').length;
+ if(offen){const t=zahl(offen,'Buchung','Buchungen')+' ohne Kategorie';add('haushalt','gelb',t);add('hh:bookings','gelb',t)}
+ if(ready){const t=zahl(ready,'Jahr','Jahre')+' bereit zum Verteilen';add('haushalt','gelb',t);add('hh:analysis','gelb',t)}
+ return out;
+}
+const sigDot=x=>x?`<i class="sig ${x.col}"${x.text?` title="${esc(x.text)}" role="img" aria-label="${esc(x.text)}"`:' aria-hidden="true"'}></i>`:'';
+const sigSum=vs=>{const l=vs.map(v=>sigs[v]).filter(Boolean);return l.length?{col:l.some(x=>x.col==='rot')?'rot':'gelb',text:l.map(x=>x.text).join(', ')}:null};
+function setSig(el,x){if(!el)return;el.querySelector(':scope>.sig')?.remove();if(x)el.insertAdjacentHTML('beforeend',sigDot(x))}
+// Alles außerhalb des Menübaums, der seine Punkte beim Zeichnen selbst setzt
+function showSignals(){
+ document.querySelectorAll('[data-hh-panel],[data-hh-goto]').forEach(b=>setSig(b,sigs['hh:'+(b.dataset.hhPanel||b.dataset.hhGoto)]));
+ document.querySelectorAll('#tabBar [data-tab]').forEach(b=>setSig(b,sigs[b.dataset.tab]));
+ document.querySelectorAll('.tile[data-v] .tt').forEach(t=>setSig(t,sigs[t.closest('.tile').dataset.v]));
+ setSig($('#mobMenu'),sigSum(['vers','vertr','haushalt']));
+}
 function navHtml(nodes,depth){
   return nodes.map(n=>{
     const pad=' style="padding-left:'+(10+depth*16)+'px"',icon='<span class="nav-symbol" aria-hidden="true">'+navIcon(n)+'</span>';
     if(n.kids){const key=n.key,o=!closed.has(key);
-      const hub=HUB_OF_GROUP[key];return '<button class="grp'+(hub&&view===hub?' on':'')+'" data-mod="'+modOf(key)+'" data-grp="'+esc(key)+'"'+(hub?' data-hub="'+hub+'"':'')+' aria-expanded="'+o+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span></span><span data-toggle="'+esc(key)+'" title="Auf- oder zuklappen">'+(o?'▾':'▸')+'</span></button>'+(o?navHtml(n.kids,depth+1):'');}
-    const dot='';const oc=(n.v==='stamm-regeln'||n.v==='haushalt')?openBookingCount():0,openB=oc?'<i class="navcount navopen" title="'+zahl(oc,'Buchung','Buchungen')+' ohne Kategorie">'+oc+'</i>':'';const sc=n.v==='vers'?suggestionCount('ins'):(n.v==='vertr'?suggestionCount('con'):0),sugB=sc?'<i class="navsug" title="'+sc+' Vorschläge aus dem Haushaltsbuch">'+sc+'</i>':'';const cnt=n.v==='vers'?openActionCount(data.insurances):(n.v==='vertr'?openActionCount(data.contracts):0);const badge=cnt?'<i class="navcount" title="'+zahl(cnt,'Kündigungsfrist','Kündigungsfristen')+' beachten">'+cnt+'</i>':'';return '<button class="'+(depth?'kid':'grp')+(n.v===view.replace(/^kinder@/,'staende@')?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+badge+sugB+openB+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
+      const hub=HUB_OF_GROUP[key];return '<button class="grp'+(hub&&view===hub?' on':'')+'" data-mod="'+modOf(key)+'" data-grp="'+esc(key)+'"'+(hub?' data-hub="'+hub+'"':'')+' aria-expanded="'+o+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+(o?'':sigDot(sigSum(n.kids.map(k=>k.v))))+'</span><span data-toggle="'+esc(key)+'" title="Auf- oder zuklappen">'+(o?'▾':'▸')+'</span></button>'+(o?navHtml(n.kids,depth+1):'');}
+    const dot=sigDot(sigs[n.v]);return '<button class="'+(depth?'kid':'grp')+(n.v===view.replace(/^kinder@/,'staende@')?' on':'')+'" data-mod="'+modOf(n.v)+'" data-v="'+n.v+'"'+pad+'>'+icon+'<span class="nav-label"><span class="nl-t">'+esc(n.label)+'</span>'+dot+'</span><span class="nav-popout" data-popout="'+n.v+'" title="In separatem Fenster öffnen" aria-label="'+esc(n.label)+' in separatem Fenster öffnen">↗</span></button>';
   }).join('');
 }
 function groupKeys(nodes,out){out=out||[];nodes.forEach(n=>{if(n.kids){out.push(n.key);groupKeys(n.kids,out)}});return out}
@@ -5749,7 +5776,7 @@ function applyMonthColor(m){
  for(const k in set)document.documentElement.style.setProperty(k,set[k]);
  const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=c;
 }
-function renderNav(){applyMonthColor();document.documentElement.dataset.mod=modOf(view);$('#nav').innerHTML='<div class="navhead"><div><div class="brand" data-v="home" title="Zur Startseite">MyOrganizer</div>'+(APP_VERSION?'<i class="ver">Version '+APP_VERSION+'</i>':'')+'</div><div class="bar" style="gap:4px;flex-wrap:nowrap"><button class="iconbtn" id="bTreeAll" title="Menübaum ein- oder ausklappen" aria-label="Menübaum ein- oder ausklappen">⇕</button><button class="iconbtn" id="bNavHide" title="Menü ausblenden" aria-label="Menü ausblenden">«</button></div></div><button type="button" class="file-chip" id="fileChip" data-v="set-backup" title="Datei und Sicherung öffnen"></button>'+navHtml(buildTree(),0);updateFileUi()}
+function renderNav(){applyMonthColor();sigs=signals();document.documentElement.dataset.mod=modOf(view);$('#nav').innerHTML='<div class="navhead"><div><div class="brand" data-v="home" title="Zur Startseite">MyOrganizer</div>'+(APP_VERSION?'<i class="ver">Version '+APP_VERSION+'</i>':'')+'</div><div class="bar" style="gap:4px;flex-wrap:nowrap"><button class="iconbtn" id="bTreeAll" title="Menübaum ein- oder ausklappen" aria-label="Menübaum ein- oder ausklappen">⇕</button><button class="iconbtn" id="bNavHide" title="Menü ausblenden" aria-label="Menü ausblenden">«</button></div></div><button type="button" class="file-chip" id="fileChip" data-v="set-backup" title="Datei und Sicherung öffnen"></button>'+navHtml(buildTree(),0);showSignals();updateFileUi()}
 function updTitle(){
   $('#viewTitle').textContent=view.includes('@')?pname(prof)+': '+(view.startsWith('uebersicht')?'Übersicht':view.startsWith('staende')?'Kontostände':'Zustehendes Kapital'):(TITLES[view]||'');$('.top:has(#viewTitle)').hidden=view==='home';
 }
@@ -6168,7 +6195,7 @@ const TABS=[['home','Start','home'],['hub-fin','Finanzen','fin'],['haushalt','Ha
 const tabOf=v=>v.includes('@')?'hub-fin':v==='stamm-regeln'?'haushalt':v;
 function renderTabs(){if(!MOBILE)return;const an=tabOf(view);document.querySelectorAll('#tabBar button').forEach(b=>{const x=b.dataset.tab===an;b.classList.toggle('on',x);if(x)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 if(MOBILE){
- const bar=$('#tabBar');bar.hidden=false;bar.innerHTML=TABS.map(([v,t,i])=>`<button type="button" data-tab="${v}">${ico(i)}<span>${t}</span></button>`).join('');
+ const bar=$('#tabBar');bar.hidden=false;bar.innerHTML=TABS.map(([v,t,i])=>`<button type="button" data-tab="${v}">${ico(i)}<span>${t}</span></button>`).join('');showSignals();
  bar.onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(view===b.dataset.tab)window.scrollTo({top:0,behavior:'smooth'});else showView(b.dataset.tab);if(b.dataset.tab==='suche')$('#sucheFeld').focus()};
  // Selten gebrauchte Einstellungen der Kontostände stehen am Handy eingeklappt
  const d=document.createElement('details');d.className='fold';d.innerHTML='<summary>Ansicht ändern</summary><div class="bar"></div>';const sort=$('#monthOrder');sort.closest('.bar').after(d);d.lastElementChild.append($('#showInact').closest('label'),sort);
