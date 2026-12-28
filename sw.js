@@ -1,5 +1,5 @@
 // Lädt immer die neueste Fassung und hält sie für den Betrieb ohne Internet bereit.
-const SPEICHER='myorganizer-94',DATEIEN=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const SPEICHER='myorganizer-95',DATEIEN=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SPEICHER).then(c=>c.addAll(DATEIEN)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('myorganizer-')&&x!==SPEICHER).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
