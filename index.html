@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 106</title>
+<title>MyOrganizer – Version 107</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1550,6 +1550,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[107,["„Mit KI zuordnen“ fragt nur noch, was die KI noch nicht geprüft hat","Mit „KI noch einmal fragen“ kommt schon Geprüftes bewusst wieder dran","Eine Korrektur gilt jetzt für alle offenen Buchungen des Händlers"]],
 [106,["Nach dem Verteilen öffnet sich gleich die Auswertung mit dem Ergebnis","Die Ampel zeigt, welche Jahre schon verteilt sind"]],
 [105,["Grüne Jahre werden erst verteilt, wenn du es für das Jahr auslöst","Die Ampel zeigt nur noch grün oder gelb (noch nicht grün)","Die Prozentzahl sinkt beim Zuordnen sichtbar mit, auch bei grünen Jahren"]],
 [104,["Eine Ampel zeigt je Jahr, wie verlässlich die anteilige Verteilung ist","Nur grüne Jahre werden verteilt, andere Jahre bleiben offen","Du siehst, wie viele große Buchungen bis Grün noch fehlen"]],
@@ -4103,11 +4104,15 @@ function aiRow(g,people){
  return {id:aiId(g),name,words:[aiClean(g.label),...words].filter(Boolean).join(' '),out:g.key[0]==='r',n:g.txs.length,priv:aiPrivate(g)};
 }
 // „andere Zwecke“ und PayPal ohne Händler sagen einer KI nichts. Leer gemerkt (''): Die KI wusste es nicht, nicht noch einmal fragen.
-const aiAsked=g=>(householdData().aiCats||{})[aiId(g)]==='';
-const aiOpen=list=>list.filter(g=>!g.sure&&!g.pay&&g.part!==''&&!aiAsked(g));
+// Version 107: Auch was bei „Alles prüfen lassen“ geprüft wurde und offen blieb (auOk), gilt als gefragt. Eine einzelne neue Buchung
+// macht einen schon gefragten Händler nicht wieder ungeprüft, erst wenn mehr als die Hälfte neu ist.
+const aiChecked=(g,open)=>g.txs.filter(t=>t.auOk===open).length*2>=g.txs.length;
+const aiAsked=(g,open=auCatId(householdData(),'Sonstige'))=>(householdData().aiCats||{})[aiId(g)]===''||aiChecked(g,open);
+const aiCan=list=>list.filter(g=>!g.sure&&!g.pay&&g.part!=='');
+const aiOpen=(list,again)=>{const open=auCatId(householdData(),'Sonstige');return aiCan(list).filter(g=>again||!aiAsked(g,open))};
 function aiBoxHtml(list){
- const open=aiOpen(list),n=open.filter(g=>!aiPrivate(g)).length,k=list.filter(g=>g.ai).length,asked=list.filter(g=>!g.sure&&aiAsked(g)).length;if(!open.length&&!k&&!asked)return '';
- return `<div class="ai-box"><b>${n?'Schneller mit einer KI':'Zuordnen mit einer KI'}</b><p class="ai-sub">${n?`ChatGPT, Gemini, Claude oder eine andere KI kann für ${zahl(n,'Gruppe','Gruppen')} eine Kategorie vorschlagen. Das ist freiwillig, du bestätigst alles selbst.`:k?'Alle Gruppen aus der Liste sind beantwortet. Bestätige die Vorschläge unten.':asked?'Den Rest wusste die KI nicht. Wähle die Kategorie unten selbst.':'Übrig sind nur Namen, die nach Privatpersonen aussehen. Wähle die Kategorie am besten unten selbst.'}</p><div class="bar">${open.length?`<button type="button"${n?' class="p"':''} data-ai-out>Mit KI zuordnen</button><button type="button" data-ai-in>Antwort einlesen</button>`:''}${k||asked?`<button type="button" class="linkbtn" data-ai-del>${k?zahl(k,'KI-Vorschlag','KI-Vorschläge')+' entfernen':'KI noch einmal fragen'}</button>`:''}</div></div>`;
+ const open=aiOpen(list),n=open.filter(g=>!aiPrivate(g)).length,k=list.filter(g=>g.ai).length,can=aiCan(list),asked=can.length-open.length;if(!open.length&&!k&&!asked)return '';
+ return `<div class="ai-box"><b>${n?'Schneller mit einer KI':'Zuordnen mit einer KI'}</b><p class="ai-sub">${n?`ChatGPT, Gemini, Claude oder eine andere KI kann für ${zahl(n,'Gruppe','Gruppen')} eine Kategorie vorschlagen. Das ist freiwillig, du bestätigst alles selbst.`:k?'Alle Gruppen aus der Liste sind beantwortet. Bestätige die Vorschläge unten.':asked&&asked===can.length?'Die übrigen Gruppen hat die KI schon geprüft und nicht erkannt. Wähle die Kategorie unten selbst.':'Übrig sind nur Namen, die nach Privatpersonen aussehen. Wähle die Kategorie am besten unten selbst.'}</p><div class="bar">${open.length?`<button type="button"${n?' class="p"':''} data-ai-out>Mit KI zuordnen</button>`:''}${can.length?'<button type="button" data-ai-in>Antwort einlesen</button>':''}${asked?'<button type="button" class="linkbtn" data-ai-again>KI noch einmal fragen</button>':''}${k?`<button type="button" class="linkbtn" data-ai-del>${zahl(k,'KI-Vorschlag','KI-Vorschläge')} entfernen</button>`:''}</div>${asked&&n?`<p class="ai-sub">${zahl(asked,'Gruppe','Gruppen')} hat die KI schon geprüft und nicht erkannt. Sie ${asked===1?'ist':'sind'} nicht noch einmal dabei.</p>`:''}</div>`;
 }
 function aiText(rows){
  const inc=householdData().categories.filter(c=>c.kind==='income').map(c=>c.name);
@@ -4148,8 +4153,9 @@ async function aiHand(make,more=''){
 }
 const AI_PART=120;
 // Geführter Weg: 1 Liste, 2 KI fragen, 3 Antwort einlesen, 4 Vorschläge bestätigen
-async function aiGuide(step=1){
- const people=asPeople(),groups=new Map(asGroups().list.map(g=>[aiId(g),g])),rows=aiOpen([...groups.values()]).map(g=>aiRow(g,people)).filter(r=>r.name),on=new Set(rows.filter(r=>!r.priv).map(r=>r.id));
+// again: auch schon Geprüftes noch einmal in die Liste
+async function aiGuide(step=1,again=false){
+ const people=asPeople(),groups=new Map(asGroups().list.map(g=>[aiId(g),g])),rows=aiOpen([...groups.values()],again).map(g=>aiRow(g,people)).filter(r=>r.name),on=new Set(rows.filter(r=>!r.priv).map(r=>r.id));
  let warn='',typed='';
  for(;;){
   if(step===1){
@@ -4166,7 +4172,7 @@ async function aiGuide(step=1){
   const pick=await aiAnswer(groups,typed,warn);warn='';if(pick.go==='no')return;typed=pick.text;if(pick.go==='back'){step=rows.length?2:1;if(!on.size)step=1;continue}
   if(auParse(typed)){auImport(typed);return}
   const res=aiRead(typed,groups);if(!res.take.size&&!res.empty.size){warn=aiNothing(res);continue}
-  const again=await aiTake(groups,res);if(again)aiGuide();return;
+  if(await aiTake(groups,res))aiGuide();return;
  }
 }
 const aiNothing=r=>r.bad.size?`Diese Kategorien gibt es bei dir nicht oder sie passen nicht zur Richtung: ${[...r.bad].slice(0,8).map(esc).join(', ')}. Bitte die KI, nur die Kategorien aus dem Text zu verwenden.`:r.gone?'Diese Zeilen gehören zu Buchungen, die nicht mehr offen sind.':'In dem Text steht keine Kennung aus deiner Liste. Schreib der KI: „Antworte noch einmal, jede Zeile als Kennung;Kategorie, die Kennung unverändert.“';
@@ -4182,7 +4188,9 @@ async function aiAnswer(groups,typed,warn){
 // Schritt 4: als Vorschlag merken, zugeordnet wird erst beim Bestätigen
 async function aiTake(groups,res){
  const h=householdData(),next={};let n=0;for(const [id,c] of Object.entries(h.aiCats||{}))if(groups.has(id))next[id]=c;
- res.empty.forEach(id=>{if(!next[id])next[id]=''});res.take.forEach((c,id)=>{next[id]=c;n+=groups.get(id).txs.length});
+ const open=auCatId(h,'Sonstige');
+ // Leer beantwortet heißt geprüft. Der Vermerk an der Buchung bleibt, auch wenn sich die Gruppen später anders aufteilen. Sammelzeilen nennt „Alles prüfen lassen“ noch einzeln.
+ res.empty.forEach(id=>{if(!next[id])next[id]='';const g=groups.get(id);if(!auMixed(g))g.txs.forEach(t=>t.auOk=open)});res.take.forEach((c,id)=>{next[id]=c;n+=groups.get(id).txs.length});
  h.aiCats=next;asSkip.clear();if(await persist()===false)return false;
  const panel=()=>{const el=$('#hhAssignPanel');if(el.hidden)return;renderAssign();el.scrollIntoView({block:'start',behavior:'instant'})};panel();
  const left=aiOpen(asGroups().list).filter(g=>!aiPrivate(g)).length,e=res.empty.size,bad=res.bad,more=[e&&`${zahl(e,'Gruppe wusste','Gruppen wusste')} die KI nicht. Dafür wählst du die Kategorie selbst.`,res.gone&&`${zahl(res.gone,'Zeile gehört','Zeilen gehören')} zu Buchungen, die nicht mehr offen sind.`,bad.size&&`Diese Kategorien gibt es bei dir nicht oder sie passen nicht zur Richtung: ${[...bad].slice(0,8).map(esc).join(', ')}${bad.size>8?' …':''}.`,left&&`Für ${zahl(left,'weitere Gruppe','weitere Gruppen')} kannst du die KI noch fragen.`].filter(Boolean);
@@ -4232,8 +4240,8 @@ async function askTextFile(title,what,yes){
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest&&e.target.closest('#hhAssignPanel button');if(!b)return;
- if(b.dataset.aiOut!==undefined)aiGuide();else if(b.dataset.aiIn!==undefined)aiGuide(3);
- else if(b.dataset.aiDel!==undefined){if(Object.values(householdData().aiCats||{}).some(Boolean)&&!await uiAsk('Alle noch nicht bestätigten Vorschläge der KI entfernen? Schon zugeordnete Buchungen bleiben.','Entfernen','Abbrechen'))return;delete householdData().aiCats;await persist();renderAssign()}
+ if(b.dataset.aiOut!==undefined)aiGuide();else if(b.dataset.aiAgain!==undefined)aiGuide(1,true);else if(b.dataset.aiIn!==undefined)aiGuide(3);
+ else if(b.dataset.aiDel!==undefined){if(Object.values(householdData().aiCats||{}).some(Boolean)&&!await uiAsk('Alle noch nicht bestätigten Vorschläge der KI entfernen? Schon zugeordnete Buchungen bleiben.','Entfernen','Abbrechen'))return;const c=householdData().aiCats||{};for(const id in c)if(c[id])delete c[id];await persist();renderAssign()}
 });
 
 // ===== Version 90: Alle Buchungen, Kategorien und Lernregeln prüfen lassen =====
@@ -4459,7 +4467,8 @@ function auRows(d){
  for(const x of d.buchungen){
   const g=groups.get(x.id),word=normText(x.wort||''),mon=Array.isArray(x.monate)?new Set(x.monate):null,to=String(x.zu||'');
   // Steht vom Händler etwas in der Liste, ist nur das gemeint. Schon geprüfte Buchungen bleiben dann, wie sie sind.
-  const part=only&&g&&g.txs.some(t=>String(t.auList||'').startsWith(only));
+  // Ausnahme: offene Buchungen eines eindeutigen Händlers. Sonst blieben die übrigen ohne Hinweis offen.
+  const part=only&&g&&(x.von!=='Sonstige'||word||auMixed(g))&&g.txs.some(t=>String(t.auList||'').startsWith(only));
   const txs=g?g.txs.filter(t=>!seen.has(t)&&t.category===x.von&&(!part||String(t.auList||'').startsWith(only))&&(!mon||mon.has(String(t.bookingDate||'').slice(0,7)))&&(!word||normText([t.purpose,t.bookingText].join(' ')).includes(word))):[];
   if(!txs.length){gone++;continue}
   const by={auto:[],group:[],hand:[]};txs.forEach(t=>{seen.add(t);const k=auKind(t);by[k==='H'?'hand':k==='G'||k==='P'?'group':'auto'].push(t)});
