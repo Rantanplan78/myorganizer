@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 111</title>
+<title>MyOrganizer – Version 112</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1271,6 +1271,7 @@ nav button .nav-label .sig{margin-left:2px}
 .tab-bar button>.sig{position:absolute;top:7px;left:calc(50% + 9px);width:11px;height:11px;border:2px solid #fff;box-sizing:content-box;margin:-2px}
 .brand::after{display:none!important}
 .fristen{margin:10px 0 14px;padding:2px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 </style>
 </head>
 <body>
@@ -1566,6 +1567,7 @@ nav button .nav-label .sig{margin-left:2px}
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[112,["Kategorie ändern: Jede Rückfrage danach hat jetzt „Abbrechen“","Abbrechen oder Zurück-Taste: Die Buchung behält ihre bisherige Kategorie","Die Knöpfe sagen genau, was geändert wird"]],
 [111,["Auswertungen: nur noch ein kurzer Hinweis auf geschätzte Beträge, ohne Knöpfe","Verteilen und Zurücknehmen stehen jetzt nur noch bei den Buchungen über der Liste","Jahr ohne Einnahmen: Ein Hinweis nennt mögliche Gründe"]],
 [110,["Buchungen: Prozentzahl und Ziel des gewählten Jahres stehen direkt über der Liste","Punkt an jeder Jahreszahl: Grün heißt Ziel erreicht, Rot heißt noch nicht","Ein Schalter zeigt klar, ob du nur Buchungen ohne Kategorie siehst"]],
 [109,["Punkte im Menü zeigen, wo etwas offen ist: Rot eilt, Gelb hat Zeit","„Zu erledigen“ auf der Startseite entfällt","Kündigungsfristen stehen jetzt direkt bei Versicherungen und Verträgen"]],
@@ -1661,8 +1663,9 @@ function uiInput(msg,value='',ph='',yes='Übernehmen'){return new Promise(res=>{
  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bg.querySelector('[data-y]').click()}};i.focus();i.select();p.then(ja=>res(ja?i.value:null))})}
 function alert(msg){const p=uiAsk(String(msg),'OK',''),bg=document.body.lastElementChild;bg.querySelector('[data-n]').hidden=true;return p}
 const zahl=(n,eins,viele)=>Number(n).toLocaleString('de-DE')+' '+(Number(n)===1?eins:viele);
-function uiAsk(msg,yes,no,danger){yes=yes||'Ja';no=no||'Nein';return new Promise(res=>{const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML='<div class="uiask" role="dialog" aria-modal="true"><p></p><div class="bar"><button type="button" data-n></button><button type="button" class="p" data-y></button></div></div>';bg.querySelector('p').textContent=msg;bg.querySelector('[data-y]').textContent=yes;bg.querySelector('[data-n]').textContent=no;if(danger)bg.querySelector('[data-y]').classList.add('danger');
- const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
+// cancel: Beschriftung eines dritten Knopfs. Er, Esc und die Zurück-Taste liefern dann null statt false.
+function uiAsk(msg,yes,no,danger,cancel){yes=yes||'Ja';no=no||'Nein';return new Promise(res=>{const bg=document.createElement('div');bg.className='uiask-back';bg.innerHTML='<div class="uiask" role="dialog" aria-modal="true"><p></p><div class="bar">'+(cancel?'<button type="button" class="ask-c" data-c></button>':'')+'<button type="button" data-n></button><button type="button" class="p" data-y></button></div></div>';bg.querySelector('p').textContent=msg;if(cancel){const c=bg.querySelector('[data-c]');c.textContent=cancel;c.onclick=()=>done(null)}bg.querySelector('[data-y]').textContent=yes;bg.querySelector('[data-n]').textContent=no;if(danger)bg.querySelector('[data-y]').classList.add('danger');
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(cancel?null:false)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);res(v)};document.addEventListener('keydown',kd,true);
  bg.querySelector('[data-y]').onclick=()=>done(true);bg.querySelector('[data-n]').onclick=()=>done(false);document.body.appendChild(bg);bg.querySelector('[data-y]').focus()})}
 const unlockedPast=new Set();
 const curM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -3395,12 +3398,14 @@ function showHouseholdImportPreview(result,fileName){
   hhPendingImport.fresh=chosen();
   await createSafetyBackup('vor-haushaltsbuch-import');
   const h=householdData();
-  const corrections=[];
+  const corrections=[],vorher=new Map();
   for(const tx of hhPendingImport.fresh){
    const sel=$('#hhImportPrev').querySelector(`[data-hh-preview-cat="${CSS.escape(tx.id)}"]`);
-   if(sel&&sel.value!==tx.category){const previous=tx.category;tx.category=sel.value;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';corrections.push({tx,previous,chosen:sel.value})}
+   if(sel&&sel.value!==tx.category){const previous=tx.category;vorher.set(tx,{...tx});tx.category=sel.value;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';corrections.push({tx,previous,chosen:sel.value})}
   }
-  const learnCorrections=corrections.some(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige')&&await uiAsk(`Du hast ${zahl(corrections.filter(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige').length,'Buchung','Buchungen')} von „Sonstige“ einer konkreten Kategorie zugeordnet.\n\nSoll MyOrganizer daraus neue zusätzliche Lernregeln erstellen?\n\nVorhandene Lernregeln werden niemals überschrieben oder verändert.`);
+  const learnCorrections=corrections.some(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige')&&await uiAsk(`Du hast ${zahl(corrections.filter(x=>x.previous==='Sonstige'&&x.chosen!=='Sonstige').length,'Buchung','Buchungen')} von „Sonstige“ einer konkreten Kategorie zugeordnet.\n\nSoll MyOrganizer daraus neue zusätzliche Lernregeln erstellen?\n\nVorhandene Lernregeln werden niemals überschrieben oder verändert.`,'Importieren und Regeln erstellen','Nur importieren',false,'Abbrechen');
+  // Zurück zur Vorschau: nichts importiert, die Auswahl dort bleibt stehen
+  if(learnCorrections===null){vorher.forEach((alt,tx)=>{Object.keys(tx).forEach(k=>delete tx[k]);Object.assign(tx,alt)});status('Abgebrochen. Es wurde nichts importiert.');return}
   for(const x of corrections){const learned=learnCorrections&&x.previous==='Sonstige'&&x.chosen!=='Sonstige'?learnHouseholdCorrection(x.tx,x.chosen,x.previous):null;x.tx.categoryReason=learned?`In Importvorschau bestätigt · neue zusätzliche Lernregel (${learned.field}${learned.field2?' + '+learned.field2:''})`:'In Importvorschau manuell zugeordnet · keine Lernregel angelegt';x.tx.categoryConfidence='high';x.tx.matchedRuleId=learned?.id||''}
   h.transactions.push(...hhPendingImport.fresh);
   hhPendingImport.fresh.forEach(tx=>{const r=h.rules.find(x=>x.id===tx.matchedRuleId);if(r){r.hitCount=(r.hitCount||0)+1;r.lastUsedAt=new Date().toISOString()}});
@@ -3454,7 +3459,8 @@ function refundHtml(t,map){
  const o=map.get(t.id);if(!o)return '';const rest=Math.round((-(Number(t.amount)||0)-o.sum)*100)/100;
  return `<div class="rf-note">↩ Erstattet: ${eur(o.sum)} · ${rest>=0?'Eigenanteil '+eur(rest):'Überschuss '+eur(-rest)}</div>`;
 }
-async function refundDialog(id){
+// before: Stand der Buchung vor der Kategorieänderung; Abbrechen stellt ihn wieder her
+async function refundDialog(id,before){
  const h=householdData(),tx=h.transactions.find(t=>t.id===id);if(!tx||!isRefund(tx))return;
  const amt=Number(tx.amount),cur=refundTarget(tx),map=refundMap(),day=d=>Date.parse(d+'T00:00:00Z')/864e5,d0=day(tx.bookingDate);
  const open=t=>{const o=map.get(t.id);return -(Number(t.amount)||0)-(o?o.sum:0)+(cur&&cur.id===t.id?amt:0)};
@@ -3463,13 +3469,14 @@ async function refundDialog(id){
  const cand=h.transactions.filter(canBeRefunded).map(t=>({t,r:rank(t)})).sort((a,b)=>a.r-b.r).map(x=>x.t);
  const special=h.categories.find(c=>c.kind==='special');
  const bg=document.createElement('div');bg.className='uiask-back';
- bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Erstattung verknüpfen</h3><div class="uiask-body"><p class="qr-lead"><b>${eur(amt)}</b> von ${esc(String(tx.payerName||'unbekannt'))} am ${dateDisplay(tx.bookingDate)}. Welche Ausgabe wurde damit erstattet? In der Auswertung zählt dann nur noch die Differenz.</p><input id="rfSearch" placeholder="Suchen: Name, Zweck, Betrag oder Datum" aria-label="Ausgabe suchen" style="width:100%"><div class="rf-list" id="rfList"></div></div><div class="bar"><button type="button" data-n>${cur?'Schließen':'Später verknüpfen'}</button>${cur?'<button type="button" data-off>Verknüpfung lösen</button>':''}${special?'<button type="button" data-special>Keine Ausgabe: Sondereinnahme</button>':''}</div></div>`;
+ bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Erstattung verknüpfen</h3><div class="uiask-body"><p class="qr-lead"><b>${eur(amt)}</b> von ${esc(String(tx.payerName||'unbekannt'))} am ${dateDisplay(tx.bookingDate)}. Welche Ausgabe wurde damit erstattet? In der Auswertung zählt dann nur noch die Differenz.</p><input id="rfSearch" placeholder="Suchen: Name, Zweck, Betrag oder Datum" aria-label="Ausgabe suchen" style="width:100%"><div class="rf-list" id="rfList"></div></div><div class="bar">${before?'<button type="button" class="ask-c" data-c>Abbrechen</button>':''}<button type="button" data-n>${cur?'Schließen':'Später verknüpfen'}</button>${cur?'<button type="button" data-off>Verknüpfung lösen</button>':''}${special?'<button type="button" data-special>Keine Ausgabe: Sondereinnahme</button>':''}</div></div>`;
  const list=()=>{const ws=normText(bg.querySelector('#rfSearch').value).split(' ').filter(Boolean),hit=ws.length?cand.filter(t=>{const s=normText([t.payerName,t.purpose,t.bookingText,t.category,dateDisplay(t.bookingDate),eur(Math.abs(t.amount))].join(' '));return ws.every(w=>s.includes(w))}):cand;
   bg.querySelector('#rfList').innerHTML=hit.slice(0,30).map(t=>`<button type="button" class="rf-item${cur&&cur.id===t.id?' on':''}" data-rf="${esc(t.id)}"><span>${dateDisplay(t.bookingDate)} · ${esc(String(t.payerName||'ohne Namen'))}<small>${esc(String(t.purpose||t.bookingText||'').slice(0,80))} · ${esc(t.category)}</small></span><b>${eur(t.amount)}</b></button>`).join('')+(hit.length>30?`<p class="hint">${hit.length-30} weitere Ausgaben. Bitte die Suche nutzen.</p>`:'')||'<p class="hint">Keine passende Ausgabe gefunden.</p>'};
- const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(null)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
-  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rf)done({id:b.dataset.rf});else if(b.dataset.off!==undefined)done({off:true});else if(b.dataset.special!==undefined)done({special:true});else done(null)});
+ const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(before?{undo:true}:null)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rf)done({id:b.dataset.rf});else if(b.dataset.off!==undefined)done({off:true});else if(b.dataset.special!==undefined)done({special:true});else if(b.dataset.c!==undefined)done({undo:true});else done(null)});
   bg.querySelector('#rfSearch').oninput=list;document.body.appendChild(bg);list()});
  if(!res)return;
+ if(res.undo){Object.keys(tx).forEach(k=>delete tx[k]);Object.assign(tx,before);const ok=await persist();renderHousehold();renderMasterSettings();if(ok!==false)status('Abgebrochen. Die Kategorie bleibt „'+tx.category+'“.');return}
  await createSafetyBackupThrottled('vor-erstattung');let msg='';
  if(res.id){tx.refundFor=res.id;tx.categoryConfirmed=true;tx.categorySource='manual';const x=refundTarget(tx),rest=x?open(x)-amt:0;msg=rest>=0?`Erstattung verknüpft. Eigenanteil: ${eur(rest)}.`:`Erstattung verknüpft. Sie ist ${eur(-rest)} höher als die Ausgabe, dieser Teil zählt als Sondereinnahme.`}
  else{delete tx.refundFor;msg='Verknüpfung gelöst.';if(res.special){Object.assign(tx,{category:special.name,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Manuell geändert · Sondereinnahme',matchedRuleId:'',suggestedCategory:'',suggestionReason:''});msg='Als Sondereinnahme eingeordnet.'}}
@@ -3739,17 +3746,19 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCa
  {const til=hhLoanName(h),no=til&&(chosen!==til&&hhIsLoanPayment(tx)?'Zahlungen auf dein Baufinanzierungskonto sind immer „'+til+'“.':chosen===til&&hhNoTilgung(tx)?'„'+til+'“ geht nur bei Zahlungen auf dein Baufinanzierungskonto.':'');if(no){t.value=previous;renderHhBody();status(no);return}}
  const wasOpen=previous==='Sonstige'&&chosen!=='Sonstige',rl=tx.matchedRuleId?h.rules.find(r=>r.id===tx.matchedRuleId):null,auto=!wasOpen&&rl&&tx.categorySource==='rule'&&!tx.categoryConfirmed;
  let wantRule=false,changeRule=false;
- const toRefund=hhOneOff(chosen);if(!toRefund)delete tx.refundFor;
- if(toRefund);else if(wasOpen)wantRule=await uiAsk(`Die Buchung war bisher „Sonstige“${tx.suggestedCategory&&tx.suggestedCategory!==chosen?' (Vorschlag: „'+tx.suggestedCategory+'“)':''} und wurde auf „${chosen}“ geändert.\n\nSoll MyOrganizer dafür eine Lernregel vorschlagen? Du prüfst sie in den Lernregeln, bevor sie aktiv wird. Bereits festgelegte Regeln bleiben unverändert.`);
- else if(auto)changeRule=await uiAsk(`Diese Buchung wurde automatisch durch die Lernregel „${hhFieldLabel(rl.field)} ${hhRuleOp(rl)} ${rl.match}“ (Kategorie „${rl.category}“) zugeordnet und wird nun auf „${chosen}“ geändert.\n\nSoll die Lernregel ebenfalls auf „${chosen}“ geändert werden? Die betroffenen Buchungen werden vorher angezeigt.`,'Ja, Regel ändern','Nein, nur diese Buchung');
+ const toRefund=hhOneOff(chosen);
+ if(toRefund);else if(wasOpen)wantRule=await uiAsk(`Neue Kategorie: „${chosen}“ statt „Sonstige“${tx.suggestedCategory&&tx.suggestedCategory!==chosen?' (Vorschlag war „'+tx.suggestedCategory+'“)':''}.\n\nSoll MyOrganizer dafür auch eine Lernregel vorschlagen? Du prüfst sie, bevor sie aktiv wird. Bestehende Regeln bleiben unverändert.`,'Ändern und Regel vorschlagen','Nur diese Buchung ändern',false,'Abbrechen');
+ else if(auto)changeRule=await uiAsk(`Neue Kategorie: „${chosen}“ statt „${previous}“.\n\nDiese Buchung wurde automatisch durch die Lernregel „${hhFieldLabel(rl.field)} ${hhRuleOp(rl)} ${rl.match}“ (Kategorie „${rl.category}“) zugeordnet.\n\nSoll die Lernregel ebenfalls auf „${chosen}“ geändert werden? Die betroffenen Buchungen werden vorher angezeigt.`,'Buchung und Regel ändern','Nur diese Buchung ändern',false,'Abbrechen');
+ if(wantRule===null||changeRule===null){t.value=previous;renderHhBody();status('Abgebrochen. Die Kategorie bleibt „'+previous+'“.');return}
+ const before={...tx};if(!toRefund)delete tx.refundFor;
  await createSafetyBackupThrottled('vor-kategoriekorrektur');
  tx.category=chosen;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';
  tx.categoryReason=wasOpen?(wantRule?'Manuell geändert · Lernregel wird geprüft':'Manuell geändert · nur diese Buchung; keine Lernregel angelegt'):(changeRule?'Manuell geändert · Lernregel wird angepasst':'Manuell geändert · festgelegte Lernregeln unverändert');
  tx.categoryConfidence='high';tx.matchedRuleId='';await persist();
  if(wantRule){await openHhRuleForTransaction(tx.id,chosen);return}
  if(changeRule){const ok=await applyRuleCategoryChange(rl,chosen);renderHousehold();renderMasterSettings();status(ok?'Lernregel geändert.':'Lernregel unverändert, nur diese Buchung wurde geändert.');return}
- renderHousehold();renderMasterSettings();status(`Kategorie geändert: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`);if(isRefund(tx))await refundDialog(tx.id)});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-hh-accept-suggestion]');if(!b)return;const h=householdData(),tx=h.transactions.find(x=>x.id===b.dataset.hhAcceptSuggestion);if(!tx||!tx.suggestedCategory)return;const previous=tx.category,chosen=tx.suggestedCategory;const wantRule=previous==='Sonstige'&&await uiAsk(`Vorschlag „${chosen}“ übernehmen.\n\nSoll dafür zusätzlich eine Lernregel vorgeschlagen werden? Du prüfst sie vor dem Speichern. Bereits festgelegte Regeln bleiben unverändert.`);await createSafetyBackupThrottled('vor-lernregelbestaetigung');tx.category=chosen;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';tx.categoryReason=wantRule?'Lernvorschlag bestätigt · Lernregel wird geprüft':'Lernvorschlag bestätigt · nur diese Buchung; keine neue Regel';tx.categoryConfidence='high';tx.matchedRuleId='';await persist();if(wantRule){await openHhRuleForTransaction(tx.id,chosen);return}renderHousehold();renderMasterSettings();status(`Vorschlag bestätigt: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`)});
+ renderHousehold();renderMasterSettings();status(`Kategorie geändert: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`);if(isRefund(tx))await refundDialog(tx.id,before)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hh-accept-suggestion]');if(!b)return;const h=householdData(),tx=h.transactions.find(x=>x.id===b.dataset.hhAcceptSuggestion);if(!tx||!tx.suggestedCategory)return;const previous=tx.category,chosen=tx.suggestedCategory;const wantRule=previous==='Sonstige'&&await uiAsk(`Vorschlag „${chosen}“ übernehmen.\n\nSoll dafür auch eine Lernregel vorgeschlagen werden? Du prüfst sie, bevor sie aktiv wird. Bestehende Regeln bleiben unverändert.`,'Übernehmen und Regel vorschlagen','Nur diese Buchung ändern',false,'Abbrechen');if(wantRule===null){status('Abgebrochen. Die Kategorie bleibt „'+previous+'“.');return}await createSafetyBackupThrottled('vor-lernregelbestaetigung');tx.category=chosen;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';tx.categoryReason=wantRule?'Lernvorschlag bestätigt · Lernregel wird geprüft':'Lernvorschlag bestätigt · nur diese Buchung; keine neue Regel';tx.categoryConfidence='high';tx.matchedRuleId='';await persist();if(wantRule){await openHhRuleForTransaction(tx.id,chosen);return}renderHousehold();renderMasterSettings();status(`Vorschlag bestätigt: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`)});
 
 // ===== Version 18: Jahr-/Monatsauswahl als Leiste =====
 const hhChip=(kind,val,text,active,dis)=>`<button type="button" class="hh-chip${active?' active':''}" data-hh-chip="${kind}" data-val="${esc(val)}" aria-pressed="${active?'true':'false'}"${dis?' disabled':''}>${esc(text)}</button>`;
@@ -4989,7 +4998,7 @@ addEventListener('popstate',e=>{
  if(!ruleNew||!ruleNew.hist||(e.state&&e.state.cp))return;
  const bg=[...document.querySelectorAll('body>.uiask-back')].pop(),menu=document.documentElement.classList.contains('nav-open');
  if(!bg&&!menu){ruleNew.hist=false;closeRuleNew();return}
- if(bg){const n=bg.querySelector('[data-n]');if(n)n.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}else document.documentElement.classList.remove('nav-open');
+ if(bg){const n=bg.querySelector('[data-c]')||bg.querySelector('[data-n]');if(n)n.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}else document.documentElement.classList.remove('nav-open');
  try{history.pushState({cp:1,rn:1},'')}catch(x){ruleNew.hist=false}
 });
 let hhRuleQuery='',hhRuleTimer=null;
@@ -6218,7 +6227,7 @@ addEventListener('popstate',e=>{
  const s=e.state;if(!s||s.cp||s.n===navCur.n||document.querySelector('.cp-back'))return;
  const bg=[...document.querySelectorAll('body>.uiask-back')].pop(),dlg=document.querySelector('dialog[open]'),root=document.documentElement;
  if(bg||dlg||root.classList.contains('nav-open')){
-  if(bg){const n=bg.querySelector('[data-n]');if(n)n.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}else if(dlg)dlg.close();else root.classList.remove('nav-open');
+  if(bg){const n=bg.querySelector('[data-c]')||bg.querySelector('[data-n]');if(n)n.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}else if(dlg)dlg.close();else root.classList.remove('nav-open');
   navTry(()=>history.pushState(navCur,''));return}
  navCur=s;navPop=true;
  try{
