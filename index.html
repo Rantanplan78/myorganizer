@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 95</title>
+<title>MyOrganizer – Version 96</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1510,7 +1510,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
     <div id="hhRuleCandidates"></div>
     <div class="rf-actions"><button type="button" class="p" id="bHhRuleSaveReturn">Regel speichern</button><button type="button" id="bHhRuleSaveNext">Speichern und nächste offene Buchung</button><button type="button" id="bHhRuleCancelReturn">Abbrechen</button></div>
   </div>
-  <details class="fold as-ai" id="auBox"><summary>Alles prüfen lassen</summary><div><p class="hint">Eine KI deiner Wahl sucht falsche Zuordnungen und Lernregeln. Beträge und IBANs sind nicht dabei, und du bestätigst alles selbst. Nur für offene Buchungen: „Mit KI zuordnen“ bei den Buchungen.</p><div class="bar"><button type="button" id="bAuOut">1. Liste erstellen</button><button type="button" id="bAuIn">2. Korrekturen einlesen</button></div></div></details>
+  <details class="fold as-ai" id="auBox"><summary>Alles prüfen lassen</summary><div><p class="hint">Eine KI deiner Wahl ordnet offene Buchungen zu und findet falsche Zuordnungen und Lernregeln. Beträge und IBANs sind nicht dabei, und du bestätigst alles selbst. Nur für offene Buchungen: „Mit KI zuordnen“ bei den Buchungen.</p><div class="bar"><button type="button" id="bAuOut">1. Liste erstellen</button><button type="button" id="bAuIn">2. Korrekturen einlesen</button></div></div></details>
   <div id="hhAutoProp"></div>
   <div id="hhRuleDupes"></div>
   <details class="help hh-fieldhint"><summary>Was die Merkmale bedeuten</summary><p class="hint">Die Erkennungsmerkmale heißen wie die Spalten im Haushaltsbuch. „Empfänger“ und „Absender“ gelten nur für Ausgaben bzw. Einnahmen. „Absender oder Empfänger“ prüft die jeweils andere Seite der Buchung, also bei Ausgaben den Empfänger und bei Einnahmen den Absender. Das gilt auch für ältere Regeln.</p></details>
@@ -4037,18 +4037,23 @@ function auRuleLines(shown,people){
   if(!hit.length&&r.source==='starter')return [];
   return [auRuleId(r),r.category,r.enabled===false?'aus':'an',hhFieldLabel(r.field),hhRuleOp(r),r.source==='starter'?r.match:text(r.field,r.match),r.field2&&r.match2?`${hhFieldLabel(r.field2)} ${r.exact2?'exakt':'enthält'} ${text(r.field2,r.match2)}`:'',hit.length,hit.filter(t=>t.matchedRuleId===r.id).length,auTally(hit.map(t=>t.category)).slice(0,5).map(([c,n])=>c+'='+n).join(', '),names.join(', ')].map(auCell).join(';')});
 }
-const auPrompt=h=>`
-Deine Aufgabe: Unten stehen die Kategorien, Buchungen (nach Händler und Zweck zusammengefasst) und Lernregeln eines Haushaltsbuchs in Deutschland. Finde falsche Zuordnungen und Lernregeln und schreib nur die Korrekturen auf.
+const auPrompt=(h,open)=>`
+Deine Aufgabe: Unten stehen die Kategorien, Buchungen (nach Händler und Zweck zusammengefasst) und Lernregeln eines Haushaltsbuchs in Deutschland.
+
+Erledige beides:
+1. Offene Buchungen zuordnen: ${open?`${zahl(open,'Zeile','Zeilen')} unter [BUCHUNGEN] ${open===1?'hat':'haben'} die Kategorie "Sonstige" und die Herkunft O. Geh sie alle durch und gib jeder die passende Kategorie, wenn sie am Namen oder an den Wörtern aus dem Verwendungszweck klar erkennbar ist.`:'Zurzeit ist keine offen.'}
+2. Fehler finden: Such falsche Zuordnungen und falsche Lernregeln.
+Schreib nur auf, was sich ändern soll.
 
 So antwortest du: Schreib genau einen Codeblock mit gültigem JSON nach diesem Muster, ohne Kommentare darin. Lass weg, was richtig ist.
 {"format":"${AU_FORMAT}",
  "kategorien":[{"neu":"Name","art":"expense"},{"von":"Alter Name","zu":"Neuer oder vorhandener Name"}],
- "buchungen":[{"id":"Kennung aus [BUCHUNGEN]","von":"heutige Kategorie","zu":"richtige Kategorie"}],
+ "buchungen":[{"id":"Kennung aus [BUCHUNGEN]","von":"heutige Kategorie","zu":"richtige Kategorie"},{"id":"Kennung einer offenen Zeile","von":"Sonstige","zu":"passende Kategorie"}],
  "regeln":[{"id":"Kennung aus [LERNREGELN]","zu":"richtige Kategorie"},{"id":"Kennung aus [LERNREGELN]","loeschen":true}]}
 
 Regeln:
 - Übernimm Kennungen und Kategorienamen genau so, wie sie unten stehen. "von" ist immer der heutige Name.
-- Ändere nur, was eindeutig falsch oder offen und klar erkennbar ist. Im Zweifel lass es weg.
+- Im Zweifel lass die Zeile weg. Eine offene Buchung ist besser als eine falsche Kategorie. Das gilt auch für Privatpersonen und für Händler, die alles Mögliche verkaufen, etwa Amazon oder eBay.
 - "zu":"Sonstige" öffnet eine Buchung wieder, wenn ihre Kategorie keine Grundlage hat.
 - Gilt etwas nur für bestimmte Monate, ergänze bei der Buchung "monate":["2026-08"].
 - Kategorien nur ändern, wenn es deutlich hilft. Nicht ändern: ${[...new Set(['Sonstige',hhLoanName(h),...h.categories.filter(c=>c.kind==='internal').map(c=>c.name)])].filter(Boolean).join(', ')}. Dorthin auch nichts Neues zuordnen, außer "Sonstige" wie oben.
@@ -4058,7 +4063,7 @@ Regeln:
 function auText(shown,a,hidden){
  const h=householdData(),tx=h.transactions,rules=h.rules.filter(r=>!r.draft);
  return `MyOrganizer: Gesamtprüfung (Version 1)
-${auPrompt(h)}
+${auPrompt(h,shown.filter(g=>g.txs.some(t=>auKind(t)==='O')).length)}
 Erstellt: ${new Date().toISOString().slice(0,10)}
 Buchungen gesamt: ${tx.length}; davon in dieser Liste: ${shown.reduce((n,g)=>n+g.txs.length,0)}; fest geregelt (eigene Konten, Tilgung, Rückbuchung, verknüpfte Erstattung): ${a.fixed}; nicht dabei, weil vielleicht privat: ${hidden.reduce((n,g)=>n+g.txs.length,0)}
 
