@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 116</title>
+<title>MyOrganizer – Version 117</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -366,7 +366,6 @@ h2{font-size:17px;font-weight:750;letter-spacing:-.01em}
 .hh-table thead tr.hh-filter th{position:sticky;top:var(--hh-head-row-height,38px);z-index:23;background:var(--soft)!important;box-shadow:0 2px 0 var(--line)}
 .hh-table thead tr:first-child th:nth-child(3){min-width:270px;white-space:normal;line-height:1.35}
 .hh-rule-jump-wrap{margin-top:5px}
-.rf-note .rf-jump{display:block;margin:8px 0 3px;min-height:44px;padding:8px 14px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .hh-rule-link{display:inline-block;margin-top:4px;padding:2px 0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--acc)!important;font-size:12px!important;text-align:left;text-decoration:underline;white-space:normal}
 .rf-note{margin-top:5px;padding:5px 8px;border-radius:8px;background:#ecfdf5;color:#166534;font-size:12px;overflow-wrap:anywhere}
 .rf-list{max-height:46vh;overflow-y:auto;margin-top:8px}.rf-item{display:flex!important;justify-content:space-between;gap:10px;width:100%;margin:0 0 6px;text-align:left;white-space:normal}.rf-item span:first-child{min-width:0;overflow-wrap:anywhere}.rf-item b{white-space:nowrap}.rf-item small{display:block;color:#64748b}.rf-item.on{border-color:var(--acc);background:var(--soft)}
@@ -1193,9 +1192,7 @@ html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) .hh-party .n{display:-webk
 html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(1){font-weight:500;font-size:13px;text-align:right}
 html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(4){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;align-self:center}
 html.mobile #hhBody tr[data-hh-row]:not(.auf) td:nth-child(4)>.hh-why{display:inline;margin-left:6px;font-size:13px}
-html.mobile #hhBody tr[data-hh-row]:not(.auf) td:nth-child(7)>.hh-why,html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(7) :is([data-hh-recipient],.hh-dismiss),html.mobile .hh-table tbody tr[data-hh-row]:not(.auf):not(.hh-open-row):not(.rf-offen) td:nth-child(7){display:none}
-html.mobile .hh-table tbody tr.rf-offen:not(.auf) .hh-rule-link{display:none}
-#hhBody tr.rf-offen [data-refund-link]{min-height:44px;padding:8px 14px!important;background:var(--acc)!important;color:#fff!important;border-radius:10px;text-align:center}html.mobile #hhBody tr.rf-offen [data-refund-link]{width:100%;margin-right:0}
+html.mobile #hhBody tr[data-hh-row]:not(.auf) td:nth-child(7)>.hh-why,html.mobile .hh-table tbody tr[data-hh-row]:not(.auf) td:nth-child(7) :is([data-hh-recipient],.hh-dismiss),html.mobile .hh-table tbody tr[data-hh-row]:not(.auf):not(.hh-open-row) td:nth-child(7){display:none}
 html.mobile .hh-table tbody tr[data-hh-row] td:nth-child(6){display:flex;gap:8px;align-items:center}
 html.mobile .hh-table tbody tr[data-hh-row] td:nth-child(6) select{flex:1 1 auto;min-width:0;width:auto}
 html.mobile .hh-mehr{display:grid;place-items:center;flex:0 0 42px;width:42px;height:40px;min-width:42px;padding:0;border-color:transparent;background:var(--soft);color:var(--acc);font-size:20px}
@@ -1233,14 +1230,7 @@ html.mobile #bHhFilterToggle{flex:1 1 25%}html.mobile #bHhImport{flex:2 1 55%}
 html.mobile .hh-table tbody tr:is(.ziel-ok,.ziel-gelb){border:2px solid var(--zf)}html:not(.mobile) #hhBody tr:is(.ziel-ok,.ziel-gelb){outline:2px solid var(--zf);outline-offset:-2px}
 @keyframes zielblink{0%,100%{box-shadow:0 0 0 0 transparent;background-color:#fff}50%{box-shadow:0 0 0 5px var(--zr);background-color:var(--zh)}}
 .ziel-blink{animation:zielblink .8s ease-in-out 3}#hhBody .ziel-blink{animation-delay:var(--ziel-start,0ms)}
-.hh-ziel{margin-top:2px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid #d02424;border-radius:12px;background:#fff}.hh-ziel:is(.gelb,.gruen){border-color:var(--zf)}
-.hh-ziel-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}.hh-ziel-kopf b{font-size:17px}.hh-ziel-kopf span{font-size:14px;font-weight:650;color:#46565e}
-.hh-ziel p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#46565e}
-.hh-schalter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:10px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1e293b;font-size:14px;font-weight:650;text-align:left;box-shadow:none;white-space:normal}
-.hh-schalter i{flex:0 0 46px;height:26px;border-radius:13px;background:#a9b4bb;position:relative}.hh-schalter i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
-.hh-schalter[aria-checked=true]{border-color:var(--acc);background:var(--soft2)}.hh-schalter[aria-checked=true] i{background:var(--acc)}.hh-schalter[aria-checked=true] i:after{left:23px}
-.hh-ziel-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hh-ziel-acts button{flex:1 1 auto;min-height:44px;margin:0}
-@media(min-width:900px){html:not(.mobile) .hh-schalter{width:auto;display:inline-flex}html:not(.mobile) .hh-ziel-acts button{flex:0 0 auto}}
+.hh-ziel{margin-top:2px;border:1px solid var(--line);border-radius:12px;background:#fff}.hh-ziel:is(.gelb,.gruen){border-color:var(--zf)}
 label.share-row{cursor:pointer;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}.share-row input{width:20px;height:20px;margin:0}
 html.mobile .share-row select{max-width:none}
 /* Version 89: Auswertungen am Handy ohne Umbrüche */
@@ -1251,10 +1241,6 @@ html.mobile #hhPickRow:not([hidden]){display:flex;flex-wrap:nowrap;gap:6px}
 html.mobile #hhPickRow>.hh-step{flex:0 0 48px;margin:0}
 html.mobile #hhPickRow>.hh-sel:not([hidden]){flex:1 1 0;min-width:0;display:block;margin:0}
 html.mobile #hhPickRow>.hh-sel>select{width:100%;min-width:0!important;margin:0;min-height:42px;text-align:center;text-align-last:center}
-html.mobile #hhPickRow:has(#hhFromWrap:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-html.mobile #hhPickRow>#hhFromWrap:not([hidden]),html.mobile #hhPickRow>#hhToWrap:not([hidden]){display:block;min-width:0;margin:0}
-html.mobile #hhPickRow input{width:100%;min-width:0;margin:4px 0 0}
-html.mobile #bHhApply{grid-column:1/-1;margin:0}
 html.mobile #hhSummary.hh-kpis{display:flex;flex-wrap:wrap}
 html.mobile #hhSummary .v,html.mobile #hhSummary .l{white-space:nowrap}
 html.mobile #hhSummary>.hh-kpi{flex:1 1 calc(50% - 5px);min-width:max-content}
@@ -1275,6 +1261,27 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 /* Version 114: Preisänderung */
 .price-box{margin:4px 12px 10px;padding:10px 12px;border-radius:10px;background:var(--t6);color:#4d3200;font-size:14px;line-height:1.45}
 .price-box .bar{margin-top:8px}
+/* Version 117: Buchungen mit weniger Platzbedarf */
+.zupf{flex:0 0 auto;width:9px;height:9px;margin:-4px 3px 0 0;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}[aria-expanded=true]>.zupf{margin-top:5px;transform:rotate(225deg)}
+.hh-ziel-kopf{display:flex;flex-wrap:wrap;align-items:center}
+button.hh-ziel-zeile,button.hh-ziel-zeile:hover{flex:1 1 230px;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-size:14.5px;font-weight:500;text-align:left;white-space:normal}
+#hhZielText{flex:1;min-width:0;display:flex;align-items:center;gap:8px}#hhZielText>.amp{flex:0 0 auto;margin:0}#hhZielText b{font-weight:700}
+#bHhZielDo:not([hidden]){flex:0 1 auto;min-height:40px;margin:4px 8px}html.mobile #bHhZielDo:not([hidden]){flex:1 1 100%;min-height:44px;margin:0 10px 10px}
+#hhZielMehr{padding:0 12px 12px}#hhZielMehr p{margin:0;font-size:14px;line-height:1.45;color:#46565e}
+.hh-ziel-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hh-ziel-acts button{flex:0 0 auto;min-height:42px;margin:0}html.mobile .hh-ziel-acts button{flex:1 1 auto}
+.hh-seg:not([hidden]){display:inline-flex;padding:3px;border-radius:11px;background:var(--soft2)}
+.hh-seg button,.hh-seg button:hover{flex:1 1 auto;min-height:36px;margin:0;padding:5px 12px;border:0;border-radius:9px;background:none;box-shadow:none;color:#334155;font-size:14px;font-weight:600;white-space:nowrap}
+.hh-seg button[aria-pressed=true]{background:#fff;color:var(--acc);box-shadow:0 1px 3px #0003}.hh-seg small{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.nur-handy,html.mobile .nur-pc{display:none}html.mobile .nur-handy{display:inline}
+html.mobile .hh-period-meta{gap:6px}html.mobile .hh-seg:not([hidden]){flex:6 1 150px}
+html.mobile .hh-main-switch button{position:relative;padding-left:2px;padding-right:2px}html.mobile .hh-main-switch button>.sig{position:absolute;top:5px;right:0;margin:0}
+html.mobile .hh-period-meta .hh-seg button{flex:1 1 auto;min-height:36px;padding:5px 7px}
+html.mobile .hh-period-meta #bHhFilterToggle,html.mobile .hh-period-meta #bHhImport{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;min-height:42px;margin:0;padding:5px 9px;font-size:14px;font-weight:600;color:var(--acc)}
+html.mobile .hh-seg[hidden]~#bHhFilterToggle,html.mobile .hh-seg[hidden]~.hh-meta-tools #bHhImport{flex:1 1 40%!important}
+html.mobile .hh-sum-mob:not([hidden]){display:block;padding:0;border-radius:12px}
+button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);font-size:14.5px;font-weight:500;text-align:left;opacity:1}
+.hh-sum-zeile span{flex:1;min-width:0;text-align:left!important}.hh-sum-zeile b{white-space:nowrap}
+.hh-sum-mehr{padding:0 12px 10px}.hh-sum-mehr small{line-height:1.6;font-size:13px}
 </style>
 </head>
 <body>
@@ -1366,8 +1373,8 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 <div data-view="haushalt" hidden>
   <div class="hh-main-switch" role="tablist" aria-label="Haushaltsbuch Ansicht">
     <button type="button" class="active" data-hh-panel="bookings" role="tab" aria-selected="true">Buchungen</button>
-    <button type="button" data-hh-panel="analysis" role="tab" aria-selected="false">Auswertungen</button>
     <button type="button" data-hh-rules role="tab" aria-selected="false">Lernregeln</button>
+    <button type="button" data-hh-panel="analysis" role="tab" aria-selected="false">Auswertungen</button>
   </div>
   <section id="hhBookingsPanel" class="hh-main-panel" aria-label="Buchungen">
     <div class="sec">
@@ -1376,9 +1383,9 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
       <div class="hh-period">
         <div class="hh-period-row"><span class="hh-period-label">Jahr</span><div id="hhYearChips" class="hh-chips" role="group" aria-label="Jahr wählen"></div></div>
         <div class="hh-period-row"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
-        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Neueste zuerst</option><option value="amount">Größter Betrag</option><option value="freq">Häufigste zuerst</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
+        <div class="hh-period-meta"><span id="hhSeg" class="hh-seg" role="group" aria-label="Welche Buchungen" hidden><button type="button" id="bHhOpenOnly" aria-pressed="false"></button><button type="button" id="bHhAlle" aria-pressed="true"></button></span><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import" aria-label="Kontoauszug importieren"><span class="nur-pc">Kontoauszug importieren</span><span class="nur-handy">Import</span></button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Neueste zuerst</option><option value="amount">Größter Betrag</option><option value="freq">Häufigste zuerst</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
         <div id="hhFilterMob"></div>
-        <div id="hhZiel" class="hh-ziel" hidden><div id="hhZielText" aria-live="polite"></div><button type="button" id="bHhOpenOnly" class="hh-schalter" role="switch" aria-checked="false"><span></span><i aria-hidden="true"></i></button><div class="hh-ziel-acts"><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button><button type="button" id="bHhAssign">Nach Händler zuordnen</button><button type="button" id="bHhZielUndo" data-share="undo" hidden>Verteilung zurücknehmen</button><button type="button" id="bHhZielSet" data-share="set" hidden>Verteilung einstellen</button></div></div>
+        <div id="hhZiel" class="hh-ziel" hidden><div class="hh-ziel-kopf"><button type="button" id="bHhZielAuf" class="hh-ziel-zeile" aria-expanded="false" aria-controls="hhZielMehr"><span id="hhZielText" aria-live="polite"></span><i class="zupf" aria-hidden="true"></i></button><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button></div><div id="hhZielMehr" hidden><p id="hhZielInfo"></p><div class="hh-ziel-acts"><button type="button" id="bHhAssign">Nach Händler zuordnen</button><button type="button" id="bHhZielUndo" data-share="undo" hidden>Verteilung zurücknehmen</button><button type="button" id="bHhZielSet" data-share="set" hidden>Verteilung einstellen</button></div></div></div>
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
@@ -1387,7 +1394,7 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
         <thead><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Buchungstext / Verwendungszweck</th><th class="hh-amount-head">Betrag<div id="hhSum" class="hh-sum" hidden></div></th><th>Kategorie</th><th>Zuordnung</th></tr>
-        <tr class="hh-filter"><th data-l="Datum"><input data-hhf="date" placeholder="Filter" aria-label="Filter Buchungstag"></th><th data-l="Absender"><input data-hhf="sender" placeholder="Name oder IBAN" aria-label="Filter Absender"></th><th data-l="Empfänger"><input data-hhf="recipient" placeholder="Name oder IBAN" aria-label="Filter Empfänger"></th><th data-l="Text"><input data-hhf="text" placeholder="Filter" aria-label="Filter Text"></th><th data-l="Betrag"><input data-hhf="amount" placeholder=">100 · -50..-10" aria-label="Filter Betrag"></th><th data-l="Kategorie"><select data-hhf="cat" id="hhFilterCat" aria-label="Filter Kategorie"></select></th><th data-l=""><select data-hhf="reason" aria-label="Filter Zuordnung"><option value="">Filter</option><option value="open">Ohne Kategorie</option><option value="suggest">Mit Vorschlag</option><option value="manual">Manuell geändert</option><option value="refund">Erstattung offen</option><option value="share">Anteilig verteilt</option></select></th></tr></thead>
+        <tr class="hh-filter"><th data-l="Datum"><input data-hhf="date" placeholder="Filter" aria-label="Filter Buchungstag"></th><th data-l="Absender"><input data-hhf="sender" placeholder="Name oder IBAN" aria-label="Filter Absender"></th><th data-l="Empfänger"><input data-hhf="recipient" placeholder="Name oder IBAN" aria-label="Filter Empfänger"></th><th data-l="Text"><input data-hhf="text" placeholder="Filter" aria-label="Filter Text"></th><th data-l="Betrag"><input data-hhf="amount" placeholder=">100 · -50..-10" aria-label="Filter Betrag"></th><th data-l="Kategorie"><select data-hhf="cat" id="hhFilterCat" aria-label="Filter Kategorie"></select></th><th data-l=""><select data-hhf="reason" aria-label="Filter Zuordnung"><option value="">Filter</option><option value="open">Ohne Kategorie</option><option value="suggest">Mit Vorschlag</option><option value="manual">Manuell geändert</option><option value="share">Anteilig verteilt</option></select></th></tr></thead>
         <tbody id="hhBody"></tbody></table></div>
     </div>
   </section>
@@ -1399,10 +1406,8 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
         <div class="hh-period-row" id="hhPickRow"><span class="hh-period-label" id="hhPickLabel">Monat</span>
           <button type="button" class="hh-step" id="bHhPrev" aria-label="Vorheriger Zeitraum" title="Vorheriger Zeitraum">‹</button>
           <label id="hhMonthWrap" class="hh-sel"><select id="hhMonth" aria-label="Auswertungsmonat" style="min-width:150px"></select></label><label id="hhYearWrap" class="hh-sel" hidden><select id="hhYear" aria-label="Auswertungsjahr" style="min-width:110px"></select></label>
-          <button type="button" class="hh-step" id="bHhNext" aria-label="Nächster Zeitraum" title="Nächster Zeitraum">›</button>
-          <label id="hhFromWrap" hidden>Von <input type="text" id="hhFrom" placeholder="TT.MM.JJJJ"></label><label id="hhToWrap" hidden>Bis <input type="text" id="hhTo" placeholder="TT.MM.JJJJ"></label>
-          <button id="bHhApply" hidden>Auswerten</button></div>
-        <span hidden><select id="hhPeriod" aria-label="Zeitraum"><option value="month">Monat</option><option value="year">Jahr</option><option value="range">Freier Zeitraum</option><option value="all">Gesamter Datenbestand</option></select></span>
+          <button type="button" class="hh-step" id="bHhNext" aria-label="Nächster Zeitraum" title="Nächster Zeitraum">›</button></div>
+        <span hidden><select id="hhPeriod" aria-label="Zeitraum"><option value="month">Monat</option><option value="year">Jahr</option></select></span>
       </div>
       <div id="hhDataRange"></div><div id="hhSummary" class="hh-kpis"></div><p id="hhIntern" class="hint"></p><div id="hhNoIncome"></div><div id="hhShareInfo"></div><div id="hhRefundInfo"></div><div id="hhTaxYears"></div><div id="hhCategoryReport"></div><div id="hhCompare" class="hint"></div>
     </div>
@@ -1533,8 +1538,8 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 <div data-view="stamm-regeln" hidden>
 <div class="hh-main-switch" role="tablist" aria-label="Haushaltsbuch Ansicht">
     <button type="button" data-hh-goto="bookings" role="tab" aria-selected="false">Buchungen</button>
-    <button type="button" data-hh-goto="analysis" role="tab" aria-selected="false">Auswertungen</button>
     <button type="button" class="active" data-hh-rules role="tab" aria-selected="true">Lernregeln</button>
+    <button type="button" data-hh-goto="analysis" role="tab" aria-selected="false">Auswertungen</button>
   </div>
 <div class="sec master-panel master-rules">
   <h2 class="vh">Haushaltsbuch – Lernregeln</h2>
@@ -1571,6 +1576,7 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[117,["Buchungen aufgeräumt: Stand des Jahres und Summe stehen in je einer Zeile","Jahre mit offenen Buchungen zeigen zuerst nur die offenen, umschalten mit „Alle“","Auswertungen rechts, nur nach Monat und Jahr. Erstattungen verknüpfen entfällt"]],
 [116,["Ein Jahr wird erst grün, wenn alle Buchungen verteilt oder zugeordnet sind","Gelb heißt: Ziel erreicht, das Jahr ist bereit zum Verteilen"]],
 [115,["Ziel erreicht: Die Rahmen der Buchungen blinken kurz und bleiben dann grün","Das Signal kommt auch beim Zuordnen nach Händler, mit dem Jahr als Meldung"]],
 [114,["Verträge und Versicherungen: Hinweis, wenn die Abbuchung vom Betrag abweicht","Neuen Betrag mit einem Tipp übernehmen, die Kosten pro Jahr stimmen dann wieder"]],
@@ -3472,8 +3478,8 @@ function syncHouseholdPeriodToData(){
  yearSelect.value=years.includes(oldYear)?oldYear:(years.at(-1)||String(today.getFullYear()));
  $('#hhDataRange').textContent=b.count?`${zahl(b.count,'Buchung','Buchungen')} · ${dateDisplay(b.min)} – ${dateDisplay(b.max)}`:'Noch keine Buchungen vorhanden. Importiere zuerst einen Kontoauszug.';
 }
-function dateRangeForPeriod(){const mode=$('#hhPeriod').value,b=householdDateBounds(),today=new Date(),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='all')return {from:b.min||'0000-01-01',to:b.max||'9999-12-31',label:b.count?`${dateDisplay(b.min)} bis ${dateDisplay(b.max)}`:'Gesamter Datenbestand'};if(mode==='month'){const v=monthKey($('#hhMonth').value||'')||((b.max||iso(today)).slice(0,7));return {from:v+'-01',to:iso(new Date(+v.slice(0,4),+v.slice(5,7),0)),label:label(v)}}if(mode==='year'){const y=+$('#hhYear').value||+(b.max||iso(today)).slice(0,4);return {from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)}}const from=parseDateInput($('#hhFrom').value),to=parseDateInput($('#hhTo').value);return {from:from||b.min||'0000-01-01',to:to||b.max||'9999-12-31',label:`${from?dateDisplay(from):(b.min?dateDisplay(b.min):'Beginn')} bis ${to?dateDisplay(to):(b.max?dateDisplay(b.max):'heute')}`}}
-function previousPeriod(r,mode){if(mode==='all')return null;const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='month'){const y=+r.from.slice(0,4),m=+r.from.slice(5,7),start=new Date(y,m-2,1),end=new Date(y,m-1,0);return {from:f(start),to:f(end)}}if(mode==='year'){const y=+r.from.slice(0,4)-1;return {from:`${y}-01-01`,to:`${y}-12-31`}}const a=new Date(r.from+'T00:00:00'),b=new Date(r.to+'T00:00:00'),days=Math.max(1,Math.round((b-a)/86400000)+1),end=new Date(a.getTime()-86400000),start=new Date(end.getTime()-(days-1)*86400000);return {from:f(start),to:f(end)}}
+function dateRangeForPeriod(){const mode=$('#hhPeriod').value,b=householdDateBounds(),today=new Date(),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='month'){const v=monthKey($('#hhMonth').value||'')||((b.max||iso(today)).slice(0,7));return {from:v+'-01',to:iso(new Date(+v.slice(0,4),+v.slice(5,7),0)),label:label(v)}}const y=+$('#hhYear').value||+(b.max||iso(today)).slice(0,4);return {from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)}}
+function previousPeriod(r,mode){const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(mode==='month'){const y=+r.from.slice(0,4),m=+r.from.slice(5,7),start=new Date(y,m-2,1),end=new Date(y,m-1,0);return {from:f(start),to:f(end)}}const y=+r.from.slice(0,4)-1;return {from:`${y}-01-01`,to:`${y}-12-31`}}
 let hhKinds=null;
 function hhKind(name){if(!hhKinds){hhKinds={};const cnt={};for(const t of householdData().transactions){const c=t.category||'Sonstige';const o=cnt[c]||(cnt[c]={p:0,n:0});if((+t.amount||0)>=0)o.p++;else o.n++}for(const [k,o] of Object.entries(cnt)){const tot=o.p+o.n;hhKinds[k]=o.n/tot>=0.8?'expense':o.p/tot>=0.8?'income':'both'}}return hhKinds[name]||'both'}
 // ===== Version 47: Erstattungen und Sondereinnahmen =====
@@ -3493,12 +3499,12 @@ const canBeRefunded=t=>(Number(t.amount)||0)<0&&!hhCategoryIsInternal(t.category
 function refundTarget(t,byId){if(!t.refundFor||!isRefund(t))return null;const x=byId?byId.get(t.refundFor):householdData().transactions.find(y=>y.id===t.refundFor);return x&&canBeRefunded(x)?x:null}
 function refundMap(){const all=householdData().transactions,linked=all.filter(t=>t.refundFor),m=new Map();if(!linked.length)return m;const byId=new Map(all.map(t=>[t.id,t]));for(const t of linked){const x=refundTarget(t,byId);if(!x)continue;const o=m.get(x.id)||{sum:0,list:[]};o.sum+=Number(t.amount)||0;o.list.push(t);m.set(x.id,o)}return m}
 function refundHtml(t,map){
- if(isRefund(t)){const x=refundTarget(t);return x?`<div class="rf-note">Erstattung für: ${dateDisplay(x.bookingDate)} · ${esc(hhPayerLabel(x))} · ${eur(x.amount)}</div><div><button type="button" class="hh-rule-link" data-refund-link="${esc(t.id)}">Verknüpfung ändern</button></div>`:`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump go" data-refund-link="${esc(t.id)}">Mit Ausgabe verknüpfen</button></div>`}
+ if(isRefund(t)){const x=refundTarget(t);return x?`<div class="rf-note">Erstattung für: ${dateDisplay(x.bookingDate)} · ${esc(hhPayerLabel(x))} · ${eur(x.amount)}</div><div><button type="button" class="hh-rule-link" data-refund-link="${esc(t.id)}">Verknüpfung ändern</button></div>`:''}
  const o=map.get(t.id);if(!o)return '';const rest=Math.round((-(Number(t.amount)||0)-o.sum)*100)/100;
  return `<div class="rf-note">↩ Erstattet: ${eur(o.sum)} · ${rest>=0?'Eigenanteil '+eur(rest):'Überschuss '+eur(-rest)}</div>`;
 }
-// before: Stand der Buchung vor der Kategorieänderung; Abbrechen stellt ihn wieder her
-async function refundDialog(id,before){
+// Nur noch für bestehende Verknüpfungen erreichbar (ändern oder lösen)
+async function refundDialog(id){
  const h=householdData(),tx=h.transactions.find(t=>t.id===id);if(!tx||!isRefund(tx))return;
  const amt=Number(tx.amount),cur=refundTarget(tx),map=refundMap(),day=d=>Date.parse(d+'T00:00:00Z')/864e5,d0=day(tx.bookingDate);
  const open=t=>{const o=map.get(t.id);return -(Number(t.amount)||0)-(o?o.sum:0)+(cur&&cur.id===t.id?amt:0)};
@@ -3507,14 +3513,13 @@ async function refundDialog(id,before){
  const cand=h.transactions.filter(canBeRefunded).map(t=>({t,r:rank(t)})).sort((a,b)=>a.r-b.r).map(x=>x.t);
  const special=h.categories.find(c=>c.kind==='special');
  const bg=document.createElement('div');bg.className='uiask-back';
- bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Erstattung verknüpfen</h3><div class="uiask-body"><p class="qr-lead"><b>${eur(amt)}</b> von ${esc(String(tx.payerName||'unbekannt'))} am ${dateDisplay(tx.bookingDate)}. Welche Ausgabe wurde damit erstattet? In der Auswertung zählt dann nur noch die Differenz.</p><input id="rfSearch" placeholder="Suchen: Name, Zweck, Betrag oder Datum" aria-label="Ausgabe suchen" style="width:100%"><div class="rf-list" id="rfList"></div></div><div class="bar">${before?'<button type="button" class="ask-c" data-c>Abbrechen</button>':''}<button type="button" data-n>${cur?'Schließen':'Später verknüpfen'}</button>${cur?'<button type="button" data-off>Verknüpfung lösen</button>':''}${special?'<button type="button" data-special>Keine Ausgabe: Sondereinnahme</button>':''}</div></div>`;
+ bg.innerHTML=`<div class="uiask qr" role="dialog" aria-modal="true"><h3>Erstattung verknüpfen</h3><div class="uiask-body"><p class="qr-lead"><b>${eur(amt)}</b> von ${esc(String(tx.payerName||'unbekannt'))} am ${dateDisplay(tx.bookingDate)}. Welche Ausgabe wurde damit erstattet? In der Auswertung zählt dann nur noch die Differenz.</p><input id="rfSearch" placeholder="Suchen: Name, Zweck, Betrag oder Datum" aria-label="Ausgabe suchen" style="width:100%"><div class="rf-list" id="rfList"></div></div><div class="bar"><button type="button" data-n>${cur?'Schließen':'Später verknüpfen'}</button>${cur?'<button type="button" data-off>Verknüpfung lösen</button>':''}${special?'<button type="button" data-special>Keine Ausgabe: Sondereinnahme</button>':''}</div></div>`;
  const list=()=>{const ws=normText(bg.querySelector('#rfSearch').value).split(' ').filter(Boolean),hit=ws.length?cand.filter(t=>{const s=normText([t.payerName,t.purpose,t.bookingText,t.category,dateDisplay(t.bookingDate),eur(Math.abs(t.amount))].join(' '));return ws.every(w=>s.includes(w))}):cand;
   bg.querySelector('#rfList').innerHTML=hit.slice(0,30).map(t=>`<button type="button" class="rf-item${cur&&cur.id===t.id?' on':''}" data-rf="${esc(t.id)}"><span>${dateDisplay(t.bookingDate)} · ${esc(String(t.payerName||'ohne Namen'))}<small>${esc(String(t.purpose||t.bookingText||'').slice(0,80))} · ${esc(t.category)}</small></span><b>${eur(t.amount)}</b></button>`).join('')+(hit.length>30?`<p class="hint">${hit.length-30} weitere Ausgaben. Bitte die Suche nutzen.</p>`:'')||'<p class="hint">Keine passende Ausgabe gefunden.</p>'};
- const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(before?{undo:true}:null)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
-  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rf)done({id:b.dataset.rf});else if(b.dataset.off!==undefined)done({off:true});else if(b.dataset.special!==undefined)done({special:true});else if(b.dataset.c!==undefined)done({undo:true});else done(null)});
+ const res=await new Promise(rs=>{const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(null)}};const done=v=>{bg.remove();document.removeEventListener('keydown',kd,true);rs(v)};document.addEventListener('keydown',kd,true);
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rf)done({id:b.dataset.rf});else if(b.dataset.off!==undefined)done({off:true});else if(b.dataset.special!==undefined)done({special:true});else done(null)});
   bg.querySelector('#rfSearch').oninput=list;document.body.appendChild(bg);list()});
  if(!res)return;
- if(res.undo){Object.keys(tx).forEach(k=>delete tx[k]);Object.assign(tx,before);const ok=await persist();renderHousehold();renderMasterSettings();if(ok!==false)status('Abgebrochen. Die Kategorie bleibt „'+tx.category+'“.');return}
  await createSafetyBackupThrottled('vor-erstattung');let msg='';
  if(res.id){tx.refundFor=res.id;tx.categoryConfirmed=true;tx.categorySource='manual';const x=refundTarget(tx),rest=x?open(x)-amt:0;msg=rest>=0?`Erstattung verknüpft. Eigenanteil: ${eur(rest)}.`:`Erstattung verknüpft. Sie ist ${eur(-rest)} höher als die Ausgabe, dieser Teil zählt als Sondereinnahme.`}
  else{delete tx.refundFor;msg='Verknüpfung gelöst.';if(res.special){Object.assign(tx,{category:special.name,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Manuell geändert · Sondereinnahme',matchedRuleId:'',suggestedCategory:'',suggestionReason:''});msg='Als Sondereinnahme eingeordnet.'}}
@@ -3712,14 +3717,14 @@ function compareCardsHtml(names,by,prev){
  return '<div class="cat-list">'+neu.map(z).join('')+'</div>'+(gleich.length?`<details class="help"><summary>${zahl(gleich.length,'Kategorie','Kategorien')} unverändert</summary><div class="cat-list">${gleich.map(z).join('')}</div></details>`:'');
 }
 const hhAuf=new Set(); // am Handy aufgeklappte Buchungen
-function renderHousehold(){const h=householdData();if(!hhAmpSeen)hhAmpWatch();hhWarmUp();applyOwnAccounts(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';$('#hhFromWrap').hidden=period!=='range';$('#hhToWrap').hidden=period!=='range';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=prev?h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to):[],prevTot=reportTotals(prevTx);
+function renderHousehold(){const h=householdData();if(!hhAmpSeen)hhAmpWatch();hhWarmUp();applyOwnAccounts(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to),prevTot=reportTotals(prevTx);
  {const o=h.openShare,none={n:0,expense:0,income:0};let info=none,before=none;if(o){const w=hhShareWeights(o);info=hhShareApply(tot,filtered,o,w);before=hhShareApply(prevTot,prevTx,o,w)}hhShareLast=tot.by;renderShareInfo(filtered,info);renderNoIncome(filtered,tot,range,period);prevTot.est=before.n}
  $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Überschuss</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}`;$('#hhIntern').textContent=tot.internal?zahl(tot.internal,'Umbuchung','Umbuchungen')+' zwischen eigenen Konten nicht mitgezählt.':'';
  renderTaxYears();
- {const f=tot.rf,p=[];if(f.applied)p.push(`${eur(f.applied)} Erstattung sind bei den Ausgaben dieses Zeitraums abgezogen.`);if(f.linked)p.push(`${eur(f.linked)} Erstattung sind in diesem Zeitraum eingegangen und bei der verknüpften Ausgabe angerechnet, auch wenn sie in einem anderen Monat liegt.`);if(f.openCount)p.push(`${zahl(f.openCount,'Erstattung','Erstattungen')} über ${eur(f.open)} sind noch mit keiner Ausgabe verknüpft und mindern die Ausgaben dieses Zeitraums.`);$('#hhRefundInfo').innerHTML=p.length?'<div class="rf-note">↩ '+p.join('<br>')+(f.openCount?`<button type="button" class="rf-jump" data-refund-jump>${f.openCount===1?'Erstattung':f.openCount.toLocaleString('de-DE')+' Erstattungen'} verknüpfen ›</button>`:'')+'</div>':''}
+ $('#hhRefundInfo').innerHTML=tot.rf.applied?`<p class="hint">Verknüpfte Erstattungen über ${eur(tot.rf.applied)} sind bei den Ausgaben abgezogen.</p>`:'';
  const cats=Object.entries(tot.by).sort((a,b)=>b[1].expense-a[1].expense||b[1].income-a[1].income);$('#hhCategoryReport').innerHTML=cats.length&&MOBILE?catCardsHtml(cats,tot):cats.length?`<div class="scroll"><table><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Buchungen</th><th>Anteil Ausgaben</th><th></th></tr>${cats.map(([k,v])=>{const pct=tot.expense?v.expense/tot.expense*100:0;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="${v.expense>0||!(v.income||v.special||v.taxback)?'expense':'income'}" title="Buchungen dieser Kategorie anzeigen">${esc(k)} ›</button>${hhShareEst(v)?`<small class="share-est">${hhShareEst(v)}</small>`:''}</td><td>${v.income?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Einnahmen anzeigen">${eur(v.income)}</button>`:v.special?`<span title="Einmalig, nicht in den Einnahmen enthalten">${eur(v.special)} <small>(Sonder)</small></span>`:v.taxback?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Steuererstattungen anzeigen, nicht in den Einnahmen enthalten">${eur(v.taxback)} <small>(Erstattung)</small></button>`:eur(v.income)}</td><td>${v.expense?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben anzeigen">${eur(v.expense)}</button>`:eur(v.expense)}</td><td>${v.count}</td><td>${pct.toFixed(1).replace('.',',')} %</td><td><div class="hh-bar"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div></td></tr>`}).join('')}</table></div>`:'<p class="hint">Für diesen Zeitraum liegen noch keine Buchungen vor.</p>';
  const compareNames=[...new Set([...Object.keys(tot.by),...Object.keys(prevTot.by)])].sort((a,b)=>a.localeCompare(b,'de'));
- $('#hhCompare').innerHTML=!prev?'<p class="hint">Gesamter vorhandener Datenbestand – für diesen Zeitraum wird kein vorheriger Zeitraum verglichen.</p>':`<details class="fold" data-hh-vergleich${hhVergleichOffen?' open':''}><summary><span>Vergleich mit ${vorher(prev,period)}</span></summary><div><p class="hint">Einnahmen ${eurS(tot.income-prevTot.income)} · Ausgaben ${eurS(tot.expense-prevTot.expense)}${prevTot.est?'<br>Der frühere Zeitraum enthält geschätzte Beträge.':''}</p>`+(compareNames.length&&MOBILE?compareCardsHtml(compareNames,tot.by,prevTot.by):compareNames.length?`<div class="scroll"><table class="hh-compare-table"><tr><th>Kategorie</th><th>Ausgaben aktuell</th><th>Ausgaben vorher</th><th>Änderung</th><th>Einnahmen aktuell</th><th>Einnahmen vorher</th></tr>${compareNames.map(k=>{const a=tot.by[k]||{income:0,expense:0},b=prevTot.by[k]||{income:0,expense:0},d=a.expense-b.expense;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${eur(a.expense)}</td><td>${eur(b.expense)}</td><td class="${d>0?'down':d<0?'up':''}">${eurS(d)}</td><td>${eur(a.income)}</td><td>${eur(b.income)}</td></tr>`}).join('')}</table></div>`:'')+'</div></details>';
+ $('#hhCompare').innerHTML=`<details class="fold" data-hh-vergleich${hhVergleichOffen?' open':''}><summary><span>Vergleich mit ${vorher(prev,period)}</span></summary><div><p class="hint">Einnahmen ${eurS(tot.income-prevTot.income)} · Ausgaben ${eurS(tot.expense-prevTot.expense)}${prevTot.est?'<br>Der frühere Zeitraum enthält geschätzte Beträge.':''}</p>`+(compareNames.length&&MOBILE?compareCardsHtml(compareNames,tot.by,prevTot.by):compareNames.length?`<div class="scroll"><table class="hh-compare-table"><tr><th>Kategorie</th><th>Ausgaben aktuell</th><th>Ausgaben vorher</th><th>Änderung</th><th>Einnahmen aktuell</th><th>Einnahmen vorher</th></tr>${compareNames.map(k=>{const a=tot.by[k]||{income:0,expense:0},b=prevTot.by[k]||{income:0,expense:0},d=a.expense-b.expense;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben dieser Kategorie anzeigen">${esc(k)} ›</button></td><td>${eur(a.expense)}</td><td>${eur(b.expense)}</td><td class="${d>0?'down':d<0?'up':''}">${eurS(d)}</td><td>${eur(a.income)}</td><td>${eur(b.income)}</td></tr>`}).join('')}</table></div>`:'')+'</div></details>';
 
 
  syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);}
@@ -3741,7 +3746,6 @@ function hhMatchFilters(t){const f=hhF;
  if(f.reason==='open'&&(t.category!=='Sonstige'||hhSettled(t)))return false;
  if(f.reason==='share'&&!hhSettled(t))return false;
  if(f.reason==='suggest'&&!t.suggestedCategory)return false;
- if(f.reason==='refund'&&!(isRefund(t)&&!refundTarget(t)))return false;
  if(f.reason==='manual'&&!(t.categoryConfirmed||/Manuell/i.test(t.categoryReason||'')))return false;
  if(f.group&&hhGroupKey(t)!==f.group)return false;
  return true}
@@ -3764,19 +3768,20 @@ function renderHhBody(){
   if(sortMode==='amount')cand.sort((a,b)=>absA(b)-absA(a));
   else if(sortMode==='freq'){const cnt=new Map();cand.forEach(t=>{const k=hhGroupKey(t);cnt.set(k,(cnt.get(k)||0)+1)});cand.sort((a,b)=>{const ka=hhGroupKey(a),kb=hhGroupKey(b);return (cnt.get(kb)-cnt.get(ka))||(ka<kb?-1:ka>kb?1:0)||(absA(b)-absA(a))})}
   else cand.sort((a,b)=>b.bookingDate.localeCompare(a.bookingDate));
-  $('#hhCount').textContent=(cand.length===h.transactions.length?'':cand.length.toLocaleString('de-DE')+' von ')+zahl(h.transactions.length,'Buchung','Buchungen');$('#bHhClearFilter').hidden=!Object.values(hhF).some(Boolean);
+  $('#hhCount').textContent=(cand.length===h.transactions.length?'':cand.length.toLocaleString('de-DE')+' von ')+zahl(h.transactions.length,'Buchung','Buchungen');$('#bHhClearFilter').hidden=!Object.entries(hhF).some(([k,v])=>v&&!(k==='reason'&&hhOpenOn()));
   // Version 60: Umbuchungen zählen nicht zu Ein/Aus, außer es sind nur Umbuchungen ausgewählt (z. B. Filter „Intern“)
   {let inc=0,exp=0,intIn=0,intOut=0;const intern=cand.filter(t=>hhCategoryIsInternal(t.category)),own=intern.length<cand.length?intern.length:0;
    for(const t of cand){const a=Number(t.amount)||0;if(own&&hhCategoryIsInternal(t.category)){if(a>=0)intIn+=a;else intOut+=a}else if(a>=0)inc+=a;else exp+=a}const tot=inc+exp,cls=tot>=0?'pos':'neg';
    const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob'),ownText=own===1?'1 Umbuchung':own+' Umbuchungen',
     ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
    sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
-   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}${hhOpenOn()?' ohne Kategorie':''}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
+   const mehr=[inc&&exp?`Einnahmen ${eur(inc)}`:'',inc&&exp?`Ausgaben ${eur(exp)}`:'',own?`${ownText} nicht mitgezählt${ownParts.length?': '+ownParts.join(' · '):''}`:''].filter(Boolean),n=cand.length.toLocaleString('de-DE'),wo=hhF.reason==='open'?n+' offene':hhF.reason==='share'?n+' verteilte':hhFiltered()||hhF.reason?n+' gefiltert':'alle '+n,auf=hhSumAuf&&mehr.length>0;
+   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<button type="button" class="hh-sum-zeile" data-hh-sum aria-expanded="${auf}"${mehr.length?'':' disabled'}><span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''} · ${wo}</span><b class="tot">${eur(tot)}</b>${mehr.length?'<i class="zupf" aria-hidden="true"></i>':''}</button>${auf?`<div class="hh-sum-mehr">${mehr.map(x=>`<small>${x}</small>`).join('')}</div>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s&&!(s.category===hhLoanName(h)&&hhNoTilgung(t))){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
-  hhGoalWatch();$('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),settled=hhSettled(t),open=t.category==='Sonstige'&&!ruled&&!settled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhGoalCls(t)}${hhAuf.has(t.id)?' auf':''}${hhF.reason==='refund'?' rf-offen':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${settled?'In den Auswertungen anteilig verteilt':esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
+  hhGoalWatch();$('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),settled=hhSettled(t),open=t.category==='Sonstige'&&!ruled&&!settled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhGoalCls(t)}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${settled?'In den Auswertungen anteilig verteilt':esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   $('#hhBody').style.setProperty('--ziel-start',hhGoalOn()?hhGoalNew.at-Date.now()+'ms':'0ms');
-  if(hhJump&&(hhJump.rec||hhJump.suche||hhJump.refund))updateHhJumpBar();
+  if(hhJump&&(hhJump.rec||hhJump.suche))updateHhJumpBar();
   renderHhDuplicates();renderWrongIbans();renderReturned();renderWrongTilgung();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth-30))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
@@ -3786,8 +3791,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.h
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hhf!==undefined){hhF[t.dataset.hhf]=t.value;renderHhBody()}});
 
 $('#hhPeriod').onchange=()=>{hhPeriodTouched=true;renderHousehold()};
-$('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;if(hhF.reason==='share')hhF.reason='open';renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
-$('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${zahl(stats.applied,'Buchung','Buchungen')} tatsächlich geändert, ${zahl(stats.suggested,'Vorschlag','Vorschläge')} zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear','hhFrom','hhTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhApply').onclick=renderHousehold;$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
+$('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;hhOpenFirst();renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;hhOpenFirst();renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
+$('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${zahl(stats.applied,'Buchung','Buchungen')} tatsächlich geändert, ${zahl(stats.suggested,'Vorschlag','Vorschläge')} zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCategory)return;const h=householdData(),tx=h.transactions.find(x=>x.id===t.dataset.hhCategory);if(!tx)return;const previous=tx.category,chosen=t.value;if(previous===chosen)return;
  {const til=hhLoanName(h),no=til&&(chosen!==til&&hhIsLoanPayment(tx)?'Zahlungen auf dein Baufinanzierungskonto sind immer „'+til+'“.':chosen===til&&hhNoTilgung(tx)?'„'+til+'“ geht nur bei Zahlungen auf dein Baufinanzierungskonto.':'');if(no){t.value=previous;renderHhBody();status(no);return}}
  const wasOpen=previous==='Sonstige'&&chosen!=='Sonstige',rl=tx.matchedRuleId?h.rules.find(r=>r.id===tx.matchedRuleId):null,auto=!wasOpen&&rl&&tx.categorySource==='rule'&&!tx.categoryConfirmed;
@@ -3796,14 +3801,14 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCa
  if(toRefund);else if(wasOpen)wantRule=await uiAsk(`Neue Kategorie: „${chosen}“ statt „Sonstige“${tx.suggestedCategory&&tx.suggestedCategory!==chosen?' (Vorschlag war „'+tx.suggestedCategory+'“)':''}.\n\nSoll MyOrganizer dafür auch eine Lernregel vorschlagen? Du prüfst sie, bevor sie aktiv wird. Bestehende Regeln bleiben unverändert.`,'Ändern und Regel vorschlagen','Nur diese Buchung ändern',false,'Abbrechen');
  else if(auto)changeRule=await uiAsk(`Neue Kategorie: „${chosen}“ statt „${previous}“.\n\nDiese Buchung wurde automatisch durch die Lernregel „${hhFieldLabel(rl.field)} ${hhRuleOp(rl)} ${rl.match}“ (Kategorie „${rl.category}“) zugeordnet.\n\nSoll die Lernregel ebenfalls auf „${chosen}“ geändert werden? Die betroffenen Buchungen werden vorher angezeigt.`,'Buchung und Regel ändern','Nur diese Buchung ändern',false,'Abbrechen');
  if(wantRule===null||changeRule===null){t.value=previous;renderHhBody();status('Abgebrochen. Die Kategorie bleibt „'+previous+'“.');return}
- const before={...tx};if(!toRefund)delete tx.refundFor;
+ if(!toRefund)delete tx.refundFor;
  await createSafetyBackupThrottled('vor-kategoriekorrektur');
  tx.category=chosen;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';
  tx.categoryReason=wasOpen?(wantRule?'Manuell geändert · Lernregel wird geprüft':'Manuell geändert · nur diese Buchung; keine Lernregel angelegt'):(changeRule?'Manuell geändert · Lernregel wird angepasst':'Manuell geändert · festgelegte Lernregeln unverändert');
  tx.categoryConfidence='high';tx.matchedRuleId='';await persist();
  if(wantRule){await openHhRuleForTransaction(tx.id,chosen);return}
  if(changeRule){const ok=await applyRuleCategoryChange(rl,chosen);renderHousehold();renderMasterSettings();status(ok?'Lernregel geändert.':'Lernregel unverändert, nur diese Buchung wurde geändert.');return}
- renderHousehold();renderMasterSettings();status(`Kategorie geändert: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`);if(isRefund(tx))await refundDialog(tx.id,before)});
+ renderHousehold();renderMasterSettings();status(`Kategorie geändert: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-hh-accept-suggestion]');if(!b)return;const h=householdData(),tx=h.transactions.find(x=>x.id===b.dataset.hhAcceptSuggestion);if(!tx||!tx.suggestedCategory)return;const previous=tx.category,chosen=tx.suggestedCategory;const wantRule=previous==='Sonstige'&&await uiAsk(`Vorschlag „${chosen}“ übernehmen.\n\nSoll dafür auch eine Lernregel vorgeschlagen werden? Du prüfst sie, bevor sie aktiv wird. Bestehende Regeln bleiben unverändert.`,'Übernehmen und Regel vorschlagen','Nur diese Buchung ändern',false,'Abbrechen');if(wantRule===null){status('Abgebrochen. Die Kategorie bleibt „'+previous+'“.');return}await createSafetyBackupThrottled('vor-lernregelbestaetigung');tx.category=chosen;tx.categoryConfirmed=true;tx.categorySource='manual';tx.suggestedCategory='';tx.suggestionReason='';tx.categoryReason=wantRule?'Lernvorschlag bestätigt · Lernregel wird geprüft':'Lernvorschlag bestätigt · nur diese Buchung; keine neue Regel';tx.categoryConfidence='high';tx.matchedRuleId='';await persist();if(wantRule){await openHhRuleForTransaction(tx.id,chosen);return}renderHousehold();renderMasterSettings();status(`Vorschlag bestätigt: ${previous} → ${chosen}. Bestehende Lernregeln blieben unverändert.`)});
 
 // ===== Version 18: Jahr-/Monatsauswahl als Leiste =====
@@ -3819,16 +3824,22 @@ function renderHhBookChips(){
 }
 function renderHhPeriodChips(period){
  const pc=$('#hhPeriodChips');if(!pc)return;
- pc.innerHTML=[['month','Monat'],['year','Jahr'],['range','Von – bis'],['all','Gesamt']].map(([v,l])=>hhChip('period',v,l,period===v)).join('');
- $('#hhPickRow').hidden=period==='all';$('#hhPickLabel').textContent=period==='month'?'Monat':period==='year'?'Jahr':'Von – bis';
- $('#bHhPrev').hidden=$('#bHhNext').hidden=!(period==='month'||period==='year');$('#bHhApply').hidden=period!=='range';
+ pc.innerHTML=[['month','Monat'],['year','Jahr']].map(([v,l])=>hhChip('period',v,l,period===v)).join('');
+ $('#hhPickLabel').textContent=period==='month'?'Monat':'Jahr';
 }
 // Version 110: Ein Bereich statt zweier ähnlicher Knöpfe: Prozentzahl mit Ziel, Schalter „nur ohne Kategorie“, gesammeltes Zuordnen.
 const hhOpenOn=()=>hhF.reason==='open'||hhF.reason==='share';
-// Verteilte Jahre haben keine offenen, sondern verteilte Buchungen. Der Schalter meint immer die ohne Kategorie.
+// Version 117: Hat das gewählte Jahr offene Buchungen, zeigt die Liste zuerst nur diese. „Alle“ gilt, bis wieder „Offene“ gewählt wird.
+let hhAlleWahl=false,hhSumAuf=false,hhZielAuf=false;
+const hhFiltered=()=>['date','name','text','amount','cat','group','sender','recipient','rec','from'].some(k=>hhF[k]);
+function hhReason(v){hhF.reason=v;const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=v}
+const hhOpenHere=()=>householdData().transactions.some(t=>t.category==='Sonstige'&&!hhSettled(t)&&hhBookingDateMatch(t));
+function hhOpenFirst(){if(hhFiltered()||hhF.reason&&!hhOpenOn())return;hhReason($('#hhBookYear').value&&!hhAlleWahl&&hhOpenHere()?'open':'')}
+// Verteilte Jahre haben keine offenen, sondern verteilte Buchungen. Ist nichts mehr offen, zeigt die Liste alle.
 function hhOpenFit(){
- if(!hhOpenOn())return;const y=$('#hhBookYear').value;if(!y)return;
- hhF.reason=hhShareYears(hhShareO()).has(y)?'share':'open';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;
+ if(!hhOpenOn())return;const y=$('#hhBookYear').value;
+ if(y)hhReason(hhShareYears(hhShareO()).has(y)?'share':'open');
+ if(hhF.reason==='open'&&!hhOpenHere())hhReason('');
 }
 // Signal: Wird ein Jahr beim Bearbeiten gelb oder grün, blinken die Rahmen seiner Buchungen kurz und behalten die Farbe.
 // hhGoal merkt sich den letzten Stand. Beim ersten Anzeigen und nach dem Laden anderer Daten wird nur die Farbe gezeigt, nicht geblinkt.
@@ -3849,30 +3860,34 @@ function hhGoalWatch(){
 function hhGoalCls(t){const y=hhYear(t),c=hhGoal&&hhGoal.st.get(y);if(!c||c==='rot')return '';return (c==='gruen'?' ziel-ok':' ziel-gelb')+(hhGoalOn()&&hhGoalNew.ys.has(y)?' ziel-blink':'')}
 function updateHhOpenUi(byDate){
  const box=$('#hhZiel'),b=$('#bHhOpenOnly'),go=$('#bHhZielDo');if(!box||!b)return;
- const o=hhShareO(),y=$('#hhBookYear').value,m=$('#hhBookMonth').value,on=hhOpenOn(),set=hhShareYears(o),spread=y?set.has(y):hhF.reason==='share',n=byDate.filter(t=>t.category==='Sonstige'&&(spread||!hhSettled(t))).length;
- box.hidden=!householdData().transactions.length;let kopf,text,state,can=false;
+ const o=hhShareO(),y=$('#hhBookYear').value,on=hhOpenOn(),set=hhShareYears(o),spread=y?set.has(y):hhF.reason==='share',n=byDate.filter(t=>t.category==='Sonstige'&&(spread||!hhSettled(t))).length;
+ box.hidden=!householdData().transactions.length;let zeile,text,state,can=false;
  if(y){
   const a=hhAmp(o,y),all=householdData().transactions.reduce((n,t)=>n+(t.category==='Sonstige'&&hhYear(t)===y?1:0),0),past=y<String(new Date().getFullYear());state=hhYearState(y);can=a.ok&&a.n>0&&past&&!set.has(y);
-  kopf=a.n?`<b>${ampDot(state)}${y}: ${ampPct(a.risk)} unsicher</b><span>Ziel: höchstens 10&nbsp;%</span>`:`<b>${ampDot(state)}${y}: ${all?'fast fertig':'fertig'}</b>`;
+  zeile=!a.n?(all?'fast fertig':'fertig'):set.has(y)?'verteilt':a.ok?`${ampPct(a.risk)} · Ziel erreicht`:`${ampPct(a.risk)} unsicher · Ziel 10 %`;
   const need=a.ok?0:hhAmpNeed(o,y),cnt=`${hhCount(all)} ohne Kategorie`;
-  text=!all?'Alle Buchungen haben eine Kategorie.':set.has(y)?`Fertig. ${cnt}, in den Auswertungen anteilig verteilt.`:can?`Ziel erreicht. ${cnt}. Verteile sie jetzt, dann ist das Jahr fertig.`:a.ok?`Ziel erreicht. Noch ${cnt}. Fertig ist das Jahr, wenn alle zugeordnet sind.`:`${cnt}. Bis zum Ziel ${need===1?'fehlt etwa die größte':`fehlen etwa die ${need.toLocaleString('de-DE')} größten`}.`;
+  text=!all?'Alle Buchungen haben eine Kategorie.':set.has(y)?`${cnt}, in den Auswertungen anteilig verteilt. Unsicher sind höchstens ${ampPct(a.risk)}.`:can?`${cnt}. Verteile sie jetzt, dann ist das Jahr fertig.`:a.ok?`Noch ${cnt}. Fertig ist das Jahr, wenn alle zugeordnet sind.`:`${cnt}. Bis zum Ziel ${need===1?'fehlt etwa die größte':`fehlen etwa die ${need.toLocaleString('de-DE')} größten`}.`;
+  zeile=`<b>${y}</b> · ${zeile}`;
  }else{
   const ys=[...$('#hhBookYear').options].map(x=>x.value).filter(Boolean),st=ys.map(hhYearState),ok=st.filter(c=>c==='gruen').length,offen=openBookingCount();state=st.includes('rot')?'rot':st.includes('gelb')?'gelb':'gruen';
-  kopf=`<b>${ampDot(state)}${ok} von ${zahl(ys.length,'Jahr','Jahren')} fertig</b>`;
+  zeile=`<b>${ok} von ${zahl(ys.length,'Jahr','Jahren')} fertig</b>`;
   text=(offen?`${hhCount(offen)} ohne Kategorie.`:'Keine offenen Buchungen.')+(ys.length>1?' Wähle ein Jahr, um die Prozentzahl zu sehen.':'');
  }
- box.classList.toggle('gelb',state==='gelb');box.classList.toggle('gruen',state==='gruen');$('#hhZielText').innerHTML=`<div class="hh-ziel-kopf">${kopf}</div><p>${text}</p>`;
+ box.classList.toggle('gelb',state==='gelb');box.classList.toggle('gruen',state==='gruen');
+ $('#hhZielText').innerHTML=ampDot(state)+`<span>${zeile}</span>`;$('#hhZielInfo').textContent=text;$('#hhZielMehr').hidden=!hhZielAuf;$('#bHhZielAuf').setAttribute('aria-expanded',hhZielAuf);
  {const ready=y?[]:hhShareWait().filter(a=>a.ok),undo=$('#bHhZielUndo');go.hidden=y?!can:!ready.length;go.dataset.y=y;go.textContent=y?y+' jetzt verteilen':ready.length===1?ready[0].y+' jetzt verteilen':`Alle ${ready.length} gelben Jahre verteilen`;
   undo.hidden=!y||!set.has(y);undo.dataset.y=y;$('#bHhZielSet').hidden=!!y||!ready.length&&!set.size}
- b.hidden=!n&&!on;b.setAttribute('aria-checked',on);b.querySelector('span').textContent=`Nur ohne Kategorie (${n.toLocaleString('de-DE')}${m?' im '+HH_MONTH_NAMES[+m-1]:''})`;
+ $('#hhSeg').hidden=!n&&!on;b.setAttribute('aria-pressed',on);$('#bHhAlle').setAttribute('aria-pressed',!on);
+ b.innerHTML=`${spread?'Verteilte':'Offene'} <small>${n.toLocaleString('de-DE')}</small>`;$('#bHhAlle').innerHTML=`Alle <small>${byDate.length.toLocaleString('de-DE')}</small>`;
  $('#bHhAssign').hidden=!openBookingCount()&&$('#hhAssignPanel').hidden;
 }
+document.addEventListener('click',e=>{const s=e.target.closest('[data-hh-sum]'),z=e.target.closest('#bHhZielAuf');if(s){hhSumAuf=!hhSumAuf;renderHhBody()}else if(z){hhZielAuf=!hhZielAuf;$('#hhZielMehr').hidden=!hhZielAuf;z.setAttribute('aria-expanded',hhZielAuf)}});
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-hh-chip]');
  if(c){if(c.disabled)return;const kind=c.dataset.hhChip,sel=$(kind==='year'?'#hhBookYear':kind==='month'?'#hhBookMonth':'#hhPeriod');if(sel){sel.value=c.dataset.val;sel.dispatchEvent(new Event('change',{bubbles:true}))}return}
  const s=e.target.closest('#bHhPrev,#bHhNext');
  if(s){const p=$('#hhPeriod').value,sel=p==='year'?$('#hhYear'):p==='month'?$('#hhMonth'):null;if(sel){const i=sel.selectedIndex+(s.id==='bHhNext'?1:-1);if(i>=0&&i<sel.options.length){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}}return}
- if(e.target.closest('#bHhOpenOnly')){hhF.reason=hhOpenOn()?'':'open';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;renderHhBody()}
+ if(e.target.closest('#bHhOpenOnly,#bHhAlle')){hhAlleWahl=!!e.target.closest('#bHhAlle');hhReason(hhAlleWahl?'':'open');renderHhBody()}
 });
 
 // ===== Version 21: Import in einem Modul, letzter Import =====
@@ -4829,12 +4844,10 @@ async function quickRecipientRule(id){
 // ===== Version 25: Absprung aus der Auswertung zu den Buchungen =====
 let hhJump=null;
 function updateHhJumpBar(){
- const b=$('#hhJumpBar');if(!b)return;if(hhJump&&(hhJump.rec||hhJump.suche)&&!hhF.rec)hhJump=null;if(hhJump&&hhJump.refund&&hhF.reason!=='refund')hhJump=null;if(!hhJump){b.hidden=true;return}
+ const b=$('#hhJumpBar');if(!b)return;if(hhJump&&(hhJump.rec||hhJump.suche)&&!hhF.rec)hhJump=null;if(!hhJump){b.hidden=true;return}
  if(hhJump.rec){hhRecordJumpBar(b);return}
  if(hhJump.suche){$('#bHhBackAnalysis').textContent='← Zurück zur Suche';$('#bHhRecAll').hidden=true;$('#hhJumpText').textContent=`Suche „${hhJump.suche}“ · ${zahl(hhRecIds.size,'Buchung','Buchungen')}`;b.hidden=false;return}
  $('#bHhBackAnalysis').textContent='← Zurück zur Auswertung';$('#bHhRecAll').hidden=true;
- if(hhJump.refund){const l=householdData().transactions.filter(t=>hhBookingDateMatch(t)&&hhMatchFilters(t));
-  $('#hhJumpText').textContent=l.length?`${l.length===1?'Eine Erstattung':l.length.toLocaleString('de-DE')+' Erstattungen'} ohne Ausgabe · ${eur(l.reduce((a,t)=>a+(Number(t.amount)||0),0))} · ${hhJump.label}`:`Keine offenen Erstattungen mehr · ${hhJump.label}`;b.hidden=false;return}
  const per=hhF.from?`Zeitraum ${dateDisplay(hhF.from)} bis ${dateDisplay(hhF.to)}`:(hhJump.label||'');
  $('#hhJumpText').textContent=`Aus der Auswertung: Kategorie „${hhJump.cat}“ · ${hhJump.kind==='income'?'Einnahmen':'Ausgaben'} · ${per}`+(Math.abs(hhJump.est)>=.005?` · dazu ${eur(hhJump.est)} geschätzt aus offenen Buchungen`:'');b.hidden=false;
 }
@@ -4873,21 +4886,18 @@ function hhRecordJumpBar(b){
  const a=$('#bHhRecAll');a.hidden=!j.found.shared;a.textContent=j.all?'Nur diese'+(j.kind==='ins'?' Versicherung':'n Vertrag'):'Alle Buchungen des Anbieters';
  $('#bHhBackAnalysis').textContent=j.kind==='ins'?'← Zurück zur Versicherung':'← Zurück zum Vertrag';b.hidden=false;
 }
-// Version 95 (Wunsch Frank): cat=null öffnet die noch nicht verknüpften Erstattungen des Zeitraums
 function hhJumpFromAnalysis(cat,kind){
- const refund=cat===null;if(refund){cat='';kind='income'}else if(hhOneOff(cat))kind='income';
- const mode=$('#hhPeriod').value||'month',r=dateRangeForPeriod();let y='',m='',from='',to='';
- if(mode==='month'){y=r.from.slice(0,4);m=r.from.slice(5,7)}else if(mode==='year'){y=r.from.slice(0,4)}else if(mode==='range'){from=r.from;to=r.to}
- hhF={date:'',name:'',text:'',amount:kind==='income'?'>0':'<0',cat,reason:refund?'refund':'',sort:'amount',group:'',from,to};
+ if(hhOneOff(cat))kind='income';
+ const mode=$('#hhPeriod').value||'month',r=dateRangeForPeriod();let y=r.from.slice(0,4),m=mode==='month'?r.from.slice(5,7):'';
+ hhF={date:'',name:'',text:'',amount:kind==='income'?'>0':'<0',cat,reason:'',sort:'amount',group:'',from:'',to:''};
  const by=$('#hhBookYear'),bm=$('#hhBookMonth');if(by)by.value=y;if(bm)bm.value=m;
  document.querySelectorAll('[data-hhf]').forEach(el=>{el.value=hhF[el.dataset.hhf]||''});
- hhJump={cat,kind,label:r.label,refund,est:!refund&&((hhShareLast[cat]||{}).est||{})[kind]||0};
+ hhJump={cat,kind,label:r.label,est:((hhShareLast[cat]||{}).est||{})[kind]||0};
  setHouseholdMainPanel('bookings',true);renderHousehold();
  const fc=$('#hhFilterCat');if(fc)fc.value=cat;
  updateHhJumpBar();window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-refund-jump]')){hhJumpFromAnalysis(null);return}
  const j=e.target.closest('[data-hh-jump]');if(j){hhJumpFromAnalysis(j.dataset.hhJump,j.dataset.hhKind||'expense');return}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.rec){const {kind,id}=hhJump.rec;hhJumpReset();recSelect(kind,id);showView(kind==='ins'?'vers':'vertr');scrollToRecord(kind,id,true);return}
  if(e.target.closest('#bHhRecAll')&&hhJump&&hhJump.rec){const j=hhJump.rec;j.all=!j.all;hhRecIds=new Set((j.all?j.found.provider:j.found.own).map(t=>t.id));hhF.rec=j.kind+'|'+j.id+'|'+j.all;renderHhBody();return}
