@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 113</title>
+<title>MyOrganizer – Version 114</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1268,6 +1268,9 @@ nav button .nav-label .sig{margin-left:2px}
 .brand::after{display:none!important}
 .fristen{margin:10px 0 14px;padding:2px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
+/* Version 114: Preisänderung */
+.price-box{margin:4px 12px 10px;padding:10px 12px;border-radius:10px;background:var(--t6);color:#4d3200;font-size:14px;line-height:1.45}
+.price-box .bar{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1564,6 +1567,7 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[114,["Verträge und Versicherungen: Hinweis, wenn die Abbuchung vom Betrag abweicht","Neuen Betrag mit einem Tipp übernehmen, die Kosten pro Jahr stimmen dann wieder"]],
 [113,["Filter am Handy: Alle Felder stehen zusammen direkt unter dem Knopf","Filtertexte werden nicht mehr abgeschnitten","Anzahl der Buchungen ohne Kategorie ist jetzt überall gleich"]],
 [112,["Kategorie ändern: Jede Rückfrage danach hat jetzt „Abbrechen“","Abbrechen oder Zurück-Taste: Die Buchung behält ihre bisherige Kategorie","Die Knöpfe sagen genau, was geändert wird"]],
 [111,["Auswertungen: nur noch ein kurzer Hinweis auf geschätzte Beträge, ohne Knöpfe","Verteilen und Zurücknehmen stehen jetzt nur noch bei den Buchungen über der Liste","Jahr ohne Einnahmen: Ein Hinweis nennt mögliche Gründe"]],
@@ -2678,7 +2682,37 @@ function openNotices(){
 function openNoticesHtml(kind){
  return openNotices().filter(n=>n.kind===kind).map(n=>`<button type="button" class="todo-row${n.missed?'':' eilig'}" data-notice-kind="${n.kind}" data-id="${esc(n.id)}">${sigDot({col:n.missed?'gelb':'rot',text:''})}<span><b>${esc(n.name)}</b><small>${n.missed?'Kündigungsfrist seit '+dateDisplay(n.nd)+' vorbei':'Kündbar bis '+dateDisplay(n.nd)}</small></span></button>`).join('');
 }
-function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+'</div></div>'+(openActionCount(list)?'<div class="fristen">'+openNoticesHtml(c===INS_CFG?'ins':'con')+'</div>':'')}
+// ===== Version 114: Preisänderung =====
+// Vergleicht den eingetragenen Betrag mit den Abbuchungen. Gemeldet wird nur, was zur Zahlweise passt und sich wiederholt, damit
+// schwankende Rechnungen und andere Verträge desselben Anbieters keinen Fehlalarm auslösen.
+const PRICE_STEP={'monatlich':[30.4,9],'vierteljährlich':[91.3,16],'halbjährlich':[182.6,28],'jährlich':[365.25,45]};
+function priceChange(cost,freq,txs,latest,seen){
+ const step=PRICE_STEP[freq],old=Math.round((+cost||0)*100);if(!step||old<=0)return null;const [P,tol]=step;
+ const l=txs.filter(t=>+t.amount<0&&/^\d{4}-\d{2}-\d{2}/.test(String(t.bookingDate||''))).map(t=>({date:t.bookingDate.slice(0,10),day:Date.parse(t.bookingDate.slice(0,10))/864e5,c:Math.round(-t.amount*100)})).sort((a,b)=>a.day-b.day),last=l.at(-1);if(!last)return null;
+ if(latest&&Date.parse(latest)/864e5-last.day>P*1.5)return null;                 // läuft wohl nicht mehr
+ if(l.filter(t=>last.day-t.day<P*.7).length!==1)return null;                        // Rhythmus passt nicht zur Zahlweise
+ const neu=last.c,near=(a,b)=>Math.abs(a-b)<=5;if(near(neu,old)||neu<old*.5||neu>old*2||near(neu,Math.round((+seen||0)*100)))return null;
+ const chain=[last];for(;;){const cur=chain.at(-1),v=l.filter(t=>Math.abs(cur.day-t.day-P)<=tol&&t.c>=old*.5&&t.c<=old*2).sort((a,b)=>Math.abs(cur.day-a.day-P)-Math.abs(cur.day-b.day-P))[0];if(!v)break;chain.push(v)}
+ let n=1;while(chain[n]&&near(chain[n].c,neu))n++;
+ const bekannt=chain.some(t=>near(t.c,old)),lang=P>150;if(!(lang?n>=2||bekannt:n>=3||(n>=2&&bekannt)))return null;
+ return {alt:old/100,neu:neu/100,seit:chain[n-1].date,jahr:(neu-old)/100*FREQ_YEAR[freq],teurer:neu>old};
+}
+let priceCache={};
+function priceChanges(kind){
+ const u=recUi(kind),c=u.cfg,tx=householdData().transactions,key=tx.length+'|'+(tx.length?tx[tx.length-1].id:'')+'|'+JSON.stringify(u.arr.map(x=>[x.id,x[c.main],x[c.num],x.name,x[c.cost],x.frequency,x.priceSeen]));
+ const old=priceCache[kind];if(old&&old.tx===tx&&old.key===key)return old.map;
+ const map=new Map();let latest='';for(const t of tx)if(t.bookingDate>latest)latest=t.bookingDate;
+ if(tx.length)for(const x of u.arr){if(!(+x[c.cost]>0))continue;const p=priceChange(x[c.cost],x.frequency||c.defFreq,recordBookings(kind,x).own,latest.slice(0,10),x.priceSeen);if(p)map.set(x.id,p)}
+ priceCache[kind]={tx,key,map};return map;
+}
+const priceName=(x,c)=>x.name||(x[c.main]?x[c.main]+(x.type?' ('+x.type+')':''):x.type||c.defType);
+function priceRowsHtml(list,c){const m=priceChanges(c.p);return list.filter(x=>m.has(x.id)).map(x=>{const p=m.get(x.id);return `<button type="button" class="todo-row" data-notice-kind="${c.p}" data-id="${esc(x.id)}">${sigDot({col:'gelb',text:''})}<span><b>${esc(priceName(x,c))}</b><small>${p.teurer?'Teurer':'Günstiger'}: ${eur(p.neu)} statt ${eur(p.alt)}</small></span></button>`}).join('')}
+function priceBoxHtml(x,c){const p=priceChanges(c.p).get(x.id);return p?`<div class="price-box"><div><b>${p.teurer?'Teurer':'Günstiger'} seit ${dateDisplay(p.seit)}</b><br>Abgebucht werden ${eur(p.neu)} statt ${eur(p.alt)} (${eurS(p.jahr)} im Jahr).</div><div class="bar"><button type="button" class="p" data-price-ok="${c.p}" data-id="${esc(x.id)}">${eur(p.neu)} übernehmen</button><button type="button" data-price-no="${c.p}" data-id="${esc(x.id)}">So lassen</button></div></div>`:''}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-price-ok],[data-price-no]');if(!b)return;const kind=b.dataset.priceOk||b.dataset.priceNo,u=recUi(kind),x=u.arr.find(z=>z.id===b.dataset.id),p=x&&priceChanges(kind).get(x.id);if(!p)return;
+ if(b.dataset.priceOk){x[u.cfg.cost]=p.neu;delete x.priceSeen}else x.priceSeen=p.neu;
+ renderRecords(kind);await persist();status(b.dataset.priceOk?'Neuer Betrag übernommen: '+priceName(x,u.cfg)+', '+eur(p.neu)+'.':'Der Betrag bleibt bei '+eur(p.alt)+'.');
+});
+function itemsSummary(list,c){let y=0;(list||[]).forEach(x=>{y+=(+x[c.cost]||0)*(FREQ_YEAR[x.frequency]||0)});return '<div class="hero"><div class="box"><div class="l">Kosten pro Jahr</div><div class="v">'+eur(y)+'</div><div class="s">'+eur(y/12)+' pro Monat · '+(list||[]).length+' Einträge</div>'+'</div></div>'+(z=>z?'<div class="fristen">'+z+'</div>':'')((openActionCount(list)?openNoticesHtml(c.p):'')+priceRowsHtml(list||[],c))}
 function attachmentListHtml(x,c,editor=false){
  const docs=Array.isArray(x.attachments)?x.attachments:[];
  if(!editor)return '';
@@ -2695,7 +2729,7 @@ function attachmentListHtml(x,c,editor=false){
 function recordInfoHtml(x,c){const title=x.name||x[c.main]||'Neuer Eintrag',provider=x[c.main]||'',date=effectiveNoticeDate(x),cost=(+x[c.cost]||0),freq=x.frequency||c.defFreq;return `<span class="record-name">${esc(title)}</span><span class="record-meta"><span>${esc([provider!==title?provider:'',x.type||c.defType].filter(Boolean).join(' · '))}</span><span>${eur(cost)} · ${esc(freq)}</span><span>Kündigung: ${date?esc(dateDisplay(date)):'nicht festgelegt'}</span>${noticeBadge(x)}</span>`}
 function recordUrlHtml(x){const url=safeUrl(x.url);return url?`<div class="record-url"><a class="record-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Internet Link öffnen ↗</a></div>`:''}
 function recordIconsHtml(x,c,open){const y=new Date().getFullYear(),n=esc(x.name||x[c.main]||'Eintrag');return `<button type="button" class="rec-icon" data-rec-book="${c.p}" data-id="${esc(x.id)}" title="Buchungen ${y} im Haushaltsbuch zeigen" aria-label="${n}: Buchungen ${y} im Haushaltsbuch zeigen">${ico('hh')}</button><button type="button" class="rec-icon rec-fold" data-rec-toggle="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}" title="${open?'Details schließen':'Details öffnen'}" aria-label="${n}: ${open?'Details schließen':'Details öffnen'}">${ico(open?'up':'down')}</button>`}
-function recordListHtml(list,c,selected){if(!list||!list.length)return '<p class="hint">Noch keine Einträge vorhanden.</p>';return list.map(x=>{const open=selected===x.id;return `<div class="record-card${noticeAlertClass(x)}${open?' open':''}" data-rec-card="${esc(x.id)}"><div class="record-row"><button class="record-select" data-record-select="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}">${recordInfoHtml(x,c)}</button><div class="rec-icons">${recordIconsHtml(x,c,open)}</div></div><div class="record-links">${recordUrlHtml(x)}</div></div>`}).join('')}
+function recordListHtml(list,c,selected){if(!list||!list.length)return '<p class="hint">Noch keine Einträge vorhanden.</p>';return list.map(x=>{const open=selected===x.id;return `<div class="record-card${noticeAlertClass(x)}${open?' open':''}" data-rec-card="${esc(x.id)}"><div class="record-row"><button class="record-select" data-record-select="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}">${recordInfoHtml(x,c)}</button><div class="rec-icons">${recordIconsHtml(x,c,open)}</div></div><div class="record-price">${priceBoxHtml(x,c)}</div><div class="record-links">${recordUrlHtml(x)}</div></div>`}).join('')}
 function recordEditorHtml(x,c){
  if(!x)return '';
  ensureLegacyNoticeFlag(x);
@@ -2738,7 +2772,7 @@ function openActionCount(arr){return (arr||[]).filter(x=>{const i=noticeInfo(x);
 function reviewDue(arr){return (arr||[]).some(x=>{const i=noticeInfo(x);return i&&i.state==='near'})}
 function renderContracts(){renderRecords('con')}
 function refreshRecordAfterChange(kind,field,keepFocus){const u=recUi(kind),x=u.arr.find(z=>z.id===u.sel),card=recCard(kind,u.sel),editor=u.ed;if(!x||!card)return;
- $(u.info).innerHTML=itemsSummary(u.arr,u.cfg);card.className='record-card open'+noticeAlertClass(x);card.querySelector('.record-select').innerHTML=recordInfoHtml(x,u.cfg);card.querySelector('.record-links').innerHTML=recordUrlHtml(x);
+ $(u.info).innerHTML=itemsSummary(u.arr,u.cfg);card.className='record-card open'+noticeAlertClass(x);card.querySelector('.record-select').innerHTML=recordInfoHtml(x,u.cfg);card.querySelector('.record-price').innerHTML=priceBoxHtml(x,u.cfg);card.querySelector('.record-links').innerHTML=recordUrlHtml(x);
  // Felder werden an Ort und Stelle aufgefrischt. Neu gezeichnet ginge ein Tipp auf einen Knopf direkt nach der Eingabe verloren.
  {const lk=$(editor).querySelector('.rec-urlbox');if(lk)lk.innerHTML=recordUrlHtml(x);const f=$(editor).querySelector(`[data-field="${CSS.escape(field)}"]`);if(f&&!keepFocus){const v=x[field];f.value=f.hasAttribute('data-date-input')?dateDisplay(v||''):field===u.cfg.cost?(v!=null?fmt(v):''):(v??'')}}
  const notice=$(editor).querySelector('[data-field="noticeDate"]'),hint=$(editor).querySelector('.date-hint');const nf=['end','noticePeriod','renewPeriod','noticeDate'].includes(field);if(notice&&nf&&!(keepFocus&&field==='noticeDate'))notice.value=dateDisplay(effectiveNoticeDate(x));if(hint&&nf)hint.textContent=noticeHint(x)}
@@ -5749,6 +5783,7 @@ function signals(){
   const fr=openNotices().filter(n=>n.kind===kind),bald=fr.filter(n=>!n.missed).length,sug=suggestionCount(kind);
   if(bald)add(v,'rot',zahl(bald,'Kündigungsfrist läuft bald ab','Kündigungsfristen laufen bald ab'));
   if(fr.length>bald)add(v,'gelb',zahl(fr.length-bald,'Kündigungsfrist ist vorbei','Kündigungsfristen sind vorbei'));
+  const preis=priceChanges(kind).size;if(preis)add(v,'gelb',zahl(preis,'Betrag weicht von der Abbuchung ab','Beträge weichen von der Abbuchung ab'));
   if(sug)add(v,'gelb',zahl(sug,'Vorschlag aus dem Haushaltsbuch','Vorschläge aus dem Haushaltsbuch'));
  }
  const offen=openBookingCount(),ready=hhShareWait().filter(a=>a.col==='gruen').length;
