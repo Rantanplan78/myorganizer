@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 117</title>
+<title>MyOrganizer – Version 118</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1221,7 +1221,9 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
 .share-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}
 .share-row>span{min-width:0;overflow-wrap:anywhere}.share-row small{display:block;color:var(--mute);font-size:12.5px}.share-row>b{white-space:nowrap}.share-row select{grid-column:1/-1;width:100%;max-width:360px;min-height:42px}
 .amp{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#d02424}.amp.gelb{background:#f5b800}.amp.gruen{background:#1fc04a}
-.uiask-back{touch-action:pan-x pan-y}
+/* Version 118: Am Handy wird nur gescrollt, nicht mit zwei Fingern vergrößert */
+html.mobile:not(:has(#docPreviewDialog[open])){touch-action:pan-x pan-y}
+.hh-zeit-ende{padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .hh-chip .amp{width:9px;height:9px;margin:0 0 0 6px;vertical-align:1px}.hh-chip.active .amp{box-shadow:0 0 0 2px #fff}
 html.mobile #bHhFilterToggle{flex:1 1 25%}html.mobile #bHhImport{flex:2 1 55%}
 #hhFilterMob{display:none}html.mobile.hh-filter-open #hhFilterMob{display:grid;gap:8px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
@@ -1382,7 +1384,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
       <div id="hhJumpBar" class="hh-jump" hidden><span id="hhJumpText"></span><button type="button" id="bHhRecAll" hidden></button><button type="button" id="bHhBackAnalysis">← Zurück zur Auswertung</button></div>
       <div class="hh-period">
         <div class="hh-period-row"><span class="hh-period-label">Jahr</span><div id="hhYearChips" class="hh-chips" role="group" aria-label="Jahr wählen"></div></div>
-        <div class="hh-period-row"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
+        <div class="hh-period-row hh-zeit-ende"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
         <div class="hh-period-meta"><span id="hhSeg" class="hh-seg" role="group" aria-label="Welche Buchungen" hidden><button type="button" id="bHhOpenOnly" aria-pressed="false"></button><button type="button" id="bHhAlle" aria-pressed="true"></button></span><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import" aria-label="Kontoauszug importieren"><span class="nur-pc">Kontoauszug importieren</span><span class="nur-handy">Import</span></button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Neueste zuerst</option><option value="amount">Größter Betrag</option><option value="freq">Häufigste zuerst</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
         <div id="hhFilterMob"></div>
         <div id="hhZiel" class="hh-ziel" hidden><div class="hh-ziel-kopf"><button type="button" id="bHhZielAuf" class="hh-ziel-zeile" aria-expanded="false" aria-controls="hhZielMehr"><span id="hhZielText" aria-live="polite"></span><i class="zupf" aria-hidden="true"></i></button><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button></div><div id="hhZielMehr" hidden><p id="hhZielInfo"></p><div class="hh-ziel-acts"><button type="button" id="bHhAssign">Nach Händler zuordnen</button><button type="button" id="bHhZielUndo" data-share="undo" hidden>Verteilung zurücknehmen</button><button type="button" id="bHhZielSet" data-share="set" hidden>Verteilung einstellen</button></div></div></div>
@@ -1576,6 +1578,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[118,["Leichte Linie trennt Jahr und Monat vom Rest der Buchungen","Am Handy verrutscht die Ansicht nicht mehr durch versehentliches Vergrößern"]],
 [117,["Buchungen aufgeräumt: Stand des Jahres und Summe stehen in je einer Zeile","Jahre mit offenen Buchungen zeigen zuerst nur die offenen, umschalten mit „Alle“","Auswertungen rechts, nur nach Monat und Jahr. Erstattungen verknüpfen entfällt"]],
 [116,["Ein Jahr wird erst grün, wenn alle Buchungen verteilt oder zugeordnet sind","Gelb heißt: Ziel erreicht, das Jahr ist bereit zum Verteilen"]],
 [115,["Ziel erreicht: Die Rahmen der Buchungen blinken kurz und bleiben dann grün","Das Signal kommt auch beim Zuordnen nach Händler, mit dem Jahr als Meldung"]],
@@ -6366,17 +6369,21 @@ if(MOBILE){
 
 // War die Seite am Handy versehentlich ein paar Prozent vergrößert, stand sie schief, Fenster ragten über den Rand und die untere Leiste war abgeschnitten.
 // Version 102: maximum-scale allein verkleinert nicht wieder. Erst eine kurz geänderte Seitenbreite bringt den Browser auf die normale Größe zurück.
+// Version 118: Vergrößern mit den Fingern ist aus (hier und per touch-action), außer bei Dokumenten. Beim Neuladen stellt der Browser eine alte Vergrößerung wieder her, deshalb wird auch dann geprüft.
 // Zurückgenommen wird beim Öffnen eines Fensters immer, sonst nur eine so kleine Vergrößerung, dass sie nicht gewollt sein kann.
 if(MOBILE){
- const m=document.querySelector('meta[name=viewport]'),vv=window.visualViewport,offen=()=>!!document.querySelector('body>.uiask-back');let wait=0,finger=0,zuletzt=0,war=false,laeuft=false,mal=0;
- const setzen=()=>{laeuft=false;m.content='width=device-width, initial-scale=1'+(offen()?',maximum-scale=1':'')};
+ const m=document.querySelector('meta[name=viewport]'),vv=window.visualViewport,offen=()=>!!document.querySelector('body>.uiask-back'),dok=$('#docPreviewDialog'),bild=()=>!!dok&&dok.open;let wait=0,finger=0,zuletzt=0,war=false,laeuft=false,mal=0;
+ const setzen=()=>{laeuft=false;m.content='width=device-width, initial-scale=1'+(bild()?'':', maximum-scale=1, user-scalable=no')};
  const zurueck=()=>{laeuft=true;m.content=`width=${document.documentElement.clientWidth+1}, initial-scale=1, maximum-scale=1`;setTimeout(setzen,150)};
- const pruefen=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!laeuft&&!document.documentElement.classList.contains('typing')&&vv.scale>1.005&&(offen()||vv.scale<=1.15)){
+ const pruefen=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!laeuft&&!bild()&&!document.documentElement.classList.contains('typing')&&vv.scale>1.005&&(offen()||vv.scale<=1.15)){
   // Verschwindet das angetippte Feld, fehlt das Ende der Berührung. Nach 2 Sekunden ohne Bewegung gilt der Finger als weg.
   if(finger&&Date.now()-zuletzt<2000){pruefen();return}finger=0;
   if(mal<3){mal++;zurueck();setTimeout(pruefen,500)}}else if(vv.scale<=1.005)mal=0},350)};
- new MutationObserver(()=>{const o=offen();if(o===war)return;war=o;if(o&&vv&&vv.scale>1.005)zurueck();else if(!laeuft)setzen()}).observe(document.body,{childList:true});
- if(vv){vv.addEventListener('resize',pruefen);document.addEventListener('focusout',()=>setTimeout(pruefen,400));['touchstart','touchend','touchcancel'].forEach(k=>document.addEventListener(k,e=>{finger=e.touches.length;zuletzt=Date.now();if(!finger){mal=0;pruefen()}},{passive:true}));document.addEventListener('touchmove',()=>{zuletzt=Date.now()},{passive:true})}
+ new MutationObserver(()=>{const o=offen();if(o===war)return;war=o;if(o&&vv&&vv.scale>1.005)zurueck();}).observe(document.body,{childList:true});
+ // Ein angezeigtes Dokument darf man weiter vergrößern, danach geht es zurück auf die normale Größe. Die Freigabe wirkt erst mit der kurz geänderten Seitenbreite.
+ if(dok)new MutationObserver(()=>zurueck()).observe(dok,{attributes:true,attributeFilter:['open']});
+ setzen();
+ if(vv){vv.addEventListener('resize',pruefen);const neu=()=>{mal=0;pruefen()};window.addEventListener('pageshow',neu);window.addEventListener('load',()=>setTimeout(neu,600));document.addEventListener('visibilitychange',()=>{if(!document.hidden)neu()});document.addEventListener('focusout',()=>setTimeout(pruefen,400));['touchstart','touchend','touchcancel'].forEach(k=>document.addEventListener(k,e=>{finger=e.touches.length;zuletzt=Date.now();if(!finger){mal=0;pruefen()}},{passive:true}));document.addEventListener('touchmove',()=>{zuletzt=Date.now()},{passive:true})}
 }
 </script>
 </body>
