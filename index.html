@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 90</title>
+<title>MyOrganizer – Version 91</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -3968,6 +3968,7 @@ async function auExport(){
 // Korrekturdatei: {"format":"myorganizer-korrektur",
 //  "kategorien":[{"neu":"Name","art":"expense"},{"von":"Alt","zu":"Neu oder vorhanden"},{"loeschen":"Name"}],
 //  "buchungen":[{"id":"k…","von":"heutige Kategorie","zu":"Kategorie","monate":["2026-08"],"wort":"optional"}],
+//  "zu":"Sonstige" heißt: nach Lernregel neu zuordnen, sonst wieder öffnen
 //  "regeln":[{"id":"r…","loeschen":true},{"id":"r…","zu":"Kategorie","suchwert":"…","exakt":false,"aktiv":true},{"neu":{"merkmal":"recipientName","suchwert":"…","exakt":false,"merkmal2":"","suchwert2":"","exakt2":false},"zu":"Kategorie"}]}
 function auParse(text){
  let d;try{d=JSON.parse(firstJson(String(text).replace(/^\uFEFF/,'')))}catch(e){return null}
@@ -4028,12 +4029,15 @@ function auSimulate(d,rows,off){
   for(const t of h.transactions){
    if(inRow.has(t.id)||t.categoryConfirmed===true||t.categorySource==='manual'||auFixed(t))continue;
    if(!touched.has(t.matchedRuleId)&&!live.some(r=>r.enabled!==false&&householdRuleMatchesTransaction(r,t)))continue;const c=byRule(t);if(c)setRule(t,c)}
-  const refused=new Map();let done=0;
+  const refused=new Map();let done=0,reopened=0;
   for(const r of rows){
-   const c=hhCategory(r.to),why=!c||r.to==='Sonstige'?'Diese Kategorie gibt es nicht.':r.to===til?'Getilgt wird nur auf das Baufinanzierungskonto.':c.kind==='income'&&r.out?'Diese Kategorie ist nur für Eingänge.':'';
+   const c=hhCategory(r.to),why=!c?'Diese Kategorie gibt es nicht.':r.to===til?'Getilgt wird nur auf das Baufinanzierungskonto.':c.kind==='income'&&r.out?'Diese Kategorie ist nur für Eingänge.':'';
    if(why){refused.set(r.to,why);r.bad=true;continue}
    if(off.has(r.key))continue;
-   for(const o of r.txs){const t=byId.get(o.id);if(t.category===r.to)continue;done++;const m=r.kind==='auto'?byRule(t):null;if(m&&m.category===r.to){setRule(t,m);continue}
+   for(const o of r.txs){const t=byId.get(o.id);if(t.category===r.to)continue;
+    // Ziel „Sonstige“: Die bisherige Kategorie war ohne Grundlage. Passt eine Lernregel, gilt sie, sonst ist die Buchung wieder offen.
+    if(r.to==='Sonstige'){const m=byRule(t);if(m&&m.category===t.category)continue;done++;if(m)setRule(t,m);else{reopened++;Object.assign(t,{category:'Sonstige',categoryConfirmed:false,categorySource:'',categoryConfidence:'low',categoryReason:'Bei der Prüfung wieder geöffnet · Bitte Kategorie wählen',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}continue}
+    done++;const m=r.kind==='auto'?byRule(t):null;if(m&&m.category===r.to){setRule(t,m);continue}
     Object.assign(t,{category:r.to,categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Geprüft · Korrektur übernommen',matchedRuleId:'',suggestedCategory:'',suggestionReason:''})}
   }
   refused.forEach((why,n)=>fail(n||'Ohne Kategorie',why));
@@ -4042,7 +4046,7 @@ function auSimulate(d,rows,off){
    h.categories=h.categories.filter(x=>x!==c);cats.push(`Gelöscht: ${c.name}`)}
   h.categories.forEach((c,i)=>c.order=i);
   const side=h0.transactions.filter(t=>!inRow.has(t.id)).map(t=>({t,from:t.category,to:byId.get(t.id).category})).filter(x=>x.to!==(moved.get(x.from)||x.from));
-  return {h,cats,rules,notes,side,done};
+  return {h,cats,rules,notes,side,done,reopened};
  }finally{data.householdBook=h0;reset()}
 }
 async function auImport(){
@@ -4052,14 +4056,14 @@ async function auImport(){
  const book=householdData(),{rows,gone}=auRows(d),sim=auSimulate(d,rows,new Set(rows.filter(r=>r.kind==='hand').map(r=>r.key))),good=rows.filter(r=>!r.bad);status('');
  const note=[...sim.notes.map(esc),gone?`${zahl(gone,'Korrektur passt','Korrekturen passen')} nicht mehr, weil sich die Buchungen inzwischen geändert haben.`:''].filter(Boolean);
  const fold=(t,html,open)=>`<details class="fold au-sec"${open?' open':''}><summary>${t}</summary><div>${html}</div></details>`,list=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`,sum=l=>l.reduce((n,r)=>n+r.txs.length,0);
- const line=r=>`<label class="ai-row"><input type="checkbox" data-au-row="${r.key}"${r.kind==='hand'?'':' checked'}><span><b>${esc(r.label)}</b><small>${esc(r.from)} → ${esc(r.to)}</small></span><span>${r.txs.length}×</span></label>`;
+ const line=r=>`<label class="ai-row"><input type="checkbox" data-au-row="${r.key}"${r.kind==='hand'?'':' checked'}><span><b>${esc(r.label)}</b><small>${esc(r.from)} → ${r.to==='Sonstige'?'nach Lernregel, sonst wieder offen':esc(r.to)}</small></span><span>${r.txs.length}×</span></label>`;
  const part=(kind,title,hint)=>{const l=good.filter(r=>r.kind===kind).sort((a,b)=>a.from.localeCompare(b.from,'de')||a.to.localeCompare(b.to,'de')||b.txs.length-a.txs.length);return l.length?fold(`${title}: ${hhCount(sum(l))}`,`<p class="hint">${hint}</p><div class="au-all"><button type="button" data-au-all="1">Alle anhaken</button><button type="button" data-au-all="">Keine</button></div>${l.map(line).join('')}`):''};
  const html=(note.length?`<h4>Nicht übernommen</h4>${list(note)}`:'')+(sim.cats.length?fold(`Kategorien: ${zahl(sim.cats.length,'Änderung','Änderungen')}`,list(sim.cats.map(esc)),true):'')+
   part('auto','Automatisch zugeordnet oder offen','Ohne Haken bleibt die Zuordnung, wie sie ist.')+part('group','Von dir als Gruppe bestätigt','Ohne Haken bleibt die Zuordnung, wie sie ist.')+part('hand','Einzeln von dir zugeordnet','Hier ändert sich nur, was du selbst anhakst.')+
   (sim.rules.length?fold(`Lernregeln: ${zahl(sim.rules.length,'Änderung','Änderungen')}`,list(sim.rules.map(esc))):'')+
   (sim.side.length?fold(`Durch die Lernregeln ändern sich außerdem: ${hhCount(sim.side.length)}`,list(sim.side.slice(0,300).map(x=>`${dateDisplay(x.t.bookingDate)} · ${esc(x.t.payerName||'ohne Namen')} · ${eur(x.t.amount)}: ${esc(x.from)} → <b>${esc(x.to)}</b>`))+(sim.side.length>300?`<p class="hint">… und ${sim.side.length-300} weitere.</p>`:'')):'');
  if(!good.length&&!sim.cats.length&&!sim.rules.length){await uiPreview('Keine Änderungen',`<p>Aus dieser Datei gibt es nichts zu übernehmen.</p>${note.length?list(note):''}`,[{label:'Verstanden',val:'ok',primary:true}]);return}
- const job=uiPreview('Korrekturen prüfen',`<p>Noch ist nichts geändert. Vorher wird eine Sicherheitskopie angelegt.</p>${html}`,[{label:'Übernehmen',val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
+ const job=uiPreview('Korrekturen prüfen',`<p>Noch ist nichts geändert. Vorher wird eine Sicherheitskopie angelegt.</p>${sim.reopened?`<p><b>${hhCount(sim.reopened)}</b> ${sim.reopened===1?'wird':'werden'} wieder offen, weil die bisherige Kategorie keine Grundlage hatte.</p>`:''}${html}`,[{label:'Übernehmen',val:'yes',primary:true},{label:'Abbrechen',val:'no'}]),bg=document.body.lastElementChild;
  bg.addEventListener('click',e=>{const b=e.target.closest('[data-au-all]');if(b)b.closest('.au-sec').querySelectorAll('[data-au-row]').forEach(x=>x.checked=!!b.dataset.auAll)});
  if(await job!=='yes')return;const off=new Set([...bg.querySelectorAll('[data-au-row]:not(:checked)')].map(x=>+x.dataset.auRow));
  const expired=()=>{if(householdData()===book)return false;status('Inzwischen wurden andere Daten geladen. Bitte die Korrekturen neu einlesen.');return true};
@@ -4067,7 +4071,7 @@ async function auImport(){
  if(!await createSafetyBackup('vor-gesamtpruefung',true)&&!window.__MO_DEMO&&!await uiAsk('Die Sicherheitskopie konnte nicht angelegt werden. Trotzdem übernehmen?','Trotzdem','Abbrechen'))return;
  if(expired())return;const res=auSimulate(d,rows,off),show=async()=>{asUndo=null;asSkip.clear();const ok=await persist();renderHousehold();renderAssign();renderMasterSettings();return ok};
  data.householdBook=res.h;const ok=await show();
- const pick=await uiPreview(ok===false?'Nicht gespeichert':'Korrekturen übernommen',`${ok===false?'<p>Die Korrekturen sind nur in diesem Fenster aktiv und konnten nicht gespeichert werden.</p>':''}<p><b>${hhCount(res.done+res.side.length)}</b> neu zugeordnet, ${zahl(res.rules.length,'Änderung','Änderungen')} an Lernregeln, ${zahl(res.cats.length,'Änderung','Änderungen')} an Kategorien.</p><p class="hint">Den Stand davor findest du auch später unter Einstellungen bei den Sicherheitskopien.</p>`,[{label:'Fertig',val:'ok',primary:true},{label:'Rückgängig machen',val:'undo'}]);
+ const pick=await uiPreview(ok===false?'Nicht gespeichert':'Korrekturen übernommen',`${ok===false?'<p>Die Korrekturen sind nur in diesem Fenster aktiv und konnten nicht gespeichert werden.</p>':''}<p><b>${hhCount(res.done+res.side.length)}</b> ${res.reopened?`geändert, davon ${res.reopened.toLocaleString('de-DE')} wieder offen`:'neu zugeordnet'}, ${zahl(res.rules.length,'Änderung','Änderungen')} an Lernregeln, ${zahl(res.cats.length,'Änderung','Änderungen')} an Kategorien.</p><p class="hint">Den Stand davor findest du auch später unter Einstellungen bei den Sicherheitskopien.</p>`,[{label:'Fertig',val:'ok',primary:true},{label:'Rückgängig machen',val:'undo'}]);
  if(pick!=='undo'){status('');return}
  if(data.householdBook!==res.h){status('Rückgängig ist hier nicht mehr möglich. Bitte die Sicherheitskopie in den Einstellungen verwenden.');return}
  data.householdBook=book;if(await show()!==false)status('Korrekturen rückgängig gemacht.');
