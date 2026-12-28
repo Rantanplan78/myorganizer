@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 112</title>
+<title>MyOrganizer – Version 113</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -640,10 +640,6 @@ html.mobile .hh-table{display:block;min-width:0!important;width:100%!important;t
 html.mobile .hh-table colgroup,html.mobile .hh-table thead tr:first-child{display:none}
 html.mobile .hh-table thead,html.mobile .hh-table tbody{display:block}
 html.mobile .hh-table thead tr.hh-filter{display:none}
-html.mobile.hh-filter-open .hh-table thead tr.hh-filter{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
-html.mobile .hh-table thead tr.hh-filter th{position:static!important;display:block;padding:0;background:none!important;box-shadow:none!important;min-width:0}
-html.mobile .hh-table thead tr.hh-filter th::before{content:attr(data-l);display:block;margin-bottom:3px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
-html.mobile .hh-table thead tr.hh-filter th input,html.mobile .hh-table thead tr.hh-filter th select{width:100%;max-width:none}
 html.mobile .hh-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date amount" "send send" "recv recv" "text text" "cat cat" "why why";gap:3px 10px;margin:0 0 10px;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0f172a0d}
 html.mobile .hh-table tbody td{display:block;padding:0!important;border:0!important;min-width:0}
 html.mobile .hh-table tbody td:nth-child(1){grid-area:date;font-weight:700;color:#475569;align-self:center}
@@ -1006,8 +1002,6 @@ html.mobile #hhPickRow{flex-wrap:wrap}
 html.mobile #hhCount{display:none}
 html.mobile .hh-period-meta{display:flex;flex-wrap:wrap;gap:8px}html.mobile .hh-meta-tools{display:contents}
 html.mobile .hh-period-meta button{min-height:42px;flex:1 1 auto;margin:0}
-html.mobile:not(.hh-filter-open) .hh-sortlab{display:none}
-html.mobile .hh-sortlab{order:9;flex:1 1 100%;display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center}
 html.mobile .hh-main-switch button{font-size:14.5px;padding:10px 4px;flex:1 1 auto}
 @media(max-width:350px){html.mobile .hh-main-switch button{font-size:13.5px}}
 html.mobile .master-row.rule:not(.rule-head){display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:12px}
@@ -1233,6 +1227,8 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
 .uiask-back{touch-action:pan-x pan-y}
 .hh-chip .amp{width:9px;height:9px;margin:0 0 0 6px;vertical-align:1px}.hh-chip.active .amp{box-shadow:0 0 0 2px #fff}
 html.mobile #bHhFilterToggle{flex:1 1 25%}html.mobile #bHhImport{flex:2 1 55%}
+#hhFilterMob{display:none}html.mobile.hh-filter-open #hhFilterMob{display:grid;gap:8px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+#hhFilterMob label{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:600;color:#334155}#hhFilterMob :is(input,select){width:100%;max-width:none;min-width:0;min-height:44px;margin:0;padding:8px 10px}#hhFilterMob select{padding-right:28px}
 .hh-ziel{margin-top:2px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid #d02424;border-radius:12px;background:#fff}.hh-ziel.gruen{border-left-color:#1fc04a}
 .hh-ziel-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}.hh-ziel-kopf b{font-size:17px}.hh-ziel-kopf span{font-size:14px;font-weight:650;color:#46565e}
 .hh-ziel p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#46565e}
@@ -1373,7 +1369,8 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
       <div class="hh-period">
         <div class="hh-period-row"><span class="hh-period-label">Jahr</span><div id="hhYearChips" class="hh-chips" role="group" aria-label="Jahr wählen"></div></div>
         <div class="hh-period-row"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
-        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Datum (neueste zuerst)</option><option value="amount">Betrag (höchste zuerst)</option><option value="freq">Gleiche Treffer (häufigste zuerst)</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
+        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Neueste zuerst</option><option value="amount">Größter Betrag</option><option value="freq">Häufigste zuerst</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
+        <div id="hhFilterMob"></div>
         <div id="hhZiel" class="hh-ziel" hidden><div id="hhZielText" aria-live="polite"></div><button type="button" id="bHhOpenOnly" class="hh-schalter" role="switch" aria-checked="false"><span></span><i aria-hidden="true"></i></button><div class="hh-ziel-acts"><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button><button type="button" id="bHhAssign">Nach Händler zuordnen</button><button type="button" id="bHhZielUndo" data-share="undo" hidden>Verteilung zurücknehmen</button><button type="button" id="bHhZielSet" data-share="set" hidden>Verteilung einstellen</button></div></div>
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
@@ -1383,7 +1380,7 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
       <div id="hhSumMob" class="hh-sum-mob" hidden></div>
       <div class="scroll hh-booking-scroll" id="hhBookingScroll"><table class="hh-table" id="hhTable"><colgroup><col style="width:104px"><col style="width:150px"><col style="width:150px"><col><col style="width:130px"><col style="width:165px"><col style="width:190px"></colgroup>
         <thead><tr><th>Datum</th><th>Absender</th><th>Empfänger</th><th>Buchungstext / Verwendungszweck</th><th class="hh-amount-head">Betrag<div id="hhSum" class="hh-sum" hidden></div></th><th>Kategorie</th><th>Zuordnung</th></tr>
-        <tr class="hh-filter"><th data-l="Datum"><input data-hhf="date" placeholder="Filter" aria-label="Filter Buchungstag"></th><th data-l="Absender"><input data-hhf="sender" placeholder="Name oder IBAN" aria-label="Filter Absender"></th><th data-l="Empfänger"><input data-hhf="recipient" placeholder="Name oder IBAN" aria-label="Filter Empfänger"></th><th data-l="Text"><input data-hhf="text" placeholder="Filter" aria-label="Filter Text"></th><th data-l="Betrag"><input data-hhf="amount" placeholder=">100 · -50..-10" aria-label="Filter Betrag"></th><th data-l="Kategorie"><select data-hhf="cat" id="hhFilterCat" aria-label="Filter Kategorie"></select></th><th data-l=""><select data-hhf="reason" aria-label="Filter Zuordnung"><option value="">Filter</option><option value="open">Offen (Sonstige)</option><option value="suggest">Mit Vorschlag</option><option value="manual">Manuell geändert</option><option value="refund">Erstattung ohne Ausgabe</option><option value="share">Anteilig verteilt</option></select></th></tr></thead>
+        <tr class="hh-filter"><th data-l="Datum"><input data-hhf="date" placeholder="Filter" aria-label="Filter Buchungstag"></th><th data-l="Absender"><input data-hhf="sender" placeholder="Name oder IBAN" aria-label="Filter Absender"></th><th data-l="Empfänger"><input data-hhf="recipient" placeholder="Name oder IBAN" aria-label="Filter Empfänger"></th><th data-l="Text"><input data-hhf="text" placeholder="Filter" aria-label="Filter Text"></th><th data-l="Betrag"><input data-hhf="amount" placeholder=">100 · -50..-10" aria-label="Filter Betrag"></th><th data-l="Kategorie"><select data-hhf="cat" id="hhFilterCat" aria-label="Filter Kategorie"></select></th><th data-l=""><select data-hhf="reason" aria-label="Filter Zuordnung"><option value="">Filter</option><option value="open">Ohne Kategorie</option><option value="suggest">Mit Vorschlag</option><option value="manual">Manuell geändert</option><option value="refund">Erstattung offen</option><option value="share">Anteilig verteilt</option></select></th></tr></thead>
         <tbody id="hhBody"></tbody></table></div>
     </div>
   </section>
@@ -1567,6 +1564,7 @@ html.mobile .uiask .bar button.ask-c{order:1;flex:1 1 100%}
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[113,["Filter am Handy: Alle Felder stehen zusammen direkt unter dem Knopf","Filtertexte werden nicht mehr abgeschnitten","Anzahl der Buchungen ohne Kategorie ist jetzt überall gleich"]],
 [112,["Kategorie ändern: Jede Rückfrage danach hat jetzt „Abbrechen“","Abbrechen oder Zurück-Taste: Die Buchung behält ihre bisherige Kategorie","Die Knöpfe sagen genau, was geändert wird"]],
 [111,["Auswertungen: nur noch ein kurzer Hinweis auf geschätzte Beträge, ohne Knöpfe","Verteilen und Zurücknehmen stehen jetzt nur noch bei den Buchungen über der Liste","Jahr ohne Einnahmen: Ein Hinweis nennt mögliche Gründe"]],
 [110,["Buchungen: Prozentzahl und Ziel des gewählten Jahres stehen direkt über der Liste","Punkt an jeder Jahreszahl: Grün heißt Ziel erreicht, Rot heißt noch nicht","Ein Schalter zeigt klar, ob du nur Buchungen ohne Kategorie siehst"]],
@@ -3705,14 +3703,18 @@ function hhMatchFilters(t){const f=hhF;
  if(f.group&&hhGroupKey(t)!==f.group)return false;
  return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit-list]');if(!b)return;const on=b.closest('.sec').classList.toggle('edit-on');b.textContent=on?'Fertig':'Reihenfolge ändern oder löschen'});
-document.addEventListener('click',e=>{const f=e.target.closest('#bHhFilterToggle');if(!f)return;const on=document.documentElement.classList.toggle('hh-filter-open');f.textContent=on?'✕ Filter schließen':'Filter'});
+// Am Handy stehen alle Filterfelder in einem Block direkt unter dem Knopf, sonst lägen Zielbereich und Summe dazwischen
+if(MOBILE){const box=$('#hhFilterMob'),add=(name,el)=>{const l=document.createElement('label');l.append(name,el);box.append(l)},f=k=>document.querySelector(`[data-hhf="${k}"]`),old=[...document.querySelectorAll('.hh-sortlab')];
+ for(const [k,name] of [['sort','Sortierung'],['sender','Absender'],['recipient','Empfänger'],['text','Text'],['date','Datum'],['amount','Betrag'],['cat','Kategorie'],['reason','Zuordnung'],['group','Gruppe']])add(name,f(k));
+ old.forEach(x=>x.remove());f('reason').options[0].textContent='Alle';for(const k of ['text','date'])f(k).placeholder='Suchen'}
+document.addEventListener('click',e=>{const f=e.target.closest('#bHhFilterToggle');if(!f)return;const on=document.documentElement.classList.toggle('hh-filter-open');f.textContent=on?'✕ Filter':'Filter';f.setAttribute('aria-expanded',on)});
 if(MOBILE)document.addEventListener('click',e=>{const tr=e.target.closest('#hhBody tr[data-hh-row]');if(!tr)return;const b=e.target.closest('[data-hh-mehr]');if(!b&&(e.target.closest('button,select,input,a,label')||String(getSelection())))return;
  const id=tr.dataset.hhRow,auf=tr.classList.toggle('auf');auf?hhAuf.add(id):hhAuf.delete(id);tr.querySelector('.hh-mehr')?.setAttribute('aria-expanded',auf)});
 const HH_STEP=MOBILE?30:500;let hhShown=HH_STEP,hhShownSig='';
 document.addEventListener('click',e=>{if(!e.target.closest('#bHhMore'))return;const y=window.scrollY,sc=$('#hhBookingScroll');hhShown+=HH_STEP;if(sc)sc.dataset.restoreTop=sc.scrollTop;renderHhBody();window.scrollTo({top:y,left:0,behavior:'instant'})});
 function renderHhBody(){
   if(!hhLast)return;hhOpenFit();const {filtered,h}=hhLast;const byDate=filtered.filter(hhBookingDateMatch);
-  const sel=$('#hhFilterCat'),opts='<option value="">Filter</option>'+h.categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  const sel=$('#hhFilterCat'),opts=`<option value="">${MOBILE?'Alle':'Filter'}</option>`+h.categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
   if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts;sel.value=hhF.cat}
   const cand=byDate.filter(hhMatchFilters),sortMode=hhF.sort||(hhOpenOn()?'amount':''),absA=t=>Math.abs(Number(t.amount)||0);
   {const sig=JSON.stringify([hhF,$('#hhBookMonth')?.value,$('#hhBookYear')?.value]);if(sig!==hhShownSig){hhShownSig=sig;hhShown=HH_STEP}}
@@ -3789,10 +3791,10 @@ function updateHhOpenUi(byDate){
  const o=hhShareO(),y=$('#hhBookYear').value,m=$('#hhBookMonth').value,on=hhOpenOn(),set=hhShareYears(o),spread=y?set.has(y):hhF.reason==='share',n=byDate.filter(t=>t.category==='Sonstige'&&(spread||!hhSettled(t))).length;
  box.hidden=!householdData().transactions.length;let kopf,text,green,can=false;
  if(y){
-  const a=hhAmp(o,y),past=y<String(new Date().getFullYear());green=a.col==='gruen';can=green&&a.n>0&&past&&!set.has(y);
+  const a=hhAmp(o,y),all=householdData().transactions.reduce((n,t)=>n+(t.category==='Sonstige'&&hhYear(t)===y?1:0),0),past=y<String(new Date().getFullYear());green=a.col==='gruen';can=green&&a.n>0&&past&&!set.has(y);
   kopf=a.n?`<b>${ampDot(a.col)}${y}: ${ampPct(a.risk)} unsicher</b><span>Ziel: höchstens 10&nbsp;%</span>`:`<b>${ampDot('gruen')}${y}: Ziel erreicht</b>`;
-  const need=green?0:hhAmpNeed(o,y),cnt=`${hhCount(a.n)} ohne Kategorie`;
-  text=!a.n?'Alle Buchungen haben eine Kategorie.':set.has(y)?`Ziel erreicht. ${cnt}, in den Auswertungen anteilig verteilt.`:can?`Ziel erreicht. ${cnt}, du kannst sie anteilig verteilen.`:green?`Ziel erreicht. Noch ${cnt}.`:`${cnt}. Bis zum Ziel ${need===1?'fehlt etwa die größte':`fehlen etwa die ${need.toLocaleString('de-DE')} größten`}.`;
+  const need=green?0:hhAmpNeed(o,y),cnt=`${hhCount(all)} ohne Kategorie`;
+  text=!all?'Alle Buchungen haben eine Kategorie.':set.has(y)?`Ziel erreicht. ${cnt}, in den Auswertungen anteilig verteilt.`:can?`Ziel erreicht. ${cnt}, du kannst sie anteilig verteilen.`:green?`Ziel erreicht. Noch ${cnt}.`:`${cnt}. Bis zum Ziel ${need===1?'fehlt etwa die größte':`fehlen etwa die ${need.toLocaleString('de-DE')} größten`}.`;
  }else{
   const ys=[...$('#hhBookYear').options].map(x=>x.value).filter(Boolean),ok=ys.filter(v=>hhAmp(o,v).col==='gruen').length,offen=openBookingCount();green=ok===ys.length;
   kopf=`<b>${ampDot(green?'gruen':'rot')}${ok} von ${zahl(ys.length,'Jahr','Jahren')} am Ziel</b>`;
