@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 105</title>
+<title>MyOrganizer – Version 106</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1550,6 +1550,7 @@ html.mobile #hhYearChips,html.mobile #hhMonthChips{flex:1 1 0;padding-right:26px
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[106,["Nach dem Verteilen öffnet sich gleich die Auswertung mit dem Ergebnis","Die Ampel zeigt, welche Jahre schon verteilt sind"]],
 [105,["Grüne Jahre werden erst verteilt, wenn du es für das Jahr auslöst","Die Ampel zeigt nur noch grün oder gelb (noch nicht grün)","Die Prozentzahl sinkt beim Zuordnen sichtbar mit, auch bei grünen Jahren"]],
 [104,["Eine Ampel zeigt je Jahr, wie verlässlich die anteilige Verteilung ist","Nur grüne Jahre werden verteilt, andere Jahre bleiben offen","Du siehst, wie viele große Buchungen bis Grün noch fehlen"]],
 [103,["Alte offene Buchungen in den Auswertungen anteilig auf Kategorien verteilen","Geschätzte Beträge sind gekennzeichnet und lassen sich ausblenden","So verteilte Buchungen stehen nicht mehr unter „Zu erledigen“"]],
@@ -3536,7 +3537,7 @@ function hhShareYears(o){
 function hhShareWait(){
  const o=hhShareO(),set=hhShareYears(o),now=String(new Date().getFullYear());return [...hhAmpData(o).years].filter(([y,e])=>y<now&&e.open.length&&!set.has(y)).map(([y])=>hhAmp(o,y)).sort((a,b)=>b.y.localeCompare(a.y));
 }
-const ampDot=c=>`<i class="amp ${c}" aria-hidden="true"></i>`,ampPct=v=>(Math.max(.001,v)*100).toFixed(1).replace('.',',')+' %';
+const ampDot=c=>`<i class="amp ${c}" aria-hidden="true"></i>`,ampPct=v=>(Math.max(.001,v)*100).toFixed(1).replace('.',',')+'\u00a0%';
 // Verhältnis der Kategorien je Jahr. Ein Jahr mit wenigen zugeordneten Buchungen sagt nichts aus, dann gelten alle Jahre zusammen.
 function hhShareWeights(o){
  const h=householdData(),cats=hhShareCats(h).filter(c=>hhShareOn(c,o)),byYear=new Map(),memo=new Map();
@@ -3580,26 +3581,27 @@ function renderShareInfo(txs,info){
  if(wait.length===1){const a=wait[0],g=a.col==='gruen';
   parts.push(`<div class="share-box">${ampDot(a.col)}<b>${a.y} ist ${g?'grün':'noch nicht grün'}.</b> ${g?`Du kannst die ${zahl(a.n,'offene Buchung','offenen Buchungen')} anteilig verteilen.`:`Von ${zahl(a.n,'offenen Buchung','offenen Buchungen')} solltest du erst die größten zuordnen.`} Höchstens ${ampPct(a.risk)} würden falsch verteilt.<div class="share-acts">${g?`<button type="button" class="p" data-share="do" data-y="${a.y}">${a.y} verteilen</button><button type="button" data-share="go" data-y="${a.y}">Weiter zuordnen ›</button>`:`<button type="button" class="p" data-share="go" data-y="${a.y}">Größte zuordnen ›</button>`}${here?'':open()}</div></div>`)}
  else if(wait.length)parts.push(`<div class="share-box"><b>Noch nicht verteilt:</b> ${wait.map(a=>`<span style="white-space:nowrap">${ampDot(a.col)}${a.y}</span>`).join(', ')}. ${wait.some(a=>a.col==='gruen')?'Grüne Jahre kannst du anteilig verteilen.':'Noch ist keines grün.'}${here?'':`<div class="share-acts">${open(true)}</div>`}</div>`);
+ // Im laufenden Jahr gibt es nichts zu verteilen, der Weg zur Ampel bleibt trotzdem sichtbar
+ if(!parts.length&&(hhShareWait().length||o&&hhShareYears(o).size))parts.push('<button type="button" class="linkbtn" data-share="open" style="min-height:42px">Offene Buchungen früherer Jahre: Ampel je Jahr ›</button>');
  el.innerHTML=parts.join('');
 }
 // Ein grünes Jahr verteilen, nur auf Knopfdruck
 async function hhShareDo(y){
  const h=householdData();if(hhAmp(hhShareO(),y).col!=='gruen'){status(y+' ist noch nicht grün.');return}
- await createSafetyBackupThrottled('vor-verteilung');const o=h.openShare=hhShareO();delete o.until;delete o.off;o.years={...(o.years||{}),[y]:true};o.show=true;hhAmpSeen=null;
- if(hhJump&&hhJump.amp){hhJumpReset();setHouseholdMainPanel('analysis');const p=$('#hhPeriod');p.value='year';renderHousehold();$('#hhYear').value=y}
- const n=h.transactions.filter(t=>hhYear(t)===y&&hhSettled(t)).length,ok=await persist();renderHousehold();renderNav();if(ok!==false)status(`${y}: ${hhCount(n)} ${n===1?'wird':'werden'} in den Auswertungen anteilig verteilt.`);
+ const o=h.openShare=hhShareO();delete o.until;delete o.off;o.years={...(o.years||{}),[y]:true};o.show=true;hhAmpSeen=null;
+ const n=h.transactions.filter(t=>hhYear(t)===y&&hhSettled(t)).length,ok=await persist();renderNav();hhShareShow(y);if(ok!==false)status(`${y}: ${hhCount(n)} ${n===1?'wird':'werden'} in den Auswertungen anteilig verteilt.`);
 }
 async function hhShareDialog(){
  const h=householdData(),cur=h.openShare,now=String(new Date().getFullYear()),sonst=h.transactions.filter(t=>t.category==='Sonstige'&&/^\d{4}-/.test(String(t.bookingDate||''))&&hhYear(t)<now);
  if(!sonst.length){status('In früheren Jahren hat jede Buchung eine Kategorie.');return}
- const years=[...new Set(sonst.map(hhYear))].sort().reverse(),o={show:cur?cur.show!==false:true,cats:{...((cur||{}).cats||{})},years:{...((cur||{}).years||{})}},had=[...hhShareYears(o)].length>0,pick=new Map(),fold={};
+ const years=[...new Set(sonst.map(hhYear))].sort().reverse(),o={show:cur?cur.show!==false:true,cats:{...((cur||{}).cats||{})},years:{...((cur||{}).years||{})}},was=new Set(hhShareYears(o)),state=()=>JSON.stringify([[...hhShareYears(o)].sort(),hhShareCats(h).map(c=>hhShareOn(c,o)),[...pick]]),pick=new Map(),fold={},before=state();
  const til=hhLoanName(h),choices=t=>h.categories.filter(c=>c.name!=='Sonstige'&&(c.name===til?hhIsLoanPayment(t):!hhIsLoanPayment(t))).map(c=>c.name);
  const html=()=>{
   const set=hhShareYears(o),all=sonst.filter(t=>set.has(hhYear(t))),txs=all.filter(t=>!pick.get(t.id)),tot=reportTotals(txs),info=hhShareApply(tot,txs,o,hhShareWeights(o));
   const big=all.filter(t=>Math.abs(Number(t.amount)||0)>=HH_SHARE_BIG).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)),shown=big.slice(0,15);
   const cats=hhShareCats(h).map(c=>({c,on:hhShareOn(c,o),v:(tot.by[c.name]||{}).est||{expense:0,income:0}})).sort((a,b)=>b.on-a.on||(b.v.expense+b.v.income)-(a.v.expense+a.v.income)||a.c.name.localeCompare(b.c.name,'de'));
   const row=y=>{const a=hhAmp(o,y),g=a.col==='gruen',need=g?0:hhAmpNeed(o,y);
-   return `<div class="share-year"><span>${ampDot(a.col)}</span><span><b>${y}</b> ${g?'Grün':'Noch nicht grün'}<small>${a.n.toLocaleString('de-DE')} offen · höchstens ${ampPct(a.risk)} falsch verteilt${g?'':`<br>Bis Grün: etwa die ${need===1?'größte Buchung':`${need.toLocaleString('de-DE')} größten`} zuordnen`}</small></span><span>${g?`<label class="share-pick"><input type="checkbox" data-share-year="${y}"${o.years[y]?' checked':''}>verteilen</label>`:''}<button type="button" data-share-go="${y}">Zuordnen ›</button></span></div>`};
+   return `<div class="share-year"><span>${ampDot(a.col)}</span><span><b>${y}</b> ${g?'Grün':'Noch nicht grün'}<small>${a.n.toLocaleString('de-DE')} offen · höchstens ${ampPct(a.risk)} falsch verteilt${g?'':`<br>Bis Grün: etwa die ${need===1?'größte Buchung':`${need.toLocaleString('de-DE')} größten`} zuordnen`}</small></span><span>${g?`<label class="share-pick"><input type="checkbox" data-share-year="${y}"${o.years[y]?' checked':''}>${was.has(y)&&o.years[y]?'verteilt':'verteilen'}</label>`:''}<button type="button" data-share-go="${y}">Zuordnen ›</button></span></div>`};
   const f=(k,title,body)=>`<details class="fold" data-share-fold="${k}"${fold[k]?' open':''}><summary>${title}</summary><div>${body}</div></details>`;
   return `<p class="qr-lead">Grüne Jahre kannst du anteilig verteilen. Verteilt wird nur, was du ankreuzt${txs.length?`, jetzt <b>${hhCount(txs.length)}</b>`:''}. Die Buchungen selbst bleiben unverändert.</p>`+years.map(row).join('')
    +'<details class="help"><summary>So rechnet die Ampel</summary><p class="hint">MyOrganizer spielt die Verteilung für jedes Jahr 300-mal durch. Der Prozentwert sagt, welcher Teil der Beträge in 9 von 10 Durchläufen höchstens in der falschen Kategorie landet. Gezählt werden die Kategorien, auf die verteilt wird, und die offenen Beträge. Bis 10 % ist die Ampel grün. Je mehr du zuordnest, desto kleiner wird die Zahl, am schnellsten mit den größten Beträgen. Für Amazon, eBay und PayPal zählt, was du dort bisher gekauft und zugeordnet hast. Es bleibt eine Wahrscheinlichkeit, keine Garantie.</p></details>'
@@ -3607,21 +3609,28 @@ async function hhShareDialog(){
    +(shown.length?f('big',big.length>shown.length?`Die ${shown.length} größten Beträge ab ${HH_SHARE_BIG} €`:`Große Beträge ab ${HH_SHARE_BIG} € (${shown.length})`,'<p class="hint">Hier lohnt sich eine eigene Kategorie. Ohne Auswahl werden sie mitverteilt.</p>'+shown.map(t=>`<div class="share-row"><span>${esc(String(t.payerName||'ohne Namen'))}<small>${dateDisplay(t.bookingDate)} · ${esc(String(t.purpose||t.bookingText||'').slice(0,90))}</small></span><b class="${t.amount<0?'down':'up'}">${eur(t.amount)}</b><select data-share-cat="${esc(t.id)}" data-cat-tx="${esc(t.id)}" aria-label="Kategorie"><option value="">Mitverteilen</option>${choices(t).map(n=>`<option value="${esc(n)}"${pick.get(t.id)===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`).join('')):'')
    +f('cats','Kategorien, auf die verteilt wird ('+cats.filter(x=>x.on).length+')','<p class="hint">Feste Zahlungen wie Miete oder Versicherung sind nicht vorausgewählt.</p>'+cats.map(({c,on,v})=>`<label class="share-row"><input type="checkbox" data-share-on="${esc(c.id)}"${on?' checked':''}><span>${esc(c.name)}</span><small>${on&&Math.abs(v.expense+v.income)>=.005?eur(v.expense+v.income):''}</small></label>`).join(''));
  };
- const res=uiPreview('Ampel für die Verteilung',html(),[{label:'Abbrechen',val:'no'},{label:had?'Speichern':'Ausgewählte verteilen',val:'yes',primary:true}]);
- const bg=document.body.lastElementChild,body=bg.querySelector('.uiask-body'),draw=()=>{const y=body.scrollTop;body.innerHTML=html();body.scrollTop=y};body.scrollTop=0;let go='';
+ const res=uiPreview('Ampel für die Verteilung',html(),[{label:'Abbrechen',val:'no'},{label:'Schließen',val:'yes',primary:true}]);
+ const bg=document.body.lastElementChild,body=bg.querySelector('.uiask-body'),draw=()=>{const y=body.scrollTop;body.innerHTML=html();body.scrollTop=y;label()},label=()=>{const same=state()===before,b=bg.querySelector('.uiask>.bar .p');b.textContent=same?'Schließen':[...hhShareYears(o)].some(y=>!was.has(y))?'Ausgewählte verteilen':'Speichern';b.previousElementSibling.hidden=same};body.scrollTop=0;label();let go='';
  body.addEventListener('toggle',e=>{if(e.target.dataset.shareFold)fold[e.target.dataset.shareFold]=e.target.open},true);
  body.addEventListener('click',e=>{const b=e.target.closest('[data-share-go]');if(!b)return;go=b.dataset.shareGo;bg.querySelector('.uiask>.bar .p').click()});
  body.addEventListener('change',e=>{const d=e.target.dataset;
   if(d.shareYear!==undefined){if(e.target.checked)o.years[d.shareYear]=true;else delete o.years[d.shareYear]}
   else if(d.shareCat!==undefined){if(e.target.value)pick.set(d.shareCat,e.target.value);else pick.delete(d.shareCat)}
   else if(d.shareOn!==undefined)o.cats[d.shareOn]=e.target.checked;else return;draw()});
- const a=await res;if(a==='no'){hhAmpReset();return}
+ const a=await res;if(a==='no'||state()===before){hhAmpReset();if(a!=='no'&&go)hhShareGo(go);return}
  const set=new Set(hhShareYears(o)),own=h.transactions.filter(t=>pick.has(t.id)&&set.has(hhYear(t)));if(set.size)o.show=true;
- await createSafetyBackupThrottled('vor-verteilung');
+ if(own.length)await createSafetyBackupThrottled('vor-verteilung');
  own.forEach(t=>Object.assign(t,{category:pick.get(t.id),categoryConfirmed:true,categorySource:'manual',categoryConfidence:'high',categoryReason:'Manuell geändert · nur diese Buchung; keine Lernregel angelegt',matchedRuleId:'',suggestedCategory:'',suggestionReason:''}));
- h.openShare=o;hhAmpReset();hhAmpSeen=null;const n=h.transactions.filter(hhSettled).length,ok=await persist();renderHousehold();if(view==='home')renderHome();renderNav();
+ h.openShare=o;hhAmpReset();hhAmpSeen=null;const n=h.transactions.filter(hhSettled).length,neu=[...set].filter(y=>!was.has(y)).sort(),ok=await persist();renderNav();
  if(go){hhShareGo(go);return}
- if(ok!==false)status((n?`${hhCount(n)} ${n===1?'wird':'werden'} in den Auswertungen anteilig verteilt.`:'Kein Jahr ausgewählt, es wird nichts verteilt.')+(own.length?` ${hhCount(own.length)} selbst zugeordnet.`:''));
+ // Das Ergebnis zeigen: Auf der Startseite wäre nach dem Speichern nichts zu sehen
+ if(!neu.length&&view==='haushalt'&&hhMainPanel==='analysis')renderHousehold();else hhShareShow(neu.length>1?'':neu[0]||'');
+ if(ok!==false)status((n?`${hhCount(n)} ${n===1?'wird':'werden'} jetzt anteilig verteilt.`:'Kein Jahr ausgewählt, es wird nichts verteilt.')+(own.length?` ${hhCount(own.length)} selbst zugeordnet.`:''));
+}
+// Auswertung öffnen: ein Jahr oder alles
+function hhShareShow(y){
+ hhJumpReset();setHouseholdMainPanel('analysis');showView('haushalt');$('#hhPeriod').value=y?'year':'all';renderHousehold();if(y){$('#hhYear').value=y;renderHousehold()}
+ const b=$('#hhShareInfo');if(b&&b.firstChild)b.scrollIntoView({block:'center',behavior:'instant'});
 }
 // Offene Buchungen eines Jahres, die größten zuerst
 function hhShareGo(y){
@@ -5561,9 +5570,9 @@ function renderHome(){
   const fr=openActionCount(data.insurances)+openActionCount(data.contracts),sug=suggestionCount('ins')+suggestionCount('con');
   const insY=(data.insurances||[]).reduce((a,x)=>a+(+x.contribution||0)*(FREQ_YEAR[x.frequency]||0),0);
   const tiles=[{v:'hub-fin',t:'Finanzen',d:'Alle angelegten Konten einzeln im Überblick',n:zahl(data.accounts.length,'Konto oder Depot','Konten und Depots')},{v:'darlehen',t:'Darlehen',d:'Restschuld und Tilgungsplan',n:loan},{v:'vers',t:'Versicherungen',d:'Beiträge und Kündigungsfristen',n:insY?eur0(insY)+' jährlich':''},{v:'vertr',t:'Verträge',d:'Kosten und Laufzeiten',n:''},{v:'haushalt',t:'Haushaltsbuch',d:'Buchungen und Auswertungen',n:zahl(hb.transactions.length,'Buchung','Buchungen')},{v:'hub-stamm',t:'Stammdaten',d:'Konten, Depots, Kategorien und Regeln',n:''}];
-  const offen=openBookingCount(),wait=hhShareWait(),ready=wait.filter(a=>a.col==='gruen'),alt=wait.reduce((n,a)=>n+a.n,0),conY=(data.contracts||[]).reduce((a,x)=>a+(+x.cost||0)*(FREQ_YEAR[x.frequency]||0),0);if(conY)tiles[3].n=eur0(conY)+' jährlich';
+  const offen=openBookingCount(),wait=hhShareWait(),ready=wait.filter(a=>a.col==='gruen'),alt=wait.reduce((n,a)=>n+a.n,0),fertig=[...hhShareYears(hhShareO())].sort(),conY=(data.contracts||[]).reduce((a,x)=>a+(+x.cost||0)*(FREQ_YEAR[x.frequency]||0),0);if(conY)tiles[3].n=eur0(conY)+' jährlich';
   const zeile=(sym,titel,text,attr)=>`<button type="button" class="todo-row" ${attr}>${ico(sym)}<span><b>${titel}</b><small>${text}</small></span></button>`;
-  const todo=fr||sug||offen?'<div class="sec alertbox todo"><h2>Zu erledigen</h2>'+(fr?openNoticesHtml():'')+(offen?zeile('hh',zahl(offen,'Buchung','Buchungen')+' ohne Kategorie','Gesammelt zuordnen','data-todo="offen"'):'')+(ready.length||alt>=HH_SHARE_MIN?zeile('hh',ready.length?ready.map(a=>a.y).sort().join(', ')+(ready.length===1?' ist':' sind')+' grün':(alt===offen?'Alle':alt.toLocaleString('de-DE')+' davon')+' aus früheren Jahren',ready.length?'Offene Buchungen anteilig verteilen':'Ampel ansehen, ab Grün anteilig verteilen','data-share="open"'):'')+['ins','con'].map(k=>{const n=suggestionCount(k);return n?zeile(k,zahl(n,'Vorschlag','Vorschläge')+' für '+(k==='ins'?'Versicherungen':'Verträge'),'Regelmäßige Abbuchungen, die noch fehlen','data-todo="'+k+'"'):''}).join('')+'</div>':'';
+  const todo=fr||sug||offen?'<div class="sec alertbox todo"><h2>Zu erledigen</h2>'+(fr?openNoticesHtml():'')+(offen?zeile('hh',zahl(offen,'Buchung','Buchungen')+' ohne Kategorie','Gesammelt zuordnen','data-todo="offen"'):'')+(ready.length||alt>=HH_SHARE_MIN?zeile('hh',ready.length?ready.map(a=>a.y).sort().join(', ')+(ready.length===1?' ist':' sind')+' grün':(alt===offen?'Alle':alt.toLocaleString('de-DE')+' davon')+' aus früheren Jahren',ready.length?'Offene Buchungen anteilig verteilen':fertig.length?`Noch nicht grün. Verteilt: ${fertig.join(', ')}`:'Ampel ansehen, ab Grün anteilig verteilen','data-share="open"'):'')+['ins','con'].map(k=>{const n=suggestionCount(k);return n?zeile(k,zahl(n,'Vorschlag','Vorschläge')+' für '+(k==='ins'?'Versicherungen':'Verträge'),'Regelmäßige Abbuchungen, die noch fehlen','data-todo="'+k+'"'):''}).join('')+'</div>':'';
   $('#homeBox').innerHTML=startHtml()+'<div class="home-hello">'+greet+'!</div><p class="hint" style="margin:0 0 6px">Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.</p>'+todo+'<div class="tiles">'+tiles.map(moduleTileHtml).join('')+'</div>';
 }
 document.addEventListener('click',e=>{const n=e.target.closest('.alertbox [data-notice-kind]');if(n){showView(n.dataset.noticeKind==='ins'?'vers':'vertr');showRecord(n.dataset.noticeKind,n.dataset.id,true);return}const o=e.target.closest('[data-todo]');if(o){const k=o.dataset.todo;if(k==='offen'){hhJumpReset();setHouseholdMainPanel('bookings');showView('haushalt');const p=$('#hhAssignPanel');if(p.hidden)$('#bHhAssign').click();else renderAssign();p.scrollIntoView({block:'start',behavior:'instant'})}else{sugOpen[k]=true;showView(k==='ins'?'vers':'vertr');$(k==='ins'?'#insuranceSuggest':'#contractSuggest').scrollIntoView({block:'start',behavior:'instant'})}return}
