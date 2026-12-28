@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 109</title>
+<title>MyOrganizer – Version 110</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1229,11 +1229,21 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
 .cat-row .cat-est{grid-column:1/-1;text-align:left;color:var(--acc)}.share-est{display:block;color:var(--acc);font-size:12px}
 .share-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}
 .share-row>span{min-width:0;overflow-wrap:anywhere}.share-row small{display:block;color:var(--mute);font-size:12.5px}.share-row>b{white-space:nowrap}.share-row select{grid-column:1/-1;width:100%;max-width:360px;min-height:42px}
-.amp{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#f0a000}.amp.gruen{background:#2e8b45}
+.amp{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#d02424}.amp.gruen{background:#1fc04a}
 .amp-h{margin:16px 0 4px;font-size:15px}.amp-h:first-of-type{margin-top:4px}
 .amp-year{padding:11px 0;border-top:1px solid var(--line);line-height:1.45}.amp-year>b{font-size:17px}.amp-year p{margin:3px 0 0;font-size:14px;color:#46565e}.amp-year .share-acts button{min-height:44px}
 .amp-ok{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:20px;background:#e3f3e6;color:#1c6630;font-size:13px;font-weight:650}
 .uiask-back{touch-action:pan-x pan-y}
+.hh-chip .amp{width:9px;height:9px;margin:0 0 0 6px;vertical-align:1px}.hh-chip.active .amp{box-shadow:0 0 0 2px #fff}
+html.mobile #bHhFilterToggle{flex:1 1 25%}html.mobile #bHhImport{flex:2 1 55%}
+.hh-ziel{margin-top:2px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid #d02424;border-radius:12px;background:#fff}.hh-ziel.gruen{border-left-color:#1fc04a}
+.hh-ziel-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}.hh-ziel-kopf b{font-size:17px}.hh-ziel-kopf span{font-size:14px;font-weight:650;color:#46565e}
+.hh-ziel p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#46565e}
+.hh-schalter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:10px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1e293b;font-size:14px;font-weight:650;text-align:left;box-shadow:none;white-space:normal}
+.hh-schalter i{flex:0 0 46px;height:26px;border-radius:13px;background:#a9b4bb;position:relative}.hh-schalter i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.hh-schalter[aria-checked=true]{border-color:var(--acc);background:var(--soft2)}.hh-schalter[aria-checked=true] i{background:var(--acc)}.hh-schalter[aria-checked=true] i:after{left:23px}
+.hh-ziel-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hh-ziel-acts button{flex:1 1 auto;min-height:44px;margin:0}
+@media(min-width:900px){html:not(.mobile) .hh-schalter{width:auto;display:inline-flex}html:not(.mobile) .hh-ziel-acts button{flex:0 0 auto}}
 label.share-row{cursor:pointer;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}.share-row input{width:20px;height:20px;margin:0}
 html.mobile .share-row select{max-width:none}
 /* Version 89: Auswertungen am Handy ohne Umbrüche */
@@ -1365,7 +1375,8 @@ nav button .nav-label .sig{margin-left:2px}
       <div class="hh-period">
         <div class="hh-period-row"><span class="hh-period-label">Jahr</span><div id="hhYearChips" class="hh-chips" role="group" aria-label="Jahr wählen"></div></div>
         <div class="hh-period-row"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
-        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Datum (neueste zuerst)</option><option value="amount">Betrag (höchste zuerst)</option><option value="freq">Gleiche Treffer (häufigste zuerst)</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label><button type="button" id="bHhAssign" class="hh-open-btn as">Offene zuordnen</button><button type="button" id="bHhOpenOnly" class="hh-open-btn" hidden></button></span></div>
+        <div class="hh-period-meta"><button type="button" id="bHhFilterToggle" class="hh-filter-toggle">Filter</button><span id="hhCount" class="hint"></span><span class="hh-meta-tools"><button type="button" class="hh-open-btn as" id="bHhImport" data-start-view="hh-import">Kontoauszug importieren</button><label class="hh-sortlab">Sortierung <select data-hhf="sort" id="hhSort" aria-label="Sortierung"><option value="">Datum (neueste zuerst)</option><option value="amount">Betrag (höchste zuerst)</option><option value="freq">Gleiche Treffer (häufigste zuerst)</option></select></label><label class="hh-sortlab">Häufige Gruppe <select data-hhf="group" id="hhGroupSel" aria-label="Häufige offene Gruppe"><option value="">alle</option></select></label></span></div>
+        <div id="hhZiel" class="hh-ziel" hidden><div id="hhZielText" aria-live="polite"></div><button type="button" id="bHhOpenOnly" class="hh-schalter" role="switch" aria-checked="false"><span></span><i aria-hidden="true"></i></button><div class="hh-ziel-acts"><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button><button type="button" id="bHhAssign">Nach Händler zuordnen</button></div></div>
         <div id="hhAssignPanel" class="sec hh-as" hidden></div>
         <span hidden><select id="hhBookMonth" aria-label="Buchungen nach Monat filtern"><option value="">Alle Monate</option></select><select id="hhBookYear" aria-label="Buchungen nach Jahr filtern"><option value="">Alle Jahre</option></select></span>
       </div>
@@ -1558,6 +1569,7 @@ nav button .nav-label .sig{margin-left:2px}
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[110,["Buchungen: Prozentzahl und Ziel des gewählten Jahres stehen direkt über der Liste","Punkt an jeder Jahreszahl: Grün heißt Ziel erreicht, Rot heißt noch nicht","Ein Schalter zeigt klar, ob du nur Buchungen ohne Kategorie siehst"]],
 [109,["Punkte im Menü zeigen, wo etwas offen ist: Rot eilt, Gelb hat Zeit","„Zu erledigen“ auf der Startseite entfällt","Kündigungsfristen stehen jetzt direkt bei Versicherungen und Verträgen"]],
 [108,["Ampel: Bei jedem Jahr steht klar, ob es verteilt ist und was jeder Knopf tut","„Jetzt verteilen“ wirkt sofort, ganz ohne Speichern","Fenster am Handy lassen sich nicht mehr versehentlich vergrößern"]],
 [107,["„Mit KI zuordnen“ fragt nur noch, was die KI noch nicht geprüft hat","Mit „KI noch einmal fragen“ kommt schon Geprüftes bewusst wieder dran","Eine Korrektur gilt jetzt für alle offenen Buchungen des Händlers"]],
@@ -2750,7 +2762,7 @@ const HH_DEFAULT_CATEGORIES=[['Versicherung','expense'],['Altersvorsorge','expen
 const HH_START_CATEGORIES=[['Einkommen','income'],['Kindergeld','income'],['Lebensmittel','expense'],['Drogerie','expense'],['Restaurant','expense'],['Miete & Nebenkosten','expense'],['Tilgung','expense'],['Versicherung','expense'],['Altersvorsorge','expense'],['Kommunikation','expense'],['Auto','expense'],['Kraftstoff','expense'],['Bus & Bahn','expense'],['Gesundheit','expense'],['Kleidung','expense'],['Möbel & Baumarkt','expense'],['Kinderbetreuung','expense'],['Bildung','expense'],['Hobby & Freizeit','expense'],['Geschenke & Spenden','expense'],['Urlaub','expense'],['Bargeld','expense'],['Gebühren','expense'],['Steuer','expense'],['Intern','internal'],['Sonstige','both']];
 // Version 92: Lernregeln für neue Nutzer. Nur Händler, bei denen die Kategorie eindeutig ist; der Name muss am Anfang stehen („beginnt mit“).
 // Nicht aufnehmen: Amazon, PayPal, Kaufhäuser, Versicherer mit Lebens- oder Krankenversicherung und Namen, die auch Personen tragen (Rossmann, Penny, Norma, Zara, Aral).
-// Dafür gibt es weiterhin Vorschläge bei „Offene zuordnen“. Schreibweise wie normText: klein, ohne Umlaute und Satzzeichen.
+// Dafür gibt es weiterhin Vorschläge bei „Nach Händler zuordnen“. Schreibweise wie normText: klein, ohne Umlaute und Satzzeichen.
 const HH_START_RULES=[
  ['Lebensmittel','rewe,edeka,aldi,lidl,kaufland,netto marken discount,tegut,alnatura,denns biomarkt,marktkauf,famila,nahkauf,penny markt,penny sagt danke,norma lebensmittel'],
  ['Drogerie','dm drogerie,dm drogeriemarkt,dm fil,dirk rossmann,drogerie muller,drogerie mueller,budnikowsky'],
@@ -3532,7 +3544,7 @@ function hhAmpRisk(d,y,skip=0){
 }
 function hhAmp(o,y){
  const d=hhAmpData(o);let v=d.res.get(y);if(v)return v;const e=d.years.get(y),old=hhAmpKept.get(y);
- if(!e)v={y,n:0,risk:0,col:'gruen'};else if(old&&old.sig===e.sig)v=old;else{const risk=hhAmpRisk(d,y);v={y,sig:e.sig,n:e.open.length,risk,col:risk<=HH_AMP_GREEN?'gruen':'gelb'};hhAmpKept.set(y,v)}
+ if(!e)v={y,n:0,risk:0,col:'gruen'};else if(old&&old.sig===e.sig)v=old;else{const risk=hhAmpRisk(d,y);v={y,sig:e.sig,n:e.open.length,risk,col:risk<=HH_AMP_GREEN?'gruen':'rot'};hhAmpKept.set(y,v)}
  d.res.set(y,v);return v;
 }
 // Wie viele der größten offenen Buchungen müssen zugeordnet werden, bis das Jahr grün ist?
@@ -3614,7 +3626,7 @@ function hhShareDialog(){
   const cats=hhShareCats(h).map(c=>({c,on:hhShareOn(c,o)})).sort((a,b)=>b.on-a.on||a.c.name.localeCompare(b.c.name,'de'));
   return (done.length?`<h4 class="amp-h">Schon verteilt</h4><p class="hint">Fertig, hier musst du nichts mehr tun. ${zahl(sum(done),'Buchung zählt','Buchungen zählen')} in den Auswertungen anteilig mit.</p>`+done.map(a=>year(a,`${B(a.n)}, davon höchstens ${ampPct(a.risk)} der Beträge falsch verteilt`,btn('see',a.y,'Ergebnis ansehen ›',1)+hand(a.y)+btn('undo',a.y,'Zurücknehmen'))).join(''):'')
    +(ready.length?`<h4 class="amp-h">Bereit zum Verteilen</h4><p class="hint">Hier ist genug zugeordnet.</p>${ready.length>1?`<div class="share-acts" style="margin-bottom:10px"><button type="button" class="p" data-amp-act="all">Alle ${ready.length} grünen Jahre verteilen</button></div>`:''}`+ready.map(a=>year(a,`${B(a.n)}, höchstens ${ampPct(a.risk)} der Beträge würden falsch verteilt`,btn('do',a.y,'Jetzt verteilen',ready.length===1)+hand(a.y))).join(''):'')
-   +(not.length?`<h4 class="amp-h">Noch nicht grün</h4><p class="hint">Hier ist Verteilen noch zu ungenau. Ordne zuerst die größten Buchungen von Hand zu.</p>`+not.map(a=>{const n=hhAmpNeed(o,a.y);return year(a,`${B(a.n)}, ${ampPct(a.risk)} (grün ab 10 %). Es fehlt etwa ${n===1?'die größte Buchung':`die Zuordnung der ${n.toLocaleString('de-DE')} größten`}.${(o.years||{})[a.y]?' Die Verteilung pausiert so lange.':''}`,hand(a.y))}).join(''):'')
+   +(not.length?`<h4 class="amp-h">Noch nicht grün</h4><p class="hint">Hier ist Verteilen noch zu ungenau. Ordne zuerst die größten Buchungen von Hand zu.</p>`+not.map(a=>{const n=hhAmpNeed(o,a.y);return year(a,`${B(a.n)}, ${ampPct(a.risk)} (Ziel: höchstens 10 %). Es fehlt etwa ${n===1?'die größte Buchung':`die Zuordnung der ${n.toLocaleString('de-DE')} größten`}.${(o.years||{})[a.y]?' Die Verteilung pausiert so lange.':''}`,hand(a.y))}).join(''):'')
    +'<details class="help"><summary>So rechnet die Ampel</summary><p class="hint">MyOrganizer spielt die Verteilung für jedes Jahr 300-mal durch. Der Prozentwert sagt, welcher Teil der Beträge in 9 von 10 Durchläufen höchstens in der falschen Kategorie landet. Gezählt werden die Kategorien, auf die verteilt wird, und die offenen Beträge. Bis 10 % ist die Ampel grün. Je mehr du zuordnest, desto kleiner wird die Zahl, am schnellsten mit den größten Beträgen. Für Amazon, eBay und PayPal zählt, was du dort bisher gekauft und zugeordnet hast. Es bleibt eine Wahrscheinlichkeit, keine Garantie. Die Buchungen selbst ändern sich beim Verteilen nicht.</p></details>'
    +`<details class="fold" data-share-fold${open?' open':''}><summary>Kategorien, auf die verteilt wird (${cats.filter(x=>x.on).length})</summary><div><p class="hint">Feste Zahlungen wie Miete oder Versicherung sind nicht vorausgewählt. Änderungen gelten sofort für alle Jahre.</p>${cats.map(({c,on})=>`<label class="share-row"><input type="checkbox" data-share-on="${esc(c.id)}"${on?' checked':''}><span>${esc(c.name)}</span></label>`).join('')}</div></details>`;
  };
@@ -3641,13 +3653,11 @@ function hhShareGo(y){
  renderHousehold();$('#hhBookYear').value=y;$('#hhBookMonth').value='';hhF.reason=hhShareYears(hhShareO()).has(y)?'share':'open';hhF.sort='amount';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;
  hhJump={amp:y,label:y};renderHhBody();window.scrollTo({top:0,left:0,behavior:'instant'});
 }
-// Leiste über der Liste: Die Prozentzahl sinkt mit jeder Zuordnung
+// Leiste über der Liste: nur der Rückweg. Prozentzahl, Ziel und Verteilen stehen darunter in #hhZiel
 function hhAmpJumpBar(b){
- const o=hhShareO(),y=hhJump.amp,a=hhAmp(o,y),g=a.col==='gruen',go=$('#bHhRecAll'),set=hhShareYears(o).has(y);
- $('#hhJumpText').innerHTML=!a.n?`<b>${y}</b>: Alle Buchungen haben eine Kategorie.`:`${ampDot(a.col)}<b>${y}: ${ampPct(a.risk)}</b> würden höchstens falsch verteilt. ${set?`Die übrigen ${hhCount(a.n)} sind anteilig verteilt.`:g?`Das Jahr ist grün, du kannst die übrigen ${hhCount(a.n)} jetzt verteilen.`:`Grün ab 10 %, dafür fehlen etwa die ${hhAmpNeed(o,y).toLocaleString('de-DE')} größten Buchungen.`}`;
- go.hidden=!(g&&a.n)||set;go.textContent=y+' jetzt verteilen';$('#bHhBackAnalysis').textContent='← Zurück zur Ampel';b.hidden=false;
+ $('#hhJumpText').textContent=`Von Hand zuordnen: ${hhJump.amp}, größte Beträge zuerst`;$('#bHhRecAll').hidden=true;$('#bHhBackAnalysis').textContent='← Zurück zur Ampel';b.hidden=false;
 }
-// Ein ausgelöstes Jahr kann durch neue offene Buchungen wieder gelb werden. Dann pausiert die Verteilung, und das muss man sehen.
+// Ein ausgelöstes Jahr kann durch neue offene Buchungen wieder rot werden. Dann pausiert die Verteilung, und das muss man sehen.
 let hhAmpSeen=null;
 function hhAmpWatch(){
  const h=householdData(),o=h.openShare;if(!o){hhAmpSeen=null;return}const set=hhShareYears(o),old=hhAmpSeen;hhAmpSeen={h,set};if(!old||old.h!==h)return;
@@ -3726,10 +3736,10 @@ if(MOBILE)document.addEventListener('click',e=>{const tr=e.target.closest('#hhBo
 const HH_STEP=MOBILE?30:500;let hhShown=HH_STEP,hhShownSig='';
 document.addEventListener('click',e=>{if(!e.target.closest('#bHhMore'))return;const y=window.scrollY,sc=$('#hhBookingScroll');hhShown+=HH_STEP;if(sc)sc.dataset.restoreTop=sc.scrollTop;renderHhBody();window.scrollTo({top:y,left:0,behavior:'instant'})});
 function renderHhBody(){
-  if(!hhLast)return;const {filtered,h}=hhLast;const byDate=filtered.filter(hhBookingDateMatch);
+  if(!hhLast)return;hhOpenFit();const {filtered,h}=hhLast;const byDate=filtered.filter(hhBookingDateMatch);
   const sel=$('#hhFilterCat'),opts='<option value="">Filter</option>'+h.categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
   if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts;sel.value=hhF.cat}
-  const cand=byDate.filter(hhMatchFilters),sortMode=hhF.sort||(hhF.reason==='open'?'amount':''),absA=t=>Math.abs(Number(t.amount)||0);
+  const cand=byDate.filter(hhMatchFilters),sortMode=hhF.sort||(hhOpenOn()?'amount':''),absA=t=>Math.abs(Number(t.amount)||0);
   {const sig=JSON.stringify([hhF,$('#hhBookMonth')?.value,$('#hhBookYear')?.value]);if(sig!==hhShownSig){hhShownSig=sig;hhShown=HH_STEP}}
   if(sortMode==='amount')cand.sort((a,b)=>absA(b)-absA(a));
   else if(sortMode==='freq'){const cnt=new Map();cand.forEach(t=>{const k=hhGroupKey(t);cnt.set(k,(cnt.get(k)||0)+1)});cand.sort((a,b)=>{const ka=hhGroupKey(a),kb=hhGroupKey(b);return (cnt.get(kb)-cnt.get(ka))||(ka<kb?-1:ka>kb?1:0)||(absA(b)-absA(a))})}
@@ -3741,13 +3751,13 @@ function renderHhBody(){
    const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob'),ownText=own===1?'1 Umbuchung':own+' Umbuchungen',
     ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
    sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
-   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
+   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}${hhOpenOn()?' ohne Kategorie':''}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s&&!(s.category===hhLoanName(h)&&hhNoTilgung(t))){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
   $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),settled=hhSettled(t),open=t.category==='Sonstige'&&!ruled&&!settled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhAuf.has(t.id)?' auf':''}${hhF.reason==='refund'?' rf-offen':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${settled?'In den Auswertungen anteilig verteilt':esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   if(hhJump&&(hhJump.rec||hhJump.suche||hhJump.refund||hhJump.share||hhJump.amp))updateHhJumpBar();
   renderHhDuplicates();renderWrongIbans();renderReturned();renderWrongTilgung();
-  renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
+  renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth-30))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
   requestAnimationFrame(updateHhStickyHeaders);
 }
@@ -3755,7 +3765,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.h
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hhf!==undefined){hhF[t.dataset.hhf]=t.value;renderHhBody()}});
 
 $('#hhPeriod').onchange=()=>{hhPeriodTouched=true;renderHousehold()};
-$('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
+$('#hhBookMonth').onchange=()=>{hhBookPeriodTouched=true;renderHhBody()};$('#hhBookYear').onchange=()=>{hhBookPeriodTouched=true;if(hhF.reason==='share')hhF.reason='open';renderHhBody()};window.addEventListener('resize',()=>requestAnimationFrame(updateHhStickyHeaders));
 $('#bHhRecheck').onclick=async()=>{const snapshot=JSON.parse(toJson(data));await createSafetyBackup('vor-neuzuordnung-bestand',true);const stats=refreshExistingHouseholdAssignments();const saved=await persist();if(saved===false){data=normalize(snapshot);await persist();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport({checked:0,applied:0,alreadyCorrect:0,suggested:0,noMatch:0,protected:0,changes:[]});status('Die automatische Zuordnung wurde nicht übernommen, weil die Datendatei nicht gespeichert werden konnte. Der vorherige Stand wurde wiederhergestellt.');return}markRulesPending(false);await persist();updateRecheckBtn();renderHousehold();renderMasterSettings();renderHouseholdRecheckReport(stats);status(`Prüfung abgeschlossen: ${zahl(stats.applied,'Buchung','Buchungen')} tatsächlich geändert, ${zahl(stats.suggested,'Vorschlag','Vorschläge')} zur Bestätigung. ${stats.protected} manuelle Zuordnungen geschützt.`)};['hhMonth','hhYear','hhFrom','hhTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{hhPeriodTouched=true;renderHousehold()}));$('#bHhApply').onclick=renderHousehold;$('#bHhClearFilter').onclick=()=>{hhF={date:'',name:'',text:'',amount:'',cat:'',reason:''};document.querySelectorAll('[data-hhf]').forEach(i=>i.value='');renderHhBody()};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.hhCategory)return;const h=householdData(),tx=h.transactions.find(x=>x.id===t.dataset.hhCategory);if(!tx)return;const previous=tx.category,chosen=t.value;if(previous===chosen)return;
  {const til=hhLoanName(h),no=til&&(chosen!==til&&hhIsLoanPayment(tx)?'Zahlungen auf dein Baufinanzierungskonto sind immer „'+til+'“.':chosen===til&&hhNoTilgung(tx)?'„'+til+'“ geht nur bei Zahlungen auf dein Baufinanzierungskonto.':'');if(no){t.value=previous;renderHhBody();status(no);return}}
@@ -3781,7 +3791,7 @@ function renderHhBookChips(){
  const ys=$('#hhBookYear'),ms=$('#hhBookMonth'),yc=$('#hhYearChips'),mc=$('#hhMonthChips');if(!ys||!ms||!yc||!mc)return;
  const years=[...ys.options].map(o=>o.value).filter(Boolean),y=ys.value,m=ms.value;
  const has=new Set(householdData().transactions.filter(t=>!y||String(t.bookingDate||'').slice(0,4)===y).map(t=>String(t.bookingDate||'').slice(5,7)));
- yc.innerHTML=hhChip('year','','Alle',!y)+years.sort().reverse().map(v=>hhChip('year',v,v,y===v)).join('');
+ yc.innerHTML=hhChip('year','','Alle',!y)+years.sort().reverse().map(v=>{const g=hhAmp(hhShareO(),v).col==='gruen';return hhChip('year',v,v,y===v).replace('</button>',`<i class="amp${g?' gruen':''}" role="img" aria-label="${g?'Ziel erreicht':'Ziel noch nicht erreicht'}"></i></button>`)}).join('');
  mc.innerHTML=hhChip('month','','Alle',!m)+HH_MONTH_NAMES.map((n,i)=>{const v=String(i+1).padStart(2,'0');return hhChip('month',v,n.slice(0,3),m===v,!has.has(v)&&m!==v)}).join('');
 }
 function renderHhPeriodChips(period){
@@ -3790,17 +3800,38 @@ function renderHhPeriodChips(period){
  $('#hhPickRow').hidden=period==='all';$('#hhPickLabel').textContent=period==='month'?'Monat':period==='year'?'Jahr':'Von – bis';
  $('#bHhPrev').hidden=$('#bHhNext').hidden=!(period==='month'||period==='year');$('#bHhApply').hidden=period!=='range';
 }
+// Version 110: Ein Bereich statt zweier ähnlicher Knöpfe: Prozentzahl mit Ziel, Schalter „nur ohne Kategorie“, gesammeltes Zuordnen.
+const hhOpenOn=()=>hhF.reason==='open'||hhF.reason==='share';
+// Verteilte Jahre haben keine offenen, sondern verteilte Buchungen. Der Schalter meint immer die ohne Kategorie.
+function hhOpenFit(){
+ if(!hhOpenOn())return;const y=$('#hhBookYear').value;if(!y)return;
+ hhF.reason=hhShareYears(hhShareO()).has(y)?'share':'open';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;
+}
 function updateHhOpenUi(byDate){
- const b=$('#bHhOpenOnly');if(!b)return;const n=byDate.filter(t=>t.category==='Sonstige'&&!hhSettled(t)).length;
- b.hidden=!n&&hhF.reason!=='open';b.textContent=n.toLocaleString('de-DE')+' ohne Kategorie'+(hhF.reason==='open'?' · Filter aktiv':'');b.classList.toggle('active',hhF.reason==='open');
- b.title='Nur Buchungen ohne Kategorie anzeigen und Lernregeln dafür vorschlagen lassen';
+ const box=$('#hhZiel'),b=$('#bHhOpenOnly'),go=$('#bHhZielDo');if(!box||!b)return;
+ const o=hhShareO(),y=$('#hhBookYear').value,m=$('#hhBookMonth').value,on=hhOpenOn(),set=hhShareYears(o),spread=y?set.has(y):hhF.reason==='share',n=byDate.filter(t=>t.category==='Sonstige'&&(spread||!hhSettled(t))).length;
+ box.hidden=!householdData().transactions.length;let kopf,text,green,can=false;
+ if(y){
+  const a=hhAmp(o,y),past=y<String(new Date().getFullYear());green=a.col==='gruen';can=green&&a.n>0&&past&&!set.has(y);
+  kopf=a.n?`<b>${ampDot(a.col)}${y}: ${ampPct(a.risk)} unsicher</b><span>Ziel: höchstens 10&nbsp;%</span>`:`<b>${ampDot('gruen')}${y}: Ziel erreicht</b>`;
+  const need=green?0:hhAmpNeed(o,y),cnt=`${hhCount(a.n)} ohne Kategorie`;
+  text=!a.n?'Alle Buchungen haben eine Kategorie.':set.has(y)?`Ziel erreicht. ${cnt}, in den Auswertungen anteilig verteilt.`:can?`Ziel erreicht. ${cnt}, du kannst sie anteilig verteilen.`:green?`Ziel erreicht. Noch ${cnt}.`:`${cnt}. Bis zum Ziel ${need===1?'fehlt etwa die größte':`fehlen etwa die ${need.toLocaleString('de-DE')} größten`}.`;
+ }else{
+  const ys=[...$('#hhBookYear').options].map(x=>x.value).filter(Boolean),ok=ys.filter(v=>hhAmp(o,v).col==='gruen').length,offen=openBookingCount();green=ok===ys.length;
+  kopf=`<b>${ampDot(green?'gruen':'rot')}${ok} von ${zahl(ys.length,'Jahr','Jahren')} am Ziel</b>`;
+  text=(offen?`${hhCount(offen)} ohne Kategorie.`:'Keine offenen Buchungen.')+(ys.length>1?' Wähle ein Jahr, um die Prozentzahl zu sehen.':'');
+ }
+ box.classList.toggle('gruen',green);$('#hhZielText').innerHTML=`<div class="hh-ziel-kopf">${kopf}</div><p>${text}</p>`;
+ go.hidden=!can;go.dataset.y=y;go.textContent=y+' jetzt verteilen';
+ b.hidden=!n&&!on;b.setAttribute('aria-checked',on);b.querySelector('span').textContent=`Nur ohne Kategorie (${n.toLocaleString('de-DE')}${m?' im '+HH_MONTH_NAMES[+m-1]:''})`;
+ $('#bHhAssign').hidden=!openBookingCount()&&$('#hhAssignPanel').hidden;
 }
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-hh-chip]');
  if(c){if(c.disabled)return;const kind=c.dataset.hhChip,sel=$(kind==='year'?'#hhBookYear':kind==='month'?'#hhBookMonth':'#hhPeriod');if(sel){sel.value=c.dataset.val;sel.dispatchEvent(new Event('change',{bubbles:true}))}return}
  const s=e.target.closest('#bHhPrev,#bHhNext');
  if(s){const p=$('#hhPeriod').value,sel=p==='year'?$('#hhYear'):p==='month'?$('#hhMonth'):null;if(sel){const i=sel.selectedIndex+(s.id==='bHhNext'?1:-1);if(i>=0&&i<sel.options.length){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}}return}
- if(e.target.closest('#bHhOpenOnly')){hhF.reason=hhF.reason==='open'?'':'open';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;renderHhBody()}
+ if(e.target.closest('#bHhOpenOnly')){hhF.reason=hhOpenOn()?'':'open';const r=document.querySelector('[data-hhf="reason"]');if(r)r.value=hhF.reason;renderHhBody()}
 });
 
 // ===== Version 21: Import in einem Modul, letzter Import =====
@@ -4818,7 +4849,7 @@ function hhJumpFromAnalysis(cat,kind){
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-refund-jump]')){hhJumpFromAnalysis(null);return}
  const j=e.target.closest('[data-hh-jump]');if(j){hhJumpFromAnalysis(j.dataset.hhJump,j.dataset.hhKind||'expense');return}
- if(hhJump&&hhJump.amp){if(e.target.closest('#bHhRecAll')){hhShareDo(hhJump.amp);return}if(e.target.closest('#bHhBackAnalysis')){hhJumpReset();setHouseholdMainPanel('analysis');renderHousehold();hhShareDialog();return}}
+ if(hhJump&&hhJump.amp){if(e.target.closest('#bHhBackAnalysis')){hhJumpReset();setHouseholdMainPanel('analysis');renderHousehold();hhShareDialog();return}}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.rec){const {kind,id}=hhJump.rec;hhJumpReset();recSelect(kind,id);showView(kind==='ins'?'vers':'vertr');scrollToRecord(kind,id,true);return}
  if(e.target.closest('#bHhRecAll')&&hhJump&&hhJump.rec){const j=hhJump.rec;j.all=!j.all;hhRecIds=new Set((j.all?j.found.provider:j.found.own).map(t=>t.id));hhF.rec=j.kind+'|'+j.id+'|'+j.all;renderHhBody();return}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){hhJumpReset();showView('suche');return}
