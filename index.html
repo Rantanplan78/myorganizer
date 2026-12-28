@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 93</title>
+<title>MyOrganizer – Version 94</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -2910,20 +2910,22 @@ function learnHouseholdCorrection(tx,category,previousCategory){
  const examples=confirmedHouseholdExamples().filter(x=>x.id!==tx.id&&x.category&&x.category!=='Sonstige');
  const valueFor=(t,field)=>hhRuleValue(t,field),candidates=[];
  const add=(field,match,exact=true)=>{if(match)candidates.push({field,match:String(match).trim(),exact})};
+ // Beim Zahlungsdienst nur aus dem Händler lernen: IBAN, Gläubiger-ID und Name wären für alle Käufe gleich
+ const pay=isPayService(tx);if(pay)add('combined',payMerchant(tx),false);else{
  add('payerIban',String(tx.payerIban||'').replace(/\s/g,'').toUpperCase(),true);
  add('creditorId',tx.creditorId,true);add('mandateReference',tx.mandateReference,true);
  const payer=String(tx.payerName||'').trim();
  if(payer){const same=examples.filter(x=>normText(x.payerName)===normText(payer));if(!same.some(x=>x.category!==category))add('payerName',payer,true)}
  const text=[tx.bookingText,tx.purpose].filter(Boolean).join(' ').trim();
  const textPattern=stableRulePattern(text)||normText(text).slice(0,90);
- if(textPattern)add('combined',textPattern,false);
+ if(textPattern)add('combined',textPattern,false);}
  for(const c of candidates){
   const targetValue=valueFor(tx,c.field);
   const conflict=examples.some(x=>targetValue&&valueFor(x,c.field)===targetValue&&x.category!==category)||h.rules.some(r=>r.enabled!==false&&r.field===c.field&&normText(r.match)===normText(c.match)&&r.category!==category);
   if(conflict)continue;
   const exists=h.rules.find(r=>r.field===c.field&&normText(r.match)===normText(c.match));
   if(exists)return exists.category===category?exists:null;
-  const rule={id:newId('hhr'),field:c.field,match:c.match,field2:'',match2:'',category,exact:c.exact,exact2:true,enabled:true,source:'learned',priority:80,hitCount:0,corrections:1,locked:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),learnedAfterSonstige:true};
+  const rule={id:newId('hhr'),field:c.field,match:c.match,field2:'',match2:'',category,exact:c.exact,exact2:true,enabled:true,source:'learned',priority:pay?PAY_TEXT_PRIORITY:80,hitCount:0,corrections:1,locked:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),learnedAfterSonstige:true};
   h.rules.push(rule);return rule;
  }
  return null;
@@ -3494,7 +3496,7 @@ function renderHhBody(){
    mob.className='hh-sum-mob '+cls;mob.innerHTML=`<span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''}<small>${zahl(cand.length,'Buchung','Buchungen')}</small></span><span><b class="tot">${eur(tot)}</b>${parts}</span>${own?`<small class="own">Nicht mitgezählt: ${ownText}${ownParts.length?'<br>'+ownParts.join(' · '):''}</small>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=hhFreqSuggest(t);if(s&&!(s.category===hhLoanName(h)&&hhNoTilgung(t))){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
-  $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
+  $('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),open=t.category==='Sonstige'&&!ruled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled)?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   if(hhJump&&(hhJump.rec||hhJump.suche))updateHhJumpBar();
   renderHhDuplicates();renderWrongIbans();renderReturned();renderWrongTilgung();
   renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();updateHhGroupSel(byDate);
@@ -4271,6 +4273,8 @@ let apShowAll=false,apCheck=null;
 function hhAutoProposals(minN=5,minShare=0.9){
  const h=householdData(),taken=hhPartyRuleNames(),exSet=new Set(confirmedHouseholdExamples().map(x=>x.id)),groups=new Map();
  for(const tx of h.transactions){
+  // Version 94 (Wunsch Frank): Über PayPal, Klarna usw. laufen ganz verschiedene Käufe, daher kein Vorschlag für den Dienst selbst
+  if(isPayService(tx))continue;
   const P=txParties(tx),isOut=P.outgoing,name=String(isOut?P.recipientName:P.senderName).trim(),own=isOut?P.recipientOwn:P.senderOwn;
   if(!name||own)continue;const nk=normText(name);if(!nk||taken.has(nk))continue;
   const key=(isOut?'r|':'s|')+nk;let g=groups.get(key);if(!g){g={field:isOut?'recipientName':'senderName',name,cats:{},n:0,open:0,openAmount:0};groups.set(key,g)}
