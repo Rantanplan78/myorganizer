@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 122</title>
+<title>MyOrganizer – Version 123</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1027,6 +1027,8 @@ html.mobile .sec:not(.edit-on) .master-row.cat{grid-template-columns:minmax(0,1f
 .fin-sum{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shade)}
 .fin-sum h3{margin:0 0 6px;font-size:15px}.fin-sum strong{display:block;font-size:27px;letter-spacing:-.02em;line-height:1.2}
 .fin-sum small{display:block;margin-top:3px;color:#46565e;font-size:13px}
+.fin-diff{margin-top:10px}.fin-diff>summary{cursor:pointer;color:var(--acc);font-size:13.5px;font-weight:600;padding:6px 0}
+.fin-diff>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.fin-diff span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}.fin-diff b{font-size:15px;white-space:nowrap}.fin-diff span small{margin-top:1px;font-size:12px}.fin-diff .sum span{font-weight:600;color:inherit}
 .fin-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fin-links button{color:var(--acc);font-weight:600}
 .fin-sum{display:flex;flex-direction:column}.fin-links{margin-top:auto;padding-top:14px}
 .fin-avg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.fin-avg h4{margin:0 0 4px;font-size:13.5px}
@@ -1599,7 +1601,8 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
-[
+[[123, ["Finanzen: „Seit Jahresbeginn“ rechnet jetzt ab Ende Dezember, der Januar zählt mit", "Finanzen zeigt, woraus der Unterschied zum Überschuss im Haushaltsbuch entsteht"]],
+
 [122,["Neuer Knopf „Menü“ unten links führt am Handy überall zurück zum Menübaum","Der Bereich, in dem du gerade bist, ist dort aufgeklappt und markiert","Import steht im Haushaltsbuch jetzt ganz rechts"]],
 [121,["Suche schlägt Händler und Kategorien vor, ein Tipp genügt, beides ist kombinierbar","Alle Filialen und Schreibweisen zusammen, auch beim Gedrückthalten und mit Tippfehler","Gesucht wird über alle Jahre, Anzahl und Summe stehen direkt über den Treffern"]],
 [120,["Eine Suchleiste für alle Buchungen, rechts darin „Filter“ mit nur drei Angaben","Buchung kurz gedrückt halten: nur noch dieser Absender und Empfänger","Import ist ein eigener Reiter, Ansicht am Handy verrutscht nicht mehr"]],
@@ -1919,6 +1922,11 @@ function compute(g){
   rows.forEach((r,i)=>{r.diff=i?r.total-rows[i-1].total:null;if(i)accs.forEach(a=>{const c=r.vals[a.id],q=rows[i-1].vals[a.id];c.pd=q.v;c.d=c.v-q.v})});
   return rows;
 }
+// Version 123: Ein Monatsstand gilt für das Monatsende. Das Jahr beginnt also mit dem Stand vom Dezember davor.
+// Fehlt er, zählt der erste Stand des Jahres, und die Anzeige nennt diesen Monat.
+const prevDec=k=>(+k.slice(0,4)-1)+'-12';
+function yearBase(rows){const l=rows.at(-1);if(!l)return null;const f=rows.find(x=>x.k===prevDec(l.k))||rows.find(x=>x.k.startsWith(l.k.slice(0,4)));return f&&f!==l?f:null}
+const yearBaseFull=(base,last)=>base.k===prevDec(last.k);
 function renderKeep(){
   setTimeout(()=>{
     const ae=document.activeElement,d=ae&&ae.dataset;
@@ -1969,8 +1977,8 @@ function render(){
     const cls=v=>v>=0?'up':'down';
     let html='<div class="box"><div class="l">Gesamtstand '+label(r.k)+'</div><div class="v">'+eur(r.total)+'</div>'+
       (r.diff!==null?'<div class="s '+cls(r.diff)+'">'+eurS(r.diff)+' zum Vormonat</div>':'<div class="s">&nbsp;</div>')+'</div>';
-    const first=rows.find(x=>x.k.startsWith(r.k.slice(0,4)));
-    if(first&&first!==r)html+='<div class="box"><div class="l">Seit Jahresbeginn</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">seit '+label(first.k)+'</div></div>';
+    const first=yearBase(rows);
+    if(first)html+='<div class="box"><div class="l">'+(yearBaseFull(first,r)?'Seit Jahresbeginn':'Seit '+label(first.k))+'</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">'+(yearBaseFull(first,r)?'gegenüber '+label(first.k):'Stand '+label(prevDec(r.k))+' fehlt')+'</div></div>';
     const kf=prof!=='eltern'&&data.kidsFinance&&data.kidsFinance[prof];
     if(kf&&kf.years){const ys=Object.keys(kf.years).filter(y=>+kf.years[y].soll>0).sort();if(ys.length){const ly=ys[ys.length-1],sv=+kf.years[ly].soll;html+='<div class="box"><div class="l">Zustehendes Kapital ('+ly+')</div><div class="v">'+eur(sv)+'</div><div class="s '+cls(r.total-sv)+'">Abstand zum Gesamtstand '+eurS(r.total-sv)+'</div></div>'}}
     h.innerHTML=html;
@@ -5978,13 +5986,53 @@ function financeAverageHtml(pid){
  if(!a)return `<div class="fin-avg"><h4>Durchschnitt pro Monat</h4><small>${pid==='eltern'?'Noch keine Buchungen im Haushaltsbuch.':'Noch keine Buchungen oder Einkünfte erfasst.'}</small></div>`;
  return `<div class="fin-avg"><h4>Durchschnitt pro Monat</h4><div><span>Einnahmen</span><b class="up">${eur(a.income)}</b></div><div><span>Ausgaben</span><b class="${a.expense>0.004?'down':''}">${eur(a.expense)}</b></div><div><span>Saldo</span><b class="${a.balance>=0?'up':'down'}">${eurS(a.balance)}</b></div><small>${a.from===a.to?esc(label(a.from)):esc(label(a.from))+' bis '+esc(label(a.to))} · ${esc(a.src)}${Math.abs(a.once)>0.004?', ohne einmalige Eingänge und Steuererstattungen':''}</small></div>`;
 }
+// Version 123: Woraus entsteht der Unterschied zwischen der Veränderung in „Finanzen“ und dem Überschuss im Haushaltsbuch?
+// Alle Posten zusammen ergeben immer genau die Veränderung. Was sich nicht zuordnen lässt, steht unter „Nicht geklärt“.
+function financeDiff(rows){
+ const last=rows.at(-1),base=yearBase(rows);if(!base)return null;
+ const y=last.k.slice(0,4),norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),accs=profAccs('eltern'),mon=t=>String(t.bookingDate||'').slice(0,7);
+ const all=householdData().transactions.filter(t=>mon(t).startsWith(y));if(!all.length)return null;
+ const by=new Map(),names=new Map();for(const a of accs){if(a.type==='Depot')continue;if(norm(a.iban))by.set(norm(a.iban),a.id);for(const n of [a.name,[a.bank,a.name].filter(Boolean).join(' ')])if(normText(n))names.set(normText(n),a.id)}
+ const acc=t=>norm(t.accountIban)?by.get(norm(t.accountIban)):names.get(normText(t.accountName||''));
+ const tot=reportTotals(all),o={y,base,last,balance:tot.balance,once:tot.once,time:0,other:0,moved:0,depot:0,fresh:0,silent:0,silentNames:[],rest:0,restName:''},net=new Map(),count=new Map();
+ for(const t of all){
+  const a=Number(t.amount)||0,id=acc(t),int=hhCategoryIsInternal(t.category),inTime=mon(t)>base.k&&mon(t)<=last.k;if(t.notExecuted)continue;
+  if(!int&&!inTime){o.time-=a;continue}if(!int&&!id){o.other-=a;continue}if(!id||!inTime)continue;
+  if(int)o.moved+=a;count.set(id,(count.get(id)||0)+1);const l=net.get(id);if(l)l.push([mon(t),a]);else net.set(id,[[mon(t),a]]);
+ }
+ const months=Object.keys(data.entries).sort(),gap=[];
+ for(const a of accs){
+  let ch=last.vals[a.id].v-base.vals[a.id].v;const tx=net.get(a.id)||[],sum=k=>tx.reduce((s,x)=>x[0]<=k?s+x[1]:s,0),has=k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null},f=months.find(has);
+  if(f&&f>base.k&&f<=last.k){const v=data.entries[f][a.id]-sum(f);if(Math.abs(v)>=1){o.fresh+=v;ch-=v}}
+  if(a.type==='Depot')o.depot+=ch;else if(!count.has(a.id)){if(Math.abs(ch)>=1){o.silent+=ch;o.silentNames.push(a.name)}}else gap.push([a.name,ch-sum(last.k)]);
+ }
+ o.delta=last.total-base.total;o.rest=o.delta-(o.balance+o.once+o.time+o.other+o.moved+o.depot+o.fresh+o.silent);
+ gap.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));if(gap.length&&Math.abs(gap[0][1])>=1)o.restName=gap[0][0];
+ return o;
+}
+let finDiffOpen=false;
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('fin-diff'))finDiffOpen=e.target.open},true);
+function financeDiffHtml(rows){
+ const d=financeDiff(rows);if(!d)return '';
+ const bis=label(d.last.k),z=(text,v,klein='')=>Math.abs(v)<1?'':`<div><span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b></div>`,full=yearBaseFull(d.base,d.last);
+ return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary><div><span>Überschuss im Haushaltsbuch ${d.y}</span><b>${eurS(d.balance)}</b></div>`
+  +z('Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
+  +z('Buchungen aus anderen Monaten',d.time,full?`nach ${esc(bis)}, dafür fehlt noch ein Kontostand`:`Kontostände gibt es nur von ${esc(label(d.base.k))} bis ${esc(bis)}`)
+  +z('Buchungen anderer Konten',d.other,'Konten der Kinder oder Konten, deren IBAN in den Stammdaten fehlt')
+  +z('Umbuchungen',d.moved,'zum Beispiel auf Depots oder Konten der Kinder')
+  +z('Depots',d.depot,'Käufe, Verkäufe und Kursänderungen')
+  +z('Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
+  +z('Konten ohne Buchungen',d.silent,esc(d.silentNames.join(', '))+': kein Auszug importiert')
+  +z('Nicht geklärt',d.rest,(d.restName?`vor allem ${esc(d.restName)}: `:'')+'fehlende Buchungen oder ungenauer Kontostand')
+  +`<div class="sum"><span>Veränderung in Finanzen<small>${esc(label(d.base.k))} bis ${esc(bis)}</small></span><b>${eurS(d.delta)}</b></div></details>`;
+}
 function financeAccountOverviewHtml(){
  const accounts=Array.isArray(data.accounts)?data.accounts:[];
  if(!accounts.length)return '<div class="finance-empty">Noch keine Konten oder Depots angelegt. Lege sie unter Stammdaten → Konten an.</div>'+financeAverageHtml('eltern');
  const groups=data.profiles.map(p=>{
-  const rows=compute(p.id),last=rows.at(-1),firstYear=last?rows.find(r=>r.k.startsWith(last.k.slice(0,4))):null;
-  const total=last?Number(last.total)||0:null,delta=last&&firstYear&&firstYear!==last?last.total-firstYear.total:null;
-  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit Jahresbeginn <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
+  const rows=compute(p.id),last=rows.at(-1),firstYear=yearBase(rows);
+  const total=last?Number(last.total)||0:null,delta=firstYear?last.total-firstYear.total:null;
+  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit ${yearBaseFull(firstYear,last)?'Jahresbeginn':esc(label(firstYear.k))} <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${p.id==='eltern'?financeDiffHtml(rows):''}${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
  }).join('');
  const known=new Set(data.profiles.map(p=>p.id)),extra=accounts.filter(a=>!known.has(a.group||'eltern')).length;
  return `<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
