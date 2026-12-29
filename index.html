@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 123</title>
+<title>MyOrganizer – Version 124</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1203,6 +1203,7 @@ html:not(.mobile) #loanParams{flex-wrap:wrap}
 /* Version 87: Kontostände aus Buchungen */
 .saldo-box{border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin:0 0 12px;max-width:560px}
 .saldo-box h3{margin:0 0 6px;font-size:16px}
+.stand-box p{margin:6px 0}.stand-list{margin:6px 0;padding-left:20px}.stand-list li{margin:4px 0}
 .saldo-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
 .saldo-row span{min-width:0;overflow-wrap:anywhere}.saldo-row small{display:block;color:var(--mute)}
 .saldo-row b{white-space:nowrap}.saldo-box .bar{margin-top:10px}
@@ -1351,10 +1352,11 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 
     <select id="monthOrder" aria-label="Reihenfolge der Monate"><option value="new">Neueste Monate oben</option><option value="old">Älteste Monate oben</option></select>
   </div>
+  <div id="standAt"></div>
   <div id="saldoBox" class="saldo-box" hidden></div>
   <div class="scroll"><table id="tbl"></table></div>
   <div id="moreRow" style="margin-top:8px"></div>
-  <details class="help"><summary>Erklärung</summary><p class="hint">Leere Felder übernehmen den Stand des Vormonats (grau, kursiv). Enthalten deine importierten Buchungen den Saldo, schlägt MyOrganizer den letzten Stand des Monats vor. Dafür muss die IBAN beim Konto eingetragen sein. Beträge mit Komma eingeben, z. B. 12.345,67. <span class="only-pc">Mit ◀ ▶ unter dem Kontonamen verschiebst du eine Spalte (oder ziehst die Überschrift mit der Maus). Ein Klick auf IBAN bzw. Depotnummer kopiert den Wert.</span><span class="only-mob">Tippe auf einen Monat, um seine Konten zu öffnen. Reihenfolge und IBAN findest du ganz unten in der Liste.</span> Im Feld „Bemerkung“ hältst du besondere Ereignisse fest (z. B. Autokauf).</p></details>
+  <details class="help"><summary>Erklärung</summary><p class="hint">Leere Felder übernehmen den Stand des Vormonats (grau, kursiv). Enthalten deine importierten Buchungen den Saldo, schlägt MyOrganizer den passenden Stand vor. Dafür muss die IBAN beim Konto eingetragen sein. Beträge mit Komma eingeben, z. B. 12.345,67. <span class="only-pc">Mit ◀ ▶ unter dem Kontonamen verschiebst du eine Spalte (oder ziehst die Überschrift mit der Maus). Ein Klick auf IBAN bzw. Depotnummer kopiert den Wert.</span><span class="only-mob">Tippe auf einen Monat, um seine Konten zu öffnen. Reihenfolge und IBAN findest du ganz unten in der Liste.</span> Im Feld „Bemerkung“ hältst du besondere Ereignisse fest (z. B. Autokauf).</p></details>
 </div>
 <div class="sec balance-check" id="balanceReconcile">
   <div class="top"><h2>Abgleich Kontostände und Haushaltsbuch</h2><span id="balanceReconStatus" class="badge">Wird berechnet</span></div>
@@ -1601,7 +1603,9 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
-[[123, ["Finanzen: „Seit Jahresbeginn“ rechnet jetzt ab Ende Dezember, der Januar zählt mit", "Finanzen zeigt, woraus der Unterschied zum Überschuss im Haushaltsbuch entsteht"]],
+[
+[124,["Kontostände gelten für den Monatsanfang oder das Monatsende, du legst es einmal fest","„Seit Jahresbeginn“ rechnet beim Monatsanfang wieder ab dem Januarstand","MyOrganizer erkennt den Zeitpunkt aus deinen Buchungen und schlägt ihn vor"]],
+[123, ["Finanzen: „Seit Jahresbeginn“ rechnet jetzt ab Ende Dezember, der Januar zählt mit", "Finanzen zeigt, woraus der Unterschied zum Überschuss im Haushaltsbuch entsteht"]],
 
 [122,["Neuer Knopf „Menü“ unten links führt am Handy überall zurück zum Menübaum","Der Bereich, in dem du gerade bist, ist dort aufgeklappt und markiert","Import steht im Haushaltsbuch jetzt ganz rechts"]],
 [121,["Suche schlägt Händler und Kategorien vor, ein Tipp genügt, beides ist kombinierbar","Alle Filialen und Schreibweisen zusammen, auch beim Gedrückthalten und mit Tippfehler","Gesucht wird über alle Jahre, Anzahl und Summe stehen direkt über den Treffern"]],
@@ -1922,11 +1926,52 @@ function compute(g){
   rows.forEach((r,i)=>{r.diff=i?r.total-rows[i-1].total:null;if(i)accs.forEach(a=>{const c=r.vals[a.id],q=rows[i-1].vals[a.id];c.pd=q.v;c.d=c.v-q.v})});
   return rows;
 }
-// Version 123: Ein Monatsstand gilt für das Monatsende. Das Jahr beginnt also mit dem Stand vom Dezember davor.
-// Fehlt er, zählt der erste Stand des Jahres, und die Anzeige nennt diesen Monat.
-const prevDec=k=>(+k.slice(0,4)-1)+'-12';
-function yearBase(rows){const l=rows.at(-1);if(!l)return null;const f=rows.find(x=>x.k===prevDec(l.k))||rows.find(x=>x.k.startsWith(l.k.slice(0,4)));return f&&f!==l?f:null}
-const yearBaseFull=(base,last)=>base.k===prevDec(last.k);
+// Version 124: Gespeichert wird nur der Monat eines Kontostands. Ob er für den Anfang oder das Ende des Monats gilt, legt der Nutzer fest (st().standAt).
+// Ohne Angabe gilt der Anfang. Alle Rechnungen mit Buchungen müssen standIn und yearBase benutzen, nie den Monat direkt vergleichen.
+const standAtStart=()=>st().standAt!=='end';
+const standLabel=k=>(standAtStart()?'Anfang ':'Ende ')+label(k);
+// Liegt ein Buchungsmonat zwischen zwei Ständen?
+const standIn=(m,from,to)=>standAtStart()?m>=from&&m<to:m>from&&m<=to;
+// Das Jahr, dessen Ergebnis ein Stand zeigt. Der Stand Anfang Januar schließt das Vorjahr ab.
+const standYear=k=>standAtStart()&&k.slice(5)==='01'?String(+k.slice(0,4)-1):k.slice(0,4);
+const yearStart=y=>standAtStart()?y+'-01':(+y-1)+'-12';
+// Erster Stand des Jahres. Fehlt er, zählt der nächste, und die Anzeige nennt ihn.
+function yearBase(rows){const l=rows.at(-1);if(!l)return null;const k=yearStart(standYear(l.k)),f=rows.find(x=>x.k>=k);return f&&f!==l?f:null}
+const yearBaseFull=(base,last)=>base.k===yearStart(standYear(last.k));
+const sinceText=(base,last)=>!yearBaseFull(base,last)?'seit '+standLabel(base.k):standYear(last.k)!==last.k.slice(0,4)?'im Jahr '+standYear(last.k):'seit Jahresbeginn';
+// Zeitpunkt aus den Buchungen erkennen: Zu welchem Monatswechsel passen die eingetragenen Stände?
+// Verglichen wird je Konto und Monat mit dem Saldo laut Auszug, sonst mit der Summe der Buchungen. Unklare Monate zählen nicht.
+let standMemo=null;
+function standDetect(){
+ const tx=householdData().transactions,key=tx.length+'|'+JSON.stringify(data.entries)+'|'+data.accounts.length;if(standMemo&&standMemo.data===data&&standMemo.key===key)return standMemo.res;
+ const norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),cnt=new Map(),by=new Map();data.accounts.forEach(a=>{const i=norm(a.iban);if(i)cnt.set(i,(cnt.get(i)||0)+1)});
+ const accs=data.accounts.filter(a=>a.type!=='Depot'&&a.type!=='Baufinanzierung'&&cnt.get(norm(a.iban))===1);accs.forEach(a=>by.set(norm(a.iban),new Map()));
+ for(const t of tx){const m=by.get(norm(t.accountIban));if(!m||t.notExecuted||(t.currency&&!/^(EUR|€)$/i.test(String(t.currency).trim())))continue;const k=String(t.bookingDate||'').slice(0,7),l=m.get(k);if(l)l.push(t);else m.set(k,[t])}
+ let start=0,end=0;
+ for(const a of accs){const m=by.get(norm(a.iban)),val=k=>{const v=(data.entries[k]||{})[a.id];return v===undefined||v===null?null:+v};
+  for(const k in data.entries){const v=val(k),p=keyOf(idx(k)-1),A=m.get(p),B=m.get(k);if(v===null||!A||!B)continue;
+   const sum=l=>l.reduce((x,t)=>x+(+t.amount||0),0),ca=closingBalance(A),cb=closingBalance(B);let ea,eb;
+   if(ca&&cb){ea=Math.abs(v-ca.value);eb=Math.abs(v-cb.value)}else{const q=val(p);if(q===null)continue;ea=Math.abs(v-q-sum(A));eb=Math.abs(v-q-sum(B))}
+   const turn=[...A,...B].reduce((x,t)=>x+Math.abs(+t.amount||0),0)/2,good=Math.max(5,turn*.1);if(Math.abs(ea-eb)<Math.max(20,turn*.05))continue;
+   if(ea<=good&&ea<eb/3)start++;else if(eb<=good&&eb<ea/3)end++}}
+ const n=start+end,w=start>end?'start':'end',hit=Math.max(start,end),res={at:n>=4&&hit/n>=.8?w:'',hit,n};standMemo={data,key,res};return res;
+}
+function standHint(){const d=standDetect();return d.at?`Deine Buchungen passen zum <b>${d.at==='start'?'Monatsanfang':'Monatsende'}</b>, bei ${d.hit} von ${d.n} geprüften Kontoständen.`:''}
+const STAND_FRAGE='Trägst du deine Kontostände am Anfang oder am Ende eines Monats ein? Davon hängt ab, welche Buchungen zu einem Stand gehören.';
+const STAND_TEXT='<ul class="stand-list"><li><b>Monatsanfang:</b> Das Januargehalt ist im Januarstand noch nicht enthalten.</li><li><b>Monatsende:</b> Das Januargehalt ist im Januarstand schon enthalten.</li></ul>';
+async function standAsk(){
+ const h=standHint(),d=standDetect().at||st().standAt||'';
+ const v=await uiPreview('Zeitpunkt der Kontostände',`<p>${STAND_FRAGE}</p>${STAND_TEXT}${h?`<p>${h}</p>`:''}`,[{label:'Monatsanfang',val:'start',primary:d==='start'},{label:'Monatsende',val:'end',primary:d==='end'},{label:'Abbrechen',val:'no'}]);
+ return v==='start'||v==='end'?standSet(v):false;
+}
+async function standSet(v){st().standAt=v;const ok=persist();render();await ok;status('Deine Kontostände gelten jetzt für '+(v==='start'?'den Monatsanfang.':'das Monatsende.'));return true}
+const hasStands=()=>Object.values(data.entries).some(m=>Object.values(m).some(v=>v!==null&&v!==undefined));
+function standBoxHtml(){
+ if(st().standAt||!hasStands())return '';const h=standHint(),d=standDetect().at;
+ return `<div class="saldo-box stand-box"><h3>Zeitpunkt der Kontostände</h3><p>${STAND_FRAGE}</p>${STAND_TEXT}<p>${h||'Bis du es festlegst, rechnet MyOrganizer mit dem Monatsanfang.'}</p><div class="bar"><button type="button" data-stand="start"${d==='start'?' class="p"':''}>Monatsanfang</button><button type="button" data-stand="end"${d==='end'?' class="p"':''}>Monatsende</button></div></div>`;
+}
+function renderStandAt(){const el=$('#standAt');if(!el)return;el.innerHTML=standBoxHtml()||(st().standAt?`<p class="hint">Alle Stände gelten für ${standAtStart()?'den <b>Monatsanfang</b>':'das <b>Monatsende</b>'}. <button type="button" class="linkbtn" data-stand="ask">Ändern</button></p>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-stand]');if(!b)return;if(b.dataset.stand==='ask')standAsk();else standSet(b.dataset.stand)});
 function renderKeep(){
   setTimeout(()=>{
     const ae=document.activeElement,d=ae&&ae.dataset;
@@ -1950,7 +1995,7 @@ function renderBalanceReconciliation(rows){
  const result=[];
  for(const row of maxRows){const pos=rows.findIndex(x=>x.k===row.k);if(pos<=0)continue;const previous=rows[pos-1];let liquidDelta=0,depotDelta=0;
   for(const a of accounts){const now=Number(row.vals[a.id]?.v)||0,before=Number(previous.vals[a.id]?.v)||0;if(a.type==='Depot')depotDelta+=now-before;else liquidDelta+=now-before}
-  const monthTx=txs.filter(t=>String(t.bookingDate||'').slice(0,7)===row.k&&((t.accountIban&&ibans.has(String(t.accountIban).replace(/\s/g,'').toUpperCase()))||(!t.accountIban&&t.accountName&&names.has(normText(t.accountName)))));
+  const monthTx=txs.filter(t=>standIn(String(t.bookingDate||'').slice(0,7),previous.k,row.k)&&((t.accountIban&&ibans.has(String(t.accountIban).replace(/\s/g,'').toUpperCase()))||(!t.accountIban&&t.accountName&&names.has(normText(t.accountName)))));
   const external=monthTx.filter(t=>!hhCategoryIsInternal(t.category));
   const bookNet=external.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
   const delta=liquidDelta-bookNet;
@@ -1961,7 +2006,7 @@ function renderBalanceReconciliation(rows){
  if(!result.length){$('#balanceReconStatus').textContent='Noch kein Vergleich';$('#balanceReconStatus').className='badge';$('#balanceReconHint').textContent='Für die ausgewählten Konten liegt noch kein vorheriger Kontostandsmonat vor.';$('#balanceReconTable').innerHTML='';return}
  const statusClass={ok:'balance-ok',near:'balance-near',warn:'balance-warn','no-data':'balance-muted'};
  const statusText={ok:'Nahezu ausgeglichen',near:'Kleine Abweichung',warn:'Abweichung prüfen','no-data':'Keine passenden Bankbuchungen'};
- $('#balanceReconTable').innerHTML='<tr><th>Monat</th><th>Veränderung Konten<br><span class="balance-muted">ohne Depots</span></th><th>Netto Haushaltsbuch</th><th>Abweichung</th><th>Depotveränderung<br><span class="balance-muted">separat</span></th><th>Prüfung</th></tr>'+result.map(r=>`<tr><td>${label(r.month)}<div class="balance-muted">gegen ${label(r.prev)}</div></td><td>${eur(r.liquidDelta)}</td><td>${r.monthTx?eur(r.bookNet):'–'}</td><td>${r.monthTx?eurS(r.delta):'–'}</td><td>${depots.length?eurS(r.depotDelta):'–'}</td><td class="${statusClass[r.state]}">${statusText[r.state]}<div class="balance-muted">${r.monthTx} Buchungen (${r.external} extern)</div></td></tr>`).join('');
+ $('#balanceReconTable').innerHTML='<tr><th>Monat</th><th>Veränderung Konten<br><span class="balance-muted">ohne Depots</span></th><th>Netto Haushaltsbuch</th><th>Abweichung</th><th>Depotveränderung<br><span class="balance-muted">separat</span></th><th>Prüfung</th></tr>'+result.map(r=>`<tr><td>${standLabel(r.month)}<div class="balance-muted">gegen ${standLabel(r.prev)}</div></td><td>${eur(r.liquidDelta)}</td><td>${r.monthTx?eur(r.bookNet):'–'}</td><td>${r.monthTx?eurS(r.delta):'–'}</td><td>${depots.length?eurS(r.depotDelta):'–'}</td><td class="${statusClass[r.state]}">${statusText[r.state]}<div class="balance-muted">${r.monthTx} Buchungen (${r.external} extern)</div></td></tr>`).join('');
  const last=result[result.length-1],text=last.state==='no-data'?'Für diesen Bereich konnten keine Haushaltsbuch-Buchungen anhand der Konto-IBAN bzw. des Kontonamens zugeordnet werden. Bitte prüfe, ob die passenden Kontoauszüge importiert wurden.':last.state==='ok'?'Die Veränderung der erfassten Konten und der Netto-Buchungsfluss liegen praktisch gleichauf.':last.state==='near'?'Die Werte liegen nah beieinander. Kleine Abweichungen können durch Buchungszeitpunkte, fehlende Buchungen oder Rundungen entstehen.':'Die Abweichung ist größer. Prüfe fehlende Importe, interne Überträge sowie Ein- und Auszahlungen zu Depots.';
  $('#balanceReconStatus').textContent=statusText[last.state];$('#balanceReconStatus').className='badge '+(last.state==='ok'?'':'');
  $('#balanceReconHint').textContent=`Automatische Plausibilitätsprüfung für ${pname(prof)}. Tagesgeldkonten werden in der Kontoveränderung mitgerechnet; Depots werden wegen möglicher Kursveränderungen separat ausgewiesen. ${text} Interne Buchungen werden im Haushaltsbuch-Netto nicht mitgerechnet. Die Prüfung ist eine Orientierung und keine buchhalterische Abstimmung.`;
@@ -1975,10 +2020,10 @@ function render(){
   else{
     const r=rows[rows.length-1];
     const cls=v=>v>=0?'up':'down';
-    let html='<div class="box"><div class="l">Gesamtstand '+label(r.k)+'</div><div class="v">'+eur(r.total)+'</div>'+
+    let html='<div class="box"><div class="l">Gesamtstand '+standLabel(r.k)+'</div><div class="v">'+eur(r.total)+'</div>'+
       (r.diff!==null?'<div class="s '+cls(r.diff)+'">'+eurS(r.diff)+' zum Vormonat</div>':'<div class="s">&nbsp;</div>')+'</div>';
     const first=yearBase(rows);
-    if(first)html+='<div class="box"><div class="l">'+(yearBaseFull(first,r)?'Seit Jahresbeginn':'Seit '+label(first.k))+'</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">'+(yearBaseFull(first,r)?'gegenüber '+label(first.k):'Stand '+label(prevDec(r.k))+' fehlt')+'</div></div>';
+    if(first)html+='<div class="box"><div class="l">'+sinceText(first,r).replace(/^./,c=>c.toUpperCase())+'</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">'+(yearBaseFull(first,r)?'gegenüber '+standLabel(first.k):'Stand '+standLabel(yearStart(standYear(r.k)))+' fehlt')+'</div></div>';
     const kf=prof!=='eltern'&&data.kidsFinance&&data.kidsFinance[prof];
     if(kf&&kf.years){const ys=Object.keys(kf.years).filter(y=>+kf.years[y].soll>0).sort();if(ys.length){const ly=ys[ys.length-1],sv=+kf.years[ly].soll;html+='<div class="box"><div class="l">Zustehendes Kapital ('+ly+')</div><div class="v">'+eur(sv)+'</div><div class="s '+cls(r.total-sv)+'">Abstand zum Gesamtstand '+eurS(r.total-sv)+'</div></div>'}}
     h.innerHTML=html;
@@ -2002,7 +2047,7 @@ function render(){
     $('#moreRow').innerHTML=older?'<button data-more="1">'+(st().allMonths?'Nur '+(ly-1)+' und '+ly+' zeigen':'Ältere Jahre anzeigen ('+older+' weitere Monate)')+'</button>':'';
     t.innerHTML='<colgroup><col style="width:78px">'+cols.map(()=>'<col>').join('')+'<col style="width:96px"><col style="width:92px"><col style="width:150px"><col style="width:30px"></colgroup>'+th+body;
   }
-  renderSaldoBox();
+  renderSaldoBox();renderStandAt();
   $('#showInact').checked=!!st().showInactive;
   applyNav();
 
@@ -2044,7 +2089,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function drawChart(rows){
   const el=$('#chart');
   if(rows.length<1){el.innerHTML='';return}
-  const byYear=new Map();rows.forEach(r=>byYear.set(r.k.slice(0,4),r));const pts=[...byYear.values()].map(r=>({i:+r.k.slice(0,4),v:r.total,k:r.k,y:r.k.slice(0,4)}));
+  const byYear=new Map();rows.forEach(r=>byYear.set(standYear(r.k),r));const pts=[...byYear].map(([y,r])=>({i:+y,v:r.total,k:r.k,y}));
   const all=pts;
   const kf=prof!=='eltern'&&data.kidsFinance&&data.kidsFinance[prof];
   const sp=kf&&kf.years?Object.keys(kf.years).filter(y=>+kf.years[y].soll>0).sort().map(y=>({i:+y,v:+kf.years[y].soll,y})):[];
@@ -2061,7 +2106,7 @@ function drawChart(rows){
   const step=Math.max(1,Math.ceil(all.length/10));
   all.forEach((p,j)=>{if(j%step===0)s+='<text x="'+X(p.i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+p.y+'</text>'});
   s+='<path d="'+line(pts)+'" fill="none" stroke="var(--acc)" stroke-width="2.5"/>';
-  pts.forEach(p=>{const n=Object.keys(nt()).filter(k=>k.startsWith(p.y)).sort().map(k=>label(k)+': '+nt()[k]).join('; ');s+=(n?'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="8" fill="none" stroke="var(--neg)" stroke-width="2"/>':'')+'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.5" fill="var(--acc)"><title>'+label(p.k)+': '+eur(p.v)+(n?' – '+esc(n):'')+'</title></circle>'});
+  pts.forEach(p=>{const n=Object.keys(nt()).filter(k=>k.startsWith(p.y)).sort().map(k=>label(k)+': '+nt()[k]).join('; ');s+=(n?'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="8" fill="none" stroke="var(--neg)" stroke-width="2"/>':'')+'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.5" fill="var(--acc)"><title>'+standLabel(p.k)+': '+eur(p.v)+(n?' – '+esc(n):'')+'</title></circle>'});
   if(sp.length){s+='<path d="'+line(sp)+'" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="7 5"/>'+sp.map(p=>'<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3.2" fill="var(--blue)"><title>Zustehendes Kapital '+p.y+': '+eur(p.v)+'</title></circle>').join('')}
   el.innerHTML=s+'</svg>'+(sp.length?'<div class="bar" style="gap:18px;margin-top:4px"><span><span style="display:inline-block;width:22px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px"></span>Gesamtstand zum Jahresende</span><span><span style="display:inline-block;width:22px;border-top:3px dashed var(--blue);vertical-align:middle;margin-right:6px"></span>Zustehendes Kapital</span></div>':'');
 }
@@ -2151,22 +2196,24 @@ function saldoSuggestions(k){
  const norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),e=data.entries[k]||{},cnt=new Map();data.accounts.forEach(a=>{const i=norm(a.iban);if(i)cnt.set(i,(cnt.get(i)||0)+1)});
  const want=profAccs(prof).filter(a=>a.type!=='Depot'&&!(a.closed&&k>=a.closed)&&(e[a.id]===undefined||e[a.id]===null)&&cnt.get(norm(a.iban))===1);if(!want.length)return [];
  const by=new Map(want.map(a=>[norm(a.iban),[]]));
- for(const t of householdData().transactions)if(String(t.bookingDate||'').slice(0,7)===k&&(!t.currency||/^(EUR|€)$/i.test(String(t.currency).trim()))){const l=by.get(norm(t.accountIban));if(l)l.push(t)}
+ const from=standAtStart()?keyOf(idx(k)-1):k; // Stand am Monatsanfang = Schlussstand des Vormonats
+ for(const t of householdData().transactions)if(String(t.bookingDate||'').slice(0,7)===from&&(!t.currency||/^(EUR|€)$/i.test(String(t.currency).trim()))){const l=by.get(norm(t.accountIban));if(l)l.push(t)}
  return want.map(a=>{const l=by.get(norm(a.iban)),c=l.length?closingBalance(l):null;return c&&{a,...c}}).filter(Boolean);
 }
 function renderSaldoBox(){
  const el=$('#saldoBox');if(!el)return;const months=profMonths(prof),k=months.includes(saldoMonth)?saldoMonth:months.at(-1)||'',list=k&&!saldoWeg.has(prof+'|'+k)?saldoSuggestions(k):[];
  el.hidden=!list.length;if(!list.length){el.innerHTML='';return}
- el.innerHTML='<h3>'+label(k)+': Stand aus deinen Buchungen</h3>'+list.map(x=>'<div class="saldo-row"><span>'+esc(x.a.name+(x.a.bank?' · '+x.a.bank:'')+(x.a.owner?' ('+x.a.owner+')':''))+'<small>nach der letzten Buchung am '+dateDisplay(x.date)+'</small></span><b>'+eur0(Math.round(x.value))+'</b></div>').join('')+'<div class="bar"><button type="button" class="p" data-saldo-ok="'+k+'">Übernehmen</button><button type="button" data-saldo-no="'+k+'">Nicht übernehmen</button></div>';
+ el.innerHTML='<h3>'+standLabel(k)+': Stand aus deinen Buchungen</h3>'+list.map(x=>'<div class="saldo-row"><span>'+esc(x.a.name+(x.a.bank?' · '+x.a.bank:'')+(x.a.owner?' ('+x.a.owner+')':''))+'<small>nach der letzten Buchung am '+dateDisplay(x.date)+'</small></span><b>'+eur0(Math.round(x.value))+'</b></div>').join('')+'<div class="bar"><button type="button" class="p" data-saldo-ok="'+k+'">Übernehmen</button><button type="button" data-saldo-no="'+k+'">Nicht übernehmen</button></div>';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-saldo-ok],[data-saldo-no]');if(!b)return;
  if(b.dataset.saldoNo){saldoWeg.add(prof+'|'+b.dataset.saldoNo);renderSaldoBox();return}
  const k=b.dataset.saldoOk,list=saldoSuggestions(k);if(!data.entries[k])data.entries[k]={};list.forEach(x=>{data.entries[k][x.a.id]=Math.round(x.value)});
  render();await persist();status((list.length===1?'Ein Kontostand':list.length+' Kontostände')+' für '+label(k)+' übernommen.');
 });
-$('#bAddMonth').onclick=()=>{
+$('#bAddMonth').onclick=async()=>{
   const k=monthKey($('#newMonth').value||'');if(!k){alert('Bitte den Monat als MM.JJJJ eingeben, z. B. 12.2026.');return}
   if(!profAccs(prof).length){alert('Bitte zuerst in den Stammdaten mindestens ein Konto für diesen Bereich anlegen.');return}
+  if(!st().standAt&&!await standAsk())return;
   if(!data.entries[k])data.entries[k]={};
   const pm=(data.pmonths=data.pmonths||{});(pm[prof]=pm[prof]||[]);if(!pm[prof].includes(k))pm[prof].push(k);
   saldoMonth=k;saldoWeg.delete(prof+'|'+k);persist();render();
@@ -5940,12 +5987,12 @@ function financeGrowthHtml(){
  const of=txProfiles(),h=householdData(),catKind=n=>(h.categories.find(c=>c.name===n)||{}).kind,isInt=n=>catKind(n)==='internal';
  const blocks=data.profiles.map(p=>{
   let rows=[];try{rows=compute(p.id)}catch(e){}if(!rows.length)return '';
-  const ye={};rows.forEach(r=>{ye[r.k.slice(0,4)]=Number(r.total)||0});const years=Object.keys(ye).sort();
+  const ye={},lastK=rows.at(-1).k,inTime=m=>standAtStart()?m<lastK:m<=lastK;rows.forEach(r=>{ye[standYear(r.k)]=Number(r.total)||0});const years=Object.keys(ye).sort();
   const head=`<div class="finance-profile-title"><h3>${esc(p.name)}</h3></div>`;
   if(years.length<2)return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<p class="hint">Für die Wertentwicklung werden Kontostände aus mindestens zwei Jahren benötigt.</p></section>`;
   const inc={},net={},hasData={};
-  if(p.id==='eltern')h.transactions.filter(t=>of(t)==='eltern').forEach(t=>{const a=Number(t.amount)||0,y=String(t.bookingDate||'').slice(0,4);if(!y||isInt(t.category))return;hasData[y]=true;net[y]=(net[y]||0)+a;if(a>0&&catKind(t.category)==='income')inc[y]=(inc[y]||0)+a});
-  else((kidData(p.id).income)||[]).forEach(e=>{const y=String(e.date||'').slice(0,4);if(/^\d{4}$/.test(y)){const a=Number(e.amount)||0;hasData[y]=true;inc[y]=(inc[y]||0)+a;net[y]=(net[y]||0)+a}});
+  if(p.id==='eltern')h.transactions.filter(t=>of(t)==='eltern').forEach(t=>{const a=Number(t.amount)||0,y=String(t.bookingDate||'').slice(0,4);if(!y||isInt(t.category)||!inTime(String(t.bookingDate).slice(0,7)))return;hasData[y]=true;net[y]=(net[y]||0)+a;if(a>0&&catKind(t.category)==='income')inc[y]=(inc[y]||0)+a});
+  else((kidData(p.id).income)||[]).forEach(e=>{const y=String(e.date||'').slice(0,4);if(/^\d{4}$/.test(y)&&(!/^\d{4}-\d{2}/.test(e.date)||inTime(e.date.slice(0,7)))){const a=Number(e.amount)||0;hasData[y]=true;inc[y]=(inc[y]||0)+a;net[y]=(net[y]||0)+a}});
   let cum=0;const tab=years.map((y,i)=>{if(i===0)return {y,total:ye[y],delta:null,income:inc[y]||0,expense:null,adj:null,adjTotal:ye[y],pct:null};
    const delta=ye[y]-ye[years[i-1]],income=inc[y]||0,flow=net[y]||0,expense=income-flow,known=!!hasData[y];
    if(!known)return {y,total:ye[y],delta,income:null,expense:null,adj:null,adjTotal:ye[years[0]]+cum,pct:null,nodata:true};
@@ -5990,19 +6037,19 @@ function financeAverageHtml(pid){
 // Alle Posten zusammen ergeben immer genau die Veränderung. Was sich nicht zuordnen lässt, steht unter „Nicht geklärt“.
 function financeDiff(rows){
  const last=rows.at(-1),base=yearBase(rows);if(!base)return null;
- const y=last.k.slice(0,4),norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),accs=profAccs('eltern'),mon=t=>String(t.bookingDate||'').slice(0,7);
+ const y=standYear(last.k),norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),accs=profAccs('eltern'),mon=t=>String(t.bookingDate||'').slice(0,7);
  const all=householdData().transactions.filter(t=>mon(t).startsWith(y));if(!all.length)return null;
  const by=new Map(),names=new Map();for(const a of accs){if(a.type==='Depot')continue;if(norm(a.iban))by.set(norm(a.iban),a.id);for(const n of [a.name,[a.bank,a.name].filter(Boolean).join(' ')])if(normText(n))names.set(normText(n),a.id)}
  const acc=t=>norm(t.accountIban)?by.get(norm(t.accountIban)):names.get(normText(t.accountName||''));
  const tot=reportTotals(all),o={y,base,last,balance:tot.balance,once:tot.once,time:0,other:0,moved:0,depot:0,fresh:0,silent:0,silentNames:[],rest:0,restName:''},net=new Map(),count=new Map();
  for(const t of all){
-  const a=Number(t.amount)||0,id=acc(t),int=hhCategoryIsInternal(t.category),inTime=mon(t)>base.k&&mon(t)<=last.k;if(t.notExecuted)continue;
+  const a=Number(t.amount)||0,id=acc(t),int=hhCategoryIsInternal(t.category),inTime=standIn(mon(t),base.k,last.k);if(t.notExecuted)continue;
   if(!int&&!inTime){o.time-=a;continue}if(!int&&!id){o.other-=a;continue}if(!id||!inTime)continue;
   if(int)o.moved+=a;count.set(id,(count.get(id)||0)+1);const l=net.get(id);if(l)l.push([mon(t),a]);else net.set(id,[[mon(t),a]]);
  }
  const months=Object.keys(data.entries).sort(),gap=[];
  for(const a of accs){
-  let ch=last.vals[a.id].v-base.vals[a.id].v;const tx=net.get(a.id)||[],sum=k=>tx.reduce((s,x)=>x[0]<=k?s+x[1]:s,0),has=k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null},f=months.find(has);
+  let ch=last.vals[a.id].v-base.vals[a.id].v;const tx=net.get(a.id)||[],sum=k=>tx.reduce((s,x)=>standIn(x[0],base.k,k)?s+x[1]:s,0),has=k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null},f=months.find(has);
   if(f&&f>base.k&&f<=last.k){const v=data.entries[f][a.id]-sum(f);if(Math.abs(v)>=1){o.fresh+=v;ch-=v}}
   if(a.type==='Depot')o.depot+=ch;else if(!count.has(a.id)){if(Math.abs(ch)>=1){o.silent+=ch;o.silentNames.push(a.name)}}else gap.push([a.name,ch-sum(last.k)]);
  }
@@ -6014,17 +6061,17 @@ let finDiffOpen=false;
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('fin-diff'))finDiffOpen=e.target.open},true);
 function financeDiffHtml(rows){
  const d=financeDiff(rows);if(!d)return '';
- const bis=label(d.last.k),z=(text,v,klein='')=>Math.abs(v)<1?'':`<div><span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b></div>`,full=yearBaseFull(d.base,d.last);
+ const bis=standLabel(d.last.k),z=(text,v,klein='')=>Math.abs(v)<1?'':`<div><span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b></div>`,full=yearBaseFull(d.base,d.last);
  return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary><div><span>Überschuss im Haushaltsbuch ${d.y}</span><b>${eurS(d.balance)}</b></div>`
   +z('Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
-  +z('Buchungen aus anderen Monaten',d.time,full?`nach ${esc(bis)}, dafür fehlt noch ein Kontostand`:`Kontostände gibt es nur von ${esc(label(d.base.k))} bis ${esc(bis)}`)
+  +z('Buchungen aus anderen Monaten',d.time,full?`${standAtStart()?'ab':'nach'} ${esc(bis)}, dafür fehlt noch ein Kontostand`:`Kontostände gibt es nur von ${esc(standLabel(d.base.k))} bis ${esc(bis)}`)
   +z('Buchungen anderer Konten',d.other,'Konten der Kinder oder Konten, deren IBAN in den Stammdaten fehlt')
   +z('Umbuchungen',d.moved,'zum Beispiel auf Depots oder Konten der Kinder')
   +z('Depots',d.depot,'Käufe, Verkäufe und Kursänderungen')
   +z('Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
   +z('Konten ohne Buchungen',d.silent,esc(d.silentNames.join(', '))+': kein Auszug importiert')
   +z('Nicht geklärt',d.rest,(d.restName?`vor allem ${esc(d.restName)}: `:'')+'fehlende Buchungen oder ungenauer Kontostand')
-  +`<div class="sum"><span>Veränderung in Finanzen<small>${esc(label(d.base.k))} bis ${esc(bis)}</small></span><b>${eurS(d.delta)}</b></div></details>`;
+  +`<div class="sum"><span>Veränderung in Finanzen<small>${esc(standLabel(d.base.k))} bis ${esc(bis)}</small></span><b>${eurS(d.delta)}</b></div></details>`;
 }
 function financeAccountOverviewHtml(){
  const accounts=Array.isArray(data.accounts)?data.accounts:[];
@@ -6032,10 +6079,10 @@ function financeAccountOverviewHtml(){
  const groups=data.profiles.map(p=>{
   const rows=compute(p.id),last=rows.at(-1),firstYear=yearBase(rows);
   const total=last?Number(last.total)||0:null,delta=firstYear?last.total-firstYear.total:null;
-  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(label(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · seit ${yearBaseFull(firstYear,last)?'Jahresbeginn':esc(label(firstYear.k))} <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${p.id==='eltern'?financeDiffHtml(rows):''}${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
+  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(standLabel(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · ${esc(sinceText(firstYear,last))} <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${p.id==='eltern'?financeDiffHtml(rows):''}${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
  }).join('');
  const known=new Set(data.profiles.map(p=>p.id)),extra=accounts.filter(a=>!known.has(a.group||'eltern')).length;
- return `<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
+ return `${standBoxHtml()}<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
 }
 
 function buildTree(){
