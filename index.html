@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 124</title>
+<title>MyOrganizer – Version 125</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1028,7 +1028,10 @@ html.mobile .sec:not(.edit-on) .master-row.cat{grid-template-columns:minmax(0,1f
 .fin-sum h3{margin:0 0 6px;font-size:15px}.fin-sum strong{display:block;font-size:27px;letter-spacing:-.02em;line-height:1.2}
 .fin-sum small{display:block;margin-top:3px;color:#46565e;font-size:13px}
 .fin-diff{margin-top:10px}.fin-diff>summary{cursor:pointer;color:var(--acc);font-size:13.5px;font-weight:600;padding:6px 0}
-.fin-diff>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.fin-diff span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}.fin-diff b{font-size:15px;white-space:nowrap}.fin-diff span small{margin-top:1px;font-size:12px}.fin-diff .sum span{font-weight:600;color:inherit}
+.fin-diff .fd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;font:inherit;color:inherit;white-space:normal}
+.fin-diff .fd span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}.fin-diff .fd b{font-size:15px;white-space:nowrap}.fin-diff .fd span small{margin-top:1px;font-size:12px;font-weight:400}
+.fin-diff button.fd,.fin-diff summary.fd{cursor:pointer}.fin-diff button.fd b::after{content:'›';margin-left:6px;color:var(--acc)}.fin-diff .sum span,.fin-diff .zw span{font-weight:600;color:inherit}
+.fin-rest>summary.fd{list-style:none}.fin-rest>summary::-webkit-details-marker{display:none}.fin-rest>summary b::after{content:'▾';margin-left:4px;color:var(--acc)}.fin-rest[open]>summary b::after{content:'▴'}.fin-rest>.fd:not(summary){padding-left:14px}
 .fin-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fin-links button{color:var(--acc);font-weight:600}
 .fin-sum{display:flex;flex-direction:column}.fin-links{margin-top:auto;padding-top:14px}
 .fin-avg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.fin-avg h4{margin:0 0 4px;font-size:13.5px}
@@ -1604,6 +1607,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[125,["Vergleich mit dem Überschuss: weniger Zeilen, Monate ohne Kontostand stehen klar dabei","Tippe auf einen Betrag im Vergleich, um die passenden Buchungen zu sehen"]],
 [124,["Kontostände gelten für den Monatsanfang oder das Monatsende, du legst es einmal fest","„Seit Jahresbeginn“ rechnet beim Monatsanfang wieder ab dem Januarstand","MyOrganizer erkennt den Zeitpunkt aus deinen Buchungen und schlägt ihn vor"]],
 [123, ["Finanzen: „Seit Jahresbeginn“ rechnet jetzt ab Ende Dezember, der Januar zählt mit", "Finanzen zeigt, woraus der Unterschied zum Überschuss im Haushaltsbuch entsteht"]],
 
@@ -3957,7 +3961,7 @@ function hhChipsZeigen(cand,h){const n=cand.length;
  if(f.party)add('party',f.partyText||hhWhoName.get(f.party)||'Händler');if(f.name)add('name',f.nameText||f.name);
  // Sicherheitsnetz: Der Name steht noch in anderen Buchungen, aber nur im Text
  const mt=hhMehrText().length;if(mt)l.push(`<button type="button" data-hh-mehrtext>${mt.toLocaleString('de-DE')} weitere mit „${esc(f.partyText||f.nameText)}“ im Text ›</button>`);
- if(f.rec)add('rec',hhJump&&hhJump.suche?'Suche „'+hhJump.suche+'“':'Nur diese Auswahl');
+ if(f.rec)add('rec',hhJump&&hhJump.suche?(hhJump.fin?'':'Suche ')+'„'+hhJump.suche+'“':'Nur diese Auswahl');
  if(f.cat)add('cat',f.cat);if(f.amount)add('amount',f.amount==='>0'?'Nur Einnahmen':'Nur Ausgaben');
  if(f.von||f.bis)add('vonbis',f.von&&f.bis?`${f.von} bis ${f.bis} €`:f.von?`ab ${f.von} €`:`bis ${f.bis} €`);
  if(l.length>1)l.push('<button type="button" class="hh-fchip alle" id="bHhClearFilter">Alle lösen</button>');
@@ -5083,7 +5087,7 @@ let hhJump=null;
 function updateHhJumpBar(){
  const b=$('#hhJumpBar');if(!b)return;if(hhJump&&(hhJump.rec||hhJump.suche)&&!hhF.rec)hhJump=null;if(!hhJump){b.hidden=true;return}
  if(hhJump.rec){hhRecordJumpBar(b);return}
- if(hhJump.suche){$('#bHhBackAnalysis').textContent='← Zurück zur Suche';$('#bHhRecAll').hidden=true;$('#hhJumpText').textContent=`Suche „${hhJump.suche}“ · ${zahl(hhRecIds.size,'Buchung','Buchungen')}`;b.hidden=false;return}
+ if(hhJump.suche){$('#bHhBackAnalysis').textContent=hhJump.fin?'← Zurück zu Finanzen':'← Zurück zur Suche';$('#bHhRecAll').hidden=true;$('#hhJumpText').textContent=`${hhJump.fin?'Aus Finanzen:':'Suche'} „${hhJump.suche}“ · ${zahl(hhRecIds.size,'Buchung','Buchungen')}`;b.hidden=false;return}
  $('#bHhBackAnalysis').textContent='← Zurück zur Auswertung';$('#bHhRecAll').hidden=true;
  const per=hhF.from?`Zeitraum ${dateDisplay(hhF.from)} bis ${dateDisplay(hhF.to)}`:(hhJump.label||'');
  $('#hhJumpText').textContent=`Aus der Auswertung: Kategorie „${hhJump.cat}“ · ${hhJump.kind==='income'?'Einnahmen':'Ausgaben'} · ${per}`+(Math.abs(hhJump.est)>=.005?` · dazu ${eur(hhJump.est)} geschätzt aus offenen Buchungen`:'');b.hidden=false;
@@ -5138,7 +5142,7 @@ document.addEventListener('click',e=>{
  const j=e.target.closest('[data-hh-jump]');if(j){hhJumpFromAnalysis(j.dataset.hhJump,j.dataset.hhKind||'expense');return}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.rec){const {kind,id}=hhJump.rec;hhJumpReset();recSelect(kind,id);showView(kind==='ins'?'vers':'vertr');scrollToRecord(kind,id,true);return}
  if(e.target.closest('#bHhRecAll')&&hhJump&&hhJump.rec){const j=hhJump.rec;j.all=!j.all;hhRecIds=new Set((j.all?j.found.provider:j.found.own).map(t=>t.id));hhF.rec=j.kind+'|'+j.id+'|'+j.all;renderHhBody();return}
- if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){hhJumpReset();showView('suche');return}
+ if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){const fin=hhJump.fin;hhJumpReset();showView(fin?'hub-fin':'suche');if(fin){const x=document.querySelector('.fin-diff');if(x)x.scrollIntoView({block:'center',behavior:'instant'})}return}
  if(e.target.closest('#bHhBackAnalysis')){hhJumpReset();setHouseholdMainPanel('analysis',true);renderHousehold();window.scrollTo({top:0,left:0,behavior:'instant'});return}
  if(hhJump){
   if(e.target.closest('[data-hh-chip]')){hhF.from='';hhF.to='';if(!hhJump.rec&&!hhJump.suche){hhJump=null;updateHhJumpBar()}}
@@ -6034,45 +6038,71 @@ function financeAverageHtml(pid){
  return `<div class="fin-avg"><h4>Durchschnitt pro Monat</h4><div><span>Einnahmen</span><b class="up">${eur(a.income)}</b></div><div><span>Ausgaben</span><b class="${a.expense>0.004?'down':''}">${eur(a.expense)}</b></div><div><span>Saldo</span><b class="${a.balance>=0?'up':'down'}">${eurS(a.balance)}</b></div><small>${a.from===a.to?esc(label(a.from)):esc(label(a.from))+' bis '+esc(label(a.to))} · ${esc(a.src)}${Math.abs(a.once)>0.004?', ohne einmalige Eingänge und Steuererstattungen':''}</small></div>`;
 }
 // Version 123: Woraus entsteht der Unterschied zwischen der Veränderung in „Finanzen“ und dem Überschuss im Haushaltsbuch?
-// Alle Posten zusammen ergeben immer genau die Veränderung. Was sich nicht zuordnen lässt, steht unter „Nicht geklärt“.
+// Version 125: Wenige Zeilen (Wunsch Frank). Umbuchungen, Buchungen anderer Konten und Konten ohne Auszug haben keine eigene Zeile mehr,
+// sie stehen aufgeklappt unter „Übriger Unterschied“. Alle Zeilen zusammen ergeben immer genau die Veränderung.
 function financeDiff(rows){
  const last=rows.at(-1),base=yearBase(rows);if(!base)return null;
- const y=standYear(last.k),norm=v=>String(v||'').replace(/\s/g,'').toUpperCase(),accs=profAccs('eltern'),mon=t=>String(t.bookingDate||'').slice(0,7);
- const all=householdData().transactions.filter(t=>mon(t).startsWith(y));if(!all.length)return null;
+ const y=standYear(last.k),norm=hhNormIban,accs=profAccs('eltern'),mon=t=>String(t.bookingDate||'').slice(0,7),num=t=>Number(t.amount)||0,inTime=t=>standIn(mon(t),base.k,last.k);
+ const all=householdData().transactions.filter(t=>mon(t).startsWith(y)&&!t.notExecuted);if(!all.length)return null;
  const by=new Map(),names=new Map();for(const a of accs){if(a.type==='Depot')continue;if(norm(a.iban))by.set(norm(a.iban),a.id);for(const n of [a.name,[a.bank,a.name].filter(Boolean).join(' ')])if(normText(n))names.set(normText(n),a.id)}
  const acc=t=>norm(t.accountIban)?by.get(norm(t.accountIban)):names.get(normText(t.accountName||''));
- const tot=reportTotals(all),o={y,base,last,balance:tot.balance,once:tot.once,time:0,other:0,moved:0,depot:0,fresh:0,silent:0,silentNames:[],rest:0,restName:''},net=new Map(),count=new Map();
- for(const t of all){
-  const a=Number(t.amount)||0,id=acc(t),int=hhCategoryIsInternal(t.category),inTime=standIn(mon(t),base.k,last.k);if(t.notExecuted)continue;
-  if(!int&&!inTime){o.time-=a;continue}if(!int&&!id){o.other-=a;continue}if(!id||!inTime)continue;
-  if(int)o.moved+=a;count.set(id,(count.get(id)||0)+1);const l=net.get(id);if(l)l.push([mon(t),a]);else net.set(id,[[mon(t),a]]);
- }
- const months=Object.keys(data.entries).sort(),gap=[];
+ // Gegenkonto einer Umbuchung, auch Depots und Konten anderer Bereiche
+ const ziel=new Map();for(const a of data.accounts)for(const n of [a.iban,a.depotNumber])if(norm(n))ziel.set(norm(n),a);
+ const to=t=>ziel.get(norm(t.payerIban))||ziel.get(hhTextIban(t));
+ const day=all.filter(inTime),tot=reportTotals(all),now=reportTotals(day),flow=t=>!hhCategoryIsInternal(t.category),once=t=>['special','taxback'].includes(hhSigned(t).dir);
+ const o={y,base,last,balance:tot.balance,late:tot.balance-now.balance,lateMonths:[],now:now.balance,once:now.once,depot:0,fresh:0,rest:0,parts:[],delta:last.total-base.total,ids:{}};
+ const late=all.filter(t=>flow(t)&&!once(t)&&!inTime(t));o.lateMonths=[...new Set(late.map(mon))].sort();
+ o.ids={balance:all.filter(t=>flow(t)&&!once(t)),late,now:day.filter(t=>flow(t)&&!once(t)),once:day.filter(t=>flow(t)&&once(t))};
+ const tx=new Map(),part=(key,text,klein,v,list)=>{let p=o.parts.find(x=>x.key===key);if(!p)o.parts.push(p={key,text,klein,v:0,list:[]});p.v+=v;if(list)p.list.push(...list)};
+ for(const t of day){const id=acc(t);if(id){const l=tx.get(id);if(l)l.push(t);else tx.set(id,[t])}else if(flow(t))part('andere','Buchungen anderer Konten','im Überschuss enthalten, aber von Konten der Kinder oder ohne IBAN in den Stammdaten',-num(t),[t])}
+ const months=Object.keys(data.entries).sort(),first=new Map();
+ for(const a of accs){const f=months.find(k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null});if(f&&f>base.k&&f<=last.k)first.set(a.id,f)}
+ const own=new Set(accs.map(a=>a.id)),stumm=[];
  for(const a of accs){
-  let ch=last.vals[a.id].v-base.vals[a.id].v;const tx=net.get(a.id)||[],sum=k=>tx.reduce((s,x)=>standIn(x[0],base.k,k)?s+x[1]:s,0),has=k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null},f=months.find(has);
-  if(f&&f>base.k&&f<=last.k){const v=data.entries[f][a.id]-sum(f);if(Math.abs(v)>=1){o.fresh+=v;ch-=v}}
-  if(a.type==='Depot')o.depot+=ch;else if(!count.has(a.id)){if(Math.abs(ch)>=1){o.silent+=ch;o.silentNames.push(a.name)}}else gap.push([a.name,ch-sum(last.k)]);
+  const f=first.get(a.id),l=tx.get(a.id)||[],sum=x=>x.reduce((s,t)=>s+num(t),0);let ch=last.vals[a.id].v-base.vals[a.id].v;
+  if(f){const v=data.entries[f][a.id]-sum(l.filter(t=>standIn(mon(t),base.k,f)));if(Math.abs(v)>=1){o.fresh+=v;ch-=v}}
+  if(a.type==='Depot')o.depot+=ch;
+  else if(!l.length){if(Math.abs(ch)>=1){stumm.push(a.name);part('stumm','Konten ohne Auszug','',ch)}}
+  else part('konto-'+a.id,a.name,'Kontostand und Buchungen passen nicht zusammen: Buchungen fehlen, sind doppelt oder der Stand ist ungenau',ch-sum(l),l);
  }
- o.delta=last.total-base.total;o.rest=o.delta-(o.balance+o.once+o.time+o.other+o.moved+o.depot+o.fresh+o.silent);
- gap.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));if(gap.length&&Math.abs(gap[0][1])>=1)o.restName=gap[0][0];
+ for(const l of tx.values())for(const t of l){
+  if(flow(t))continue;const z=to(t),v=num(t),f=z&&first.get(z.id);
+  if(z&&own.has(z.id)&&f&&!tx.has(z.id)&&standIn(mon(t),base.k,f))o.fresh+=v;
+  else if(z&&own.has(z.id)&&z.type==='Depot')o.depot+=v;
+  else if(z&&own.has(z.id)&&!tx.has(z.id))part('stumm','Konten ohne Auszug','',v,[t]);
+  else if(z&&!own.has(z.id)&&z.type!=='Baufinanzierung')part('kinder','Umbuchungen auf Konten der Kinder','',v,[t]);
+  else part('ziel','Umbuchungen mit unbekanntem Gegenkonto','zum Beispiel Einzahlungen ins Depot',v,[t]);
+ }
+ const st=o.parts.find(p=>p.key==='stumm');if(st)st.klein=(stumm.length?stumm.join(', ')+': ':'')+'Zinsen oder Zahlungen, für die kein Auszug importiert ist';
+ o.rest=o.delta-(o.now+o.once+o.depot+o.fresh);
+ const x=o.rest-o.parts.reduce((s,p)=>s+p.v,0);if(Math.abs(x)>=1)part('rest','Sonstiges','zum Beispiel verknüpfte Erstattungen aus anderen Monaten',x);
+ o.parts=o.parts.filter(p=>Math.abs(p.v)>=1).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));for(const p of o.parts)o.ids[p.key]=p.list;
  return o;
 }
-let finDiffOpen=false;
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('fin-diff'))finDiffOpen=e.target.open},true);
+let finDiffOpen=false,finRestOpen=false,finDiffLast=null;
+document.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('fin-diff'))finDiffOpen=e.target.open;else if(c.contains('fin-rest'))finRestOpen=e.target.open},true);
 function financeDiffHtml(rows){
- const d=financeDiff(rows);if(!d)return '';
- const bis=standLabel(d.last.k),z=(text,v,klein='')=>Math.abs(v)<1?'':`<div><span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b></div>`,full=yearBaseFull(d.base,d.last);
- return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary><div><span>Überschuss im Haushaltsbuch ${d.y}</span><b>${eurS(d.balance)}</b></div>`
-  +z('Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
-  +z('Buchungen aus anderen Monaten',d.time,full?`${standAtStart()?'ab':'nach'} ${esc(bis)}, dafür fehlt noch ein Kontostand`:`Kontostände gibt es nur von ${esc(standLabel(d.base.k))} bis ${esc(bis)}`)
-  +z('Buchungen anderer Konten',d.other,'Konten der Kinder oder Konten, deren IBAN in den Stammdaten fehlt')
-  +z('Umbuchungen',d.moved,'zum Beispiel auf Depots oder Konten der Kinder')
-  +z('Depots',d.depot,'Käufe, Verkäufe und Kursänderungen')
-  +z('Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
-  +z('Konten ohne Buchungen',d.silent,esc(d.silentNames.join(', '))+': kein Auszug importiert')
-  +z('Nicht geklärt',d.rest,(d.restName?`vor allem ${esc(d.restName)}: `:'')+'fehlende Buchungen oder ungenauer Kontostand')
-  +`<div class="sum"><span>Veränderung in Finanzen<small>${esc(standLabel(d.base.k))} bis ${esc(bis)}</small></span><b>${eurS(d.delta)}</b></div></details>`;
+ const d=finDiffLast=financeDiff(rows);if(!d)return '';
+ const m=d.lateMonths,full=yearBaseFull(d.base,d.last),after=m.length&&m[0]>d.base.k,bisM=standAtStart()?keyOf(idx(d.last.k)-1):d.last.k;
+ const line=(key,text,v,klein='',cls='')=>{const ids=d.ids[key],inner=`<span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b>`;
+  return ids&&ids.length||key==='staende'?`<button type="button" class="fd ${cls}" data-fin-tx="${esc(key)}">${inner}</button>`:`<div class="fd ${cls}">${inner}</div>`};
+ const z=(key,text,v,klein)=>Math.abs(v)<1?'':line(key,text,v,klein);
+ const names=m.length===1?label(m[0]):after||!full&&m.at(-1)<d.last.k?label(m[0])+' bis '+label(m.at(-1)):'andere Monate';
+ return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary>`
+  +line('balance','Überschuss im Haushaltsbuch '+d.y,d.balance)
+  +(m.length?line('late','davon '+esc(names),d.late,after?`zählt hier noch nicht, der letzte Kontostand ist von ${esc(standLabel(d.last.k))}`:'zählt hier nicht, dafür fehlen Kontostände')
+   +line('now',full&&after?'Überschuss bis Ende '+esc(label(bisM)):'Überschuss im gleichen Zeitraum',d.now,'','zw'):'')
+  +z('once','Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
+  +z('staende','Depots',d.depot,'Kursänderungen, Käufe und Verkäufe')
+  +z('staende','Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
+  +(Math.abs(d.rest)<1&&!d.parts.length?'':`<details class="fin-rest"${finRestOpen?' open':''}><summary class="fd"><span>Übriger Unterschied<small>Antippen zeigt, woraus er besteht</small></span><b>${eurS(d.rest)}</b></summary>${d.parts.map(p=>line(p.key,esc(p.text),p.v,esc(p.klein))).join('')}</details>`)
+  +`<div class="fd sum"><span>Veränderung in Finanzen<small>${esc(standLabel(d.base.k))} bis ${esc(standLabel(d.last.k))}</small></span><b>${eurS(d.delta)}</b></div></details>`;
 }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fin-tx]');if(!b||!finDiffLast)return;const k=b.dataset.finTx;if(k==='staende'){showView('staende@eltern');return}
+ const ids=finDiffLast.ids[k];if(!ids||!ids.length)return;const n=b.querySelector('span').firstChild.textContent;
+ sucheZeigen(ids.map(t=>t.id),n.replace(/^davon /,''));
+});
 function financeAccountOverviewHtml(){
  const accounts=Array.isArray(data.accounts)?data.accounts:[];
  if(!accounts.length)return '<div class="finance-empty">Noch keine Konten oder Depots angelegt. Lege sie unter Stammdaten → Konten an.</div>'+financeAverageHtml('eltern');
@@ -6569,8 +6599,8 @@ function renderSuche(neu){
 }
 $('#sucheFeld').addEventListener('input',e=>{suche=e.target.value;clearTimeout(sucheT);sucheT=setTimeout(()=>renderSuche(),160)});
 $('#sucheFeld').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(sucheT);renderSuche();if(MOBILE)e.target.blur()}});
-function sucheZeigen(ids){
- hhJumpReset();hhRecIds=new Set(ids);hhF.rec='suche';hhJump={suche:suche.trim()};if(ids.length===1)hhAuf.add(ids[0]);
+function sucheZeigen(ids,fin=''){
+ hhJumpReset();hhRecIds=new Set(ids);hhF.rec='suche';hhJump=fin?{suche:fin,fin:true}:{suche:suche.trim()};if(ids.length===1)hhAuf.add(ids[0]);
  hhBookPeriodTouched=true;setHouseholdMainPanel('bookings');showView('haushalt');$('#hhBookYear').value='';$('#hhBookMonth').value='';renderHousehold();
 }
 document.addEventListener('click',e=>{
