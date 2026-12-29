@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 120</title>
+<title>MyOrganizer – Version 121</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1230,6 +1230,12 @@ html.mobile .hh-filterbox:not([hidden]){grid-template-columns:minmax(0,1fr)}html
 .hh-fchip span{min-width:0;overflow-wrap:anywhere}.hh-fchips button.alle,.hh-fchips button.hh-fmehr{border-color:transparent;background:none;color:var(--acc)}
 html.mobile .hh-period-meta:has(#hhSeg[hidden]){display:none}
 html.mobile .hh-main-switch{gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}html.mobile .hh-main-switch button{font-size:14px;white-space:nowrap}@media(max-width:350px){html.mobile .hh-main-switch button{font-size:12.5px;padding-left:0;padding-right:0}}
+.hh-vorschlag:not([hidden]){display:grid;max-width:680px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}.hh-vorschlag p{margin:0;padding:9px 12px}
+.hh-vorschlag button,.hh-vorschlag button:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;margin:0;padding:6px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left}.hh-vorschlag button+button{border-top:1px solid var(--line)}
+.hh-vorschlag button:hover,.hh-vorschlag button:focus-visible{background:var(--soft)}.hh-vorschlag span{flex:1;min-width:0}.hh-vorschlag b{display:block;font-size:15px;overflow-wrap:anywhere}.hh-vorschlag small{font-size:12.5px;font-weight:500;color:#46565e}.hh-vorschlag em{font-style:normal;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.hh-fnur{flex:1 0 100%;margin-bottom:-4px;font-size:13px;font-weight:600;color:#46565e}.hh-fchips button.hh-fkat,.hh-fchips button.hh-fkat:hover{border-color:var(--line);background:#fff;color:var(--acc)}.hh-fkat small{font-size:12.5px;font-weight:600;color:#46565e}
+.sucht #hhZiel{display:none!important}html:not(.mobile) .sucht .hh-sum-mob:not([hidden]){display:block;max-width:680px;margin:0 0 10px;border:1px solid var(--soft2);border-radius:12px;background:var(--soft);font-weight:700}
+.hh-leer button{display:block;min-height:44px;margin-top:10px}
 .hh-leer td{padding:18px 12px!important;color:#46565e}
 html.mobile #hhBody tr[data-hh-row]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @keyframes haltblink{0%,100%{box-shadow:0 0 0 0 transparent}45%{box-shadow:0 0 0 4px #2f8fe0}}
@@ -1400,6 +1406,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
         <div class="hh-period-row hh-zeit-ende"><span class="hh-period-label">Monat</span><div id="hhMonthChips" class="hh-chips" role="group" aria-label="Monat wählen"></div></div>
         <div class="hh-suche" role="search"><input type="search" id="hhSuche" data-hhf="q" placeholder="Buchungen suchen" aria-label="Buchungen suchen" autocomplete="off" enterkeyhint="search"><button type="button" id="bHhSucheLeer" aria-label="Suche leeren" hidden>✕</button><button type="button" id="bHhFilterToggle" aria-expanded="false" aria-controls="hhFilterBox">Filter</button></div>
         <div id="hhFilterBox" class="hh-filterbox" hidden><label>Sortierung<select data-hhf="sort" id="hhSort"><option value="">Neueste zuerst</option><option value="amount">Größter Betrag</option><option value="freq">Häufigste zuerst</option></select></label><label>Kategorie<select data-hhf="cat" id="hhFilterCat"></select></label><div class="hh-vonbis"><span>Betrag</span><input data-hhf="von" inputmode="decimal" placeholder="von" aria-label="Betrag von"><input data-hhf="bis" inputmode="decimal" placeholder="bis" aria-label="Betrag bis"></div></div>
+        <div id="hhVorschlag" class="hh-vorschlag" hidden></div>
         <div id="hhFilterChips" class="hh-fchips" hidden></div>
         <div class="hh-period-meta"><span id="hhSeg" class="hh-seg" role="group" aria-label="Welche Buchungen" hidden><button type="button" id="bHhOpenOnly" aria-pressed="false"></button><button type="button" id="bHhAlle" aria-pressed="true"></button></span><span id="hhCount" class="hint"></span></div>
         <div id="hhZiel" class="hh-ziel" hidden><div class="hh-ziel-kopf"><button type="button" id="bHhZielAuf" class="hh-ziel-zeile" aria-expanded="false" aria-controls="hhZielMehr"><span id="hhZielText" aria-live="polite"></span><i class="zupf" aria-hidden="true"></i></button><button type="button" class="p" id="bHhZielDo" data-share="do" hidden></button></div><div id="hhZielMehr" hidden><p id="hhZielInfo"></p><div class="hh-ziel-acts"><button type="button" id="bHhAssign">Nach Händler zuordnen</button><button type="button" id="bHhZielUndo" data-share="undo" hidden>Verteilung zurücknehmen</button><button type="button" id="bHhZielSet" data-share="set" hidden>Verteilung einstellen</button></div></div></div>
@@ -1593,6 +1600,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[121,["Suche schlägt Händler und Kategorien vor, ein Tipp genügt, beides ist kombinierbar","Alle Filialen und Schreibweisen zusammen, auch beim Gedrückthalten und mit Tippfehler","Gesucht wird über alle Jahre, Anzahl und Summe stehen direkt über den Treffern"]],
 [120,["Eine Suchleiste für alle Buchungen, rechts darin „Filter“ mit nur drei Angaben","Buchung kurz gedrückt halten: nur noch dieser Absender und Empfänger","Import ist ein eigener Reiter, Ansicht am Handy verrutscht nicht mehr"]],
 [119,["PayPal, Klarna usw.: Kategorievorschlag nur noch, wenn der Händler erkennbar ist","Er richtet sich nach deinen bestätigten Buchungen beim selben Händler","Ohne erkennbaren Händler wird dort auch keine Lernregel mehr angeboten"]],
 [118,["Leichte Linie trennt Jahr und Monat vom Rest der Buchungen","Am Handy verrutscht die Ansicht nicht mehr durch versehentliches Vergrößern"]],
@@ -3751,57 +3759,168 @@ function renderHousehold(){const h=householdData();if(!hhAmpSeen)hhAmpWatch();hh
 
  syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);}
 let hhRecIds=new Set();
-const hhFLeer=()=>({q:'',party:'',von:'',bis:'',amount:'',cat:'',reason:'',sort:'',from:'',to:''});
+const hhFLeer=()=>({q:'',name:'',party:'',von:'',bis:'',amount:'',cat:'',reason:'',sort:'',from:'',to:''});
 let hhF=hhFLeer(),hhLast=null;
 const hhGroupKey=t=>normText(t.payerName||'')||('t:'+normText([t.bookingText,t.purpose].join(' ')).slice(0,40));
 // Betrag von/bis gilt für Einnahmen und Ausgaben gleichermaßen, außer jemand gibt selbst ein Minus ein
 function hhVonBis(a,von,bis){let v=parse(von||''),b=parse(bis||'');if(v===null&&b===null)return true;if(!((v||0)<0||(b||0)<0))a=Math.abs(a);if(v!==null&&b!==null&&v>b)[v,b]=[b,v];return (v===null||a>=v-.001)&&(b===null||a<=b+.001)}
 const hhIbanFmt=s=>String(s||'').replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();
-function hhMatchFilters(t){const f=hhF;
+const hhMatchFilters=t=>hhMatchReason(t)&&hhMatchRest(t);
+function hhMatchReason(t){const f=hhF;return f.reason==='open'?t.category==='Sonstige'&&!hhSettled(t):f.reason!=='share'||hhSettled(t)}
+function hhMatchRest(t){const f=hhF;
  if(f.rec&&!hhRecIds.has(t.id))return false;
  if(f.from&&String(t.bookingDate||'')<f.from)return false;
  if(f.to&&String(t.bookingDate||'')>f.to)return false;
- if(f.party&&hhPartyKey(t)!==f.party)return false;
+ if(f.party&&hhWho(t).key!==f.party)return false;
+ if(f.name&&!hhNameHit(t,f.name.split(' ')))return false;
  if(f.amount&&(f.amount==='>0')!==((Number(t.amount)||0)>0))return false;
  if((f.von||f.bis)&&!hhVonBis(Number(t.amount)||0,f.von,f.bis))return false;
  if(f.q&&!sucheTrifft(t,hhWorte(f.q)))return false;
  if(f.cat&&t.category!==f.cat)return false;
- if(f.reason==='open'&&(t.category!=='Sonstige'||hhSettled(t)))return false;
- if(f.reason==='share'&&!hhSettled(t))return false;
  return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit-list]');if(!b)return;const on=b.closest('.sec').classList.toggle('edit-on');b.textContent=on?'Fertig':'Reihenfolge ändern oder löschen'});
-let hhWorteQ='',hhWorteL=[];const hhWorte=q=>{if(q!==hhWorteQ){hhWorteQ=q;hhWorteL=sucheWorte(q)}return hhWorteL};
-// Version 120: Absender und Empfänger zusammen, damit das Halten einer Buchung genau diese Richtung zeigt
-function hhPartyKey(t){const p=txParties(t),k=(n,l,i)=>normText(n)||normText(l)||String(i||'').replace(/\s/g,'').toUpperCase();const s=k(p.senderName,p.senderLabel,p.senderIban),r=k(p.recipientName,p.recipientLabel,p.recipientIban);return s&&r?s+'|'+r:s+'|'+r+'|'+hhGroupKey(t)}
-function hhPartyText(t){const p=txParties(t),n=(l,i)=>String(l||'').trim()||hhIbanFmt(i)||'unbekannt';return `Von ${n(p.senderLabel,p.senderIban)} an ${n(p.recipientLabel,p.recipientIban)}`}
+let hhWorteQ='',hhWorteL=[];const hhWorte=q=>{if(q!==hhWorteQ){hhWorteQ=q;hhWorteL=hhTippfehler(sucheWorte(q))}return hhWorteL};
+// ===== Version 121: Wer steht hinter der Buchung? =====
+// Filialen und Schreibweisen eines Händlers gehören zusammen („PENNY SAGT DANKE 123“, „Penny-Markt GmbH“), Einkäufe und Gutschriften auch.
+// Steht als Name nur die Zahlungsart da, zählt der bekannte Händler aus dem Buchungstext.
+const HH_ZAHLART=/^(kartenzahlung|kartenumsatz|kartenabrechnung|girocard|debitkarte|debit|visa|mastercard|maestro|american express|amex|v ?pay|apple pay|google pay|kreditkarten?\w*|karte|ec|elv|pos|sepa|basislastschrift|lastschrift|first data|payone|concardis|vr payment|telecash|nexi|unbekannt)\b/,HH_RECHTSFORM=/ (gmbh|co|kg|ag|se|ohg|ug|mbh|e ?v|inc|ltd|sarl|s a r l|haftungsbeschrankt)(?= |$)/g;
+let hhWhoL=null,hhWhoN=-1,hhWhoM=new Map(),hhWhoName=new Map();
+// Steht der Händler irgendwo im Text? Wörter, die auch etwas anderes heißen können („netto“, „Otto“), zählen nur am Anfang.
+const HH_MEHRDEUTIG=/^(otto|netto|combi|norma|condor|galeria|avia|swm|shell|steam|subway|yello|star tankstelle|1 1 telecom|e on|a t u|c a mode|m net|v markt)$/;
+const hhShopIn=new Map();
+function hhLaden(x){
+ const n=normText(x);if(!n)return '';let k=hhShopIn.get(n);if(k!==undefined)return k;const v=' '+n+' ',a=knownShop(n);
+ let w=a&&!a.any?a.w:(SHOP_WORDS.find(z=>!z.any&&!HH_MEHRDEUTIG.test(z.w)&&v.includes(' '+z.w+' '))||{}).w||'';
+ if(w==='otto'&&!/^otto( (gmbh|versand|payments|office|co|kg|de|\d+))*$/.test(n))w='';
+ k=w&&(SHOP_SAME[w]||w);if(hhShopIn.size>30000)hhShopIn.clear();hhShopIn.set(n,k);return k;
+}
+// Name ist nur die Zahlungsart oder der Zahlungsdienst: Wer das Geld bekommen hat, steht höchstens im Text
+const hhNurZahlart=t=>HH_ZAHLART.test(normText(t.payerName))||isPayService(t)&&!payShopName(t);
+function hhWhoRoh(t){
+ const n=normText(t.payerName),nur=hhNurZahlart(t);
+ for(const x of nur?[t.payerName,t.purpose,t.bookingText]:n?[isPayService(t)?payShopName(t):t.payerName]:[t.purpose,t.bookingText]){const k=hhLaden(x);if(k)return {k:'#'+k,name:k}}
+ if(nur)return {k:'z:'+(PAY_SERVICE.exec(n)?.[0]||n),name:t.payerName,text:sucheFalten([t.payerName,t.purpose,t.bookingText].join(' '))};
+ const i=asInfo(t);if(!i||!n){const p=txParties(t),l=t.amount<0?p.recipientLabel:p.senderLabel;return {k:l?normText(l):'t:'+hhGroupKey(t),name:l||String(t.bookingText||t.purpose||'Ohne Namen').slice(0,40)}}
+ const v=sucheFalten(i.name),ws=v.split(' '),d=ws.findIndex(w=>/\d/.test(w)),pre=d>0?ws.slice(0,d).join(' '):'',ohne=ws.filter(w=>!/\d/.test(w)).join(' '),kk=pre.length>=4&&!AS_GENERIC.test(pre)?pre:ohne.length>=4?ohne:v;return {k:(' '+kk).replace(HH_RECHTSFORM,'').trim()||kk,name:i.name};
+}
+function hhWhoBau(){
+ const tx=householdData().transactions;if(hhWhoL===tx&&hhWhoN===tx.length)return;hhWhoL=tx;hhWhoN=tx.length;const roh=new Map(),ziel=new Map(),satz=new Map(),namen=new Map(),iban=new Map();
+ const fest=k=>k[0]==='#'||k.startsWith('t:')||k.startsWith('z:');
+ for(const t of tx){const x=hhWhoRoh(t);roh.set(t,x);const ib=normText(t.payerIban).replace(/ /g,'');if(ib.length>14&&!fest(x.k)&&!isPayService(t)){let g=iban.get(ib);if(!g)iban.set(ib,g=new Set());g.add(x.k)}}
+ // Kürzere Namen zuerst: „Gemeinde Musterdorf Kasse“ gehört zu „Gemeinde Musterdorf“, „Musterdorf Gemeinde“ auch. Ein einzelnes Wort reicht dafür nicht.
+ const keys=[...new Set([...roh.values()].map(x=>x.k))].sort((a,b)=>a.length-b.length);
+ for(const k of keys){const w=k.split(' ');let z=k;if(!fest(k)&&w.length>1){for(let i=2;i<w.length;i++){const p=w.slice(0,i).join(' ');if(ziel.has(p)){z=ziel.get(p);break}}if(z===k){const u=[...w].sort().join(' ');if(satz.has(u))z=satz.get(u);else satz.set(u,k)}}ziel.set(k,z)}
+ // Gleiche IBAN und ein gemeinsames Namenswort: dieselbe Stelle in anderer Schreibweise. Viele Namen je IBAN sind ein Zahlungsabwickler.
+ for(const g of iban.values()){const l=[...new Set([...g].map(k=>ziel.get(k)))];if(l.length<2||l.length>4)continue;for(const b of l.slice(1)){const a=l[0];if(a!==b&&a.split(' ').some(w=>w.length>3&&!AS_GENERIC.test(w)&&b.split(' ').includes(w)))for(const [k,z] of ziel)if(z===b)ziel.set(k,a)}}
+ // Nur die Zahlungsart als Name: nach Namen aus den übrigen Buchungen im Text suchen
+ const start=new Map(),eigen=new Set((data.accounts||[]).flatMap(a=>[a.name,a.owner]).map(sucheFalten));
+ for(const [k,z] of ziel)if(!fest(k)&&!eigen.has(k)&&!AS_GENERIC.test(k)&&!/\d/.test(k)&&(k.includes(' ')?k.length>6:k.length>5)){const w=k.split(' ')[0];if(!start.has(w))start.set(w,[]);start.get(w).push([k,z])}
+ hhWhoM=new Map();for(const [t,x] of roh){let k=ziel.get(x.k),da='';if(x.text){const v=' '+x.text+' ';for(const w of new Set(x.text.split(' ')))for(const [n,z] of start.get(w)||[])if(n.length>da.length&&v.includes(' '+n+' ')){da=n;k=z}}
+  hhWhoM.set(t,k);if(da)continue;let m=namen.get(k);if(!m)namen.set(k,m=new Map());m.set(x.name,(m.get(x.name)||0)+1)}
+ hhWhoName=new Map();for(const [k,m] of namen)hhWhoName.set(k,(k.startsWith('z:')?hhOhne:x=>x)(hhWhoText(k,[...m].sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0][0])));
+}
+// Nur die Zahlungsart bekannt: gehört nicht mit Käufen zusammen, bei denen der Händler dasteht
+const hhOhne=x=>(PAY_SERVICE.exec(normText(x))?.[0].replace(/^./,c=>c.toUpperCase()).replace('Paypal','PayPal')||x)+' ohne Händlerangabe';
+function hhWhoText(k,n){
+ const gross=v=>v.replace(/(^|[\s-])(\p{L})(\p{L}*)/gu,(m,a,b,c)=>a+b.toUpperCase()+(b+c).slice(1).toLowerCase());
+ if(k[0]==='#')return k.slice(1).split(' ').map(w=>w.length<3?w.toUpperCase():gross(w)).join(' ');
+ n=String(n).replace(/\s+/g,' ').trim();const kurz=n.replace(/[\s,/]+\S*\d.*$/,'');if(kurz.length>3)n=kurz;return n===n.toUpperCase()&&n.length>4?gross(n):n;
+}
+function hhWho(t){hhWhoBau();const key=hhWhoM.get(t)??hhWhoRoh(t).k;return {key,name:hhWhoName.get(key)||key}}
+// Name der Gegenseite für die Vorschläge. Zählt am Wortanfang, damit „Otto“ nicht „Lotto“ findet.
+const hhNameHay=new WeakMap();
+function hhNameHit(t,ws){
+ let h=hhNameHay.get(t);if(h===undefined){const n=normText(t.payerName),shop=payShopName(t);h=' '+sucheFalten([t.payerName,shop,!n||hhNurZahlart(t)?t.bookingText+' '+t.purpose:''].join(' '));hhNameHay.set(t,h)}
+ if(ws.every(w=>h.includes(' '+w)))return true;const p=txParties(t),k=hhKnownName(p.senderInfo||p.recipientInfo);if(!k)return false;const z=h+' '+sucheFalten(k);return ws.every(w=>z.includes(' '+w));
+}
+// Kommt ein Wort nirgends vor, zählt das ähnlichste vorhandene: ein Fehler ab 4 Buchstaben, zwei ab 8
+let hhVokL=null,hhVokN=-1,hhVok=new Map();
+function hhVokabeln(){const tx=householdData().transactions;if(hhVokL!==tx||hhVokN!==tx.length){hhVokL=tx;hhVokN=tx.length;hhVok=new Map();for(const t of tx)for(const w of sucheText(t).split(' '))if(w.length>3&&!/\d/.test(w))hhVok.set(w,(hhVok.get(w)||0)+1)}return hhVok}
+function hhAbstand(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return 9;let p2=null,p=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const c=[i];let min=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<min)min=v}if(min>max)return 9;p2=p;p=c}
+ return p[b.length];
+}
+function hhTippfehler(ws){
+ const h=householdData(),extra=[...h.categories.map(c=>c.name),...(data.accounts||[]).flatMap(a=>[a.name,a.owner])].flatMap(n=>sucheFalten(n).split(' '));
+ return ws.map(w=>{if(!w.raw||w.n.length<4||/\d|\s/.test(w.n))return w;const v=hhVokabeln();if(extra.some(x=>x.includes(w.n)))return w;for(const x of v.keys())if(x.includes(w.n))return w;
+  if(h.transactions.some(t=>sucheNamen(t).includes(w.n)))return w;
+  const max=w.n.length>=8?2:1;let best='',bd=9,bn=0;const nimm=(x,n)=>{if(x[0]!==w.n[0]&&max<2)return;let d=hhAbstand(w.n,x,max);if(x.length>w.n.length)d=Math.min(d,hhAbstand(w.n,x.slice(0,w.n.length),max)+.5);if(d<=max&&(d<bd||d===bd&&n>bn)){best=x;bd=d;bn=n}};
+  extra.forEach(x=>x.length>3&&nimm(x,1e6));v.forEach((n,x)=>nimm(x,n));return best?{...w,n:best,statt:w.raw}:w});
+}
+const hhSucht=()=>!!(hhF.q||hhF.name||hhF.party||hhF.cat&&hhZeitVor);
+// Eine Suche gilt zuerst für alle Jahre. Danach lässt sich ein Jahr wählen. Ist die Suche gelöst, gilt wieder der vorherige Zeitraum.
+let hhZeitVor=null,hhVorZu=false;
+function hhSucheStart(){if(hhZeitVor)return;const y=$('#hhBookYear'),m=$('#hhBookMonth');hhZeitVor={y:y.value,m:m.value};hhBookPeriodTouched=true;y.value='';m.value=''}
+function hhSucheEnde(){if(!hhZeitVor||hhF.q||hhF.name||hhF.cat)return;const y=$('#hhBookYear'),m=$('#hhBookMonth'),z=hhZeitVor;hhZeitVor=null;if(!hhF.party&&!y.value&&!m.value){y.value=z.y;m.value=z.m}}
+function hhVorschlagListe(){
+ const ws=hhWorte(hhF.q),l=[];if(hhVorZu||hhF.q.trim().length<2||!ws.length||ws.some(w=>!w.raw))return l;
+ const q=hhF.q;hhF.q='';const alle=householdData().transactions.filter(hhMatchRest);hhF.q=q;
+ const trifft=(n,w)=>w.length>2&&(' '+sucheFalten(n)).includes(' '+w),kat=householdData().categories.map(c=>({c:c.name,w:ws.filter(w=>trifft(c.name,w.n)).map(w=>w.n)})).filter(x=>x.w.length),
+  belegt=new Set(kat.flatMap(x=>x.w)),rest=ws.map(w=>w.n).filter(n=>!belegt.has(n)),zaehl=c=>alle.reduce((n,t)=>n+(t.category===c?1:0),0);
+ const namen=rest.length?rest:ws.map(w=>w.n),tx=alle.filter(t=>hhNameHit(t,namen)),g=new Map();for(const t of tx){const k=hhWho(t).key;g.set(k,(g.get(k)||0)+1)}
+ const top=[...g].sort((a,b)=>b[1]-a[1]),wort=hhNamenText(namen,ws),eins=top.length===1;
+ const wer=eins?{party:top[0][0],text:hhWhoName.get(top[0][0])||wort}:{name:namen.join(' '),text:wort};
+ if(tx.length&&rest.length)for(const x of kat){const n=tx.filter(t=>t.category===x.c).length;if(n)l.push({...wer,cat:x.c,titel:wer.text+' + '+x.c,art:'Händler und Kategorie',n})}
+ if(tx.length)l.push({...wer,titel:eins?wer.text:'Alle mit „'+wort+'“',art:eins?'Händler oder Person':top.length+' verschiedene Namen',n:tx.length});
+ if(!eins)for(const [k,n] of top.slice(0,3))l.push({party:k,text:hhWhoName.get(k)||k,titel:hhWhoName.get(k)||k,art:'Händler oder Person',n});
+ for(const x of kat.map(x=>({...x,n:zaehl(x.c)})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,2))l.push({cat:x.c,titel:x.c,art:'Kategorie',n:x.n});
+ return l.slice(0,6);
+}
+function hhWortOriginal(n){
+ const such=x=>String(x||'').split(/[^\p{L}\d]+/u).find(w=>sucheFalten(w)===n),h=householdData();
+ for(const c of [...h.categories.map(c=>c.name),...(data.accounts||[]).flatMap(a=>[a.name,a.owner])]){const w=such(c);if(w)return w}
+ for(const t of h.transactions)if(sucheText(t).includes(n)){const w=such([t.payerName,t.purpose,t.bookingText,t.note].join(' '));if(w)return w===w.toUpperCase()?w.toLowerCase():w}return n;
+}
+// So geschrieben, wie getippt. Bei einem Tippfehler steht das gefundene Wort da.
+const hhNamenText=(namen,ws)=>namen.map(n=>{const w=ws.find(x=>x.n===n),v=w&&!w.statt?w.raw:hhWortOriginal(n);return v[0].toUpperCase()+v.slice(1)}).join(' ');
+let hhVorL=[];
+function hhMehrText(){const f=hhF,w=f.party?f.partyText:f.nameText;if(f.q||!w||w.length<3||f.party.startsWith('z:'))return [];hhF={...f,q:w,party:'',name:''};const l=householdData().transactions.filter(t=>hhBookingDateMatch(t)&&hhMatchFilters(t));hhF=f;return l.filter(t=>!hhMatchFilters(t))}
+function hhVorschlagZeigen(){
+ const el=$('#hhVorschlag');hhVorL=hhF.q?hhVorschlagListe():[];const st=hhF.q?hhWorte(hhF.q).filter(w=>w.statt):[];
+ el.innerHTML=(st.length?`<p class="hint">Nichts zu „${esc(st.map(w=>w.statt).join(' '))}“ gefunden, gesucht wird das ähnliche „${esc(st.map(w=>hhWortOriginal(w.n)).join(' '))}“.</p>`:'')+hhVorL.map((x,i)=>`<button type="button" data-hh-vor="${i}"><span><b>${esc(x.titel)}</b><small>${esc(x.art)}</small></span><em>${x.n.toLocaleString('de-DE')}</em></button>`).join('');el.hidden=!el.innerHTML;
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-hh-mehrtext]')){const w=hhF.partyText||hhF.nameText;hhF.q=w;hhF.party=hhF.partyText=hhF.name='';hhVorHalt=null;hhVorZu=true;$('#hhSuche').value=w;renderHhBody();return}
+ const v=e.target.closest('[data-hh-vor]'),k=e.target.closest('[data-hh-fcat]');if(!v&&!k)return;clearTimeout(hhSuchT);
+ if(k){hhF.cat=k.dataset.hhFcat;hhReason('');renderHhBody();return}
+ const x=hhVorL[+v.dataset.hhVor];if(!x)return;hhF.q='';$('#hhSuche').value='';if(MOBILE)$('#hhSuche').blur();
+ if(x.party){hhF.party=x.party;hhF.partyText=x.text;hhF.name='';hhVorHalt=null}else if(x.name){hhF.name=x.name;hhF.nameText=x.text;hhF.party=''}
+ if(x.cat)hhF.cat=x.cat;hhReason('');renderHhBody();
+});
 $('#bHhFilterToggle').onclick=()=>{const x=$('#hhFilterBox'),on=x.hidden;x.hidden=!on;$('#bHhFilterToggle').setAttribute('aria-expanded',on)};
 $('#bHhSucheLeer').onclick=()=>{$('#hhSuche').value='';hhFilterSet('q','');$('#hhSuche').focus()};
-$('#hhSuche').addEventListener('keydown',e=>{if(e.key==='Enter'){hhFilterSet('q',e.target.value);if(MOBILE)e.target.blur()}});
+$('#hhSuche').addEventListener('keydown',e=>{if(e.key==='Enter'){hhVorZu=true;hhFilterSet('q',e.target.value);if(MOBILE)e.target.blur()}});
 // Suche und Filter gelten für alle Buchungen, nicht nur für die offenen. Ohne Filter gilt wieder die gewohnte Auswahl.
 let hhSuchT=null,hhVorHalt=null;
-function hhFilterSet(k,v){clearTimeout(hhSuchT);if((hhF[k]||'')===v)return;hhF[k]=v;if(k!=='sort'){if(v&&hhOpenOn())hhReason('');else if(!v)hhOpenFirst()}renderHhBody()}
+function hhFilterSet(k,v){clearTimeout(hhSuchT);if((hhF[k]||'')===v){if(k==='q'&&v&&hhVorZu)renderHhBody();return}hhF[k]=v;if(k==='q'&&v)hhSucheStart();else if(k!=='sort')hhSucheEnde();if(k!=='sort'){if(v&&hhOpenOn())hhReason('');else if(!v)hhOpenFirst()}renderHhBody()}
 function hhFelderZeigen(){document.querySelectorAll('[data-hhf]').forEach(x=>{const v=hhF[x.dataset.hhf]||'';if(x.value!==v&&x!==document.activeElement)x.value=v})}
 // Was gerade gefiltert ist, steht als Knopf mit ✕ unter der Suche und lässt sich einzeln lösen
-function hhChipsZeigen(n,h){
+function hhChipsZeigen(cand,h){const n=cand.length;
  const el=$('#hhFilterChips'),f=hhF,l=[],add=(k,t)=>l.push(`<button type="button" class="hh-fchip" data-hh-fx="${k}" aria-label="Filter lösen: ${esc(t)}"><span>${esc(t)}</span><b aria-hidden="true">✕</b></button>`);
- if(f.party)add('party',f.partyText||'Absender und Empfänger');
+ if(f.party)add('party',f.partyText||hhWhoName.get(f.party)||'Händler');if(f.name)add('name',f.nameText||f.name);
+ // Sicherheitsnetz: Der Name steht noch in anderen Buchungen, aber nur im Text
+ const mt=hhMehrText().length;if(mt)l.push(`<button type="button" data-hh-mehrtext>${mt.toLocaleString('de-DE')} weitere mit „${esc(f.partyText||f.nameText)}“ im Text ›</button>`);
  if(f.rec)add('rec',hhJump&&hhJump.suche?'Suche „'+hhJump.suche+'“':'Nur diese Auswahl');
  if(f.cat)add('cat',f.cat);if(f.amount)add('amount',f.amount==='>0'?'Nur Einnahmen':'Nur Ausgaben');
  if(f.von||f.bis)add('vonbis',f.von&&f.bis?`${f.von} bis ${f.bis} €`:f.von?`ab ${f.von} €`:`bis ${f.bis} €`);
  if(l.length>1)l.push('<button type="button" class="hh-fchip alle" id="bHhClearFilter">Alle lösen</button>');
- if((f.q||f.party)&&($('#hhBookYear').value||$('#hhBookMonth').value)){const mehr=h.transactions.filter(hhMatchFilters).length-n;if(mehr>0)l.push(`<button type="button" class="hh-fmehr" data-hh-fx="zeit">${mehr.toLocaleString('de-DE')} weitere in anderen Zeiträumen ›</button>`)}
+ if(hhSucht()&&($('#hhBookYear').value||$('#hhBookMonth').value)){const mehr=h.transactions.filter(hhMatchFilters).length-n;if(mehr>0)l.push(`<button type="button" class="hh-fmehr" data-hh-fx="zeit">${mehr.toLocaleString('de-DE')} weitere in anderen Zeiträumen ›</button>`)}
+ // Mehrere Kategorien im Ergebnis: mit einem Tipp eingrenzen
+ if((f.party||f.name)&&!f.cat&&!f.q){const c=new Map();cand.forEach(t=>c.set(t.category,(c.get(t.category)||0)+1));if(c.size>1)l.push('<span class="hh-fnur">Nur Kategorie</span>'+[...c].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<button type="button" class="hh-fkat" data-hh-fcat="${esc(k)}">${esc(k)} <small>${n.toLocaleString('de-DE')}</small></button>`).join(''))}
+ hhVorschlagZeigen();$('#hhBookingsPanel').classList.toggle('sucht',hhSucht());
  el.innerHTML=l.join('');el.hidden=!l.length;$('#bHhSucheLeer').hidden=!f.q;$('#bHhFilterToggle').classList.toggle('an',!!(f.sort||f.cat||f.amount||f.von||f.bis));
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('#bHhClearFilter')){hhJumpReset();hhOpenFirst();renderHhBody();return}
+ if(e.target.closest('#bHhClearFilter')){const z=hhZeitVor;hhJumpReset();hhZeitVor=z;hhSucheEnde();hhOpenFirst();renderHhBody();return}
  const b=e.target.closest('[data-hh-fx]');if(!b)return;const k=b.dataset.hhFx;
  if(k==='zeit'){hhBookPeriodTouched=true;$('#hhBookYear').value='';$('#hhBookMonth').value='';renderHhBody();return}
  if(k==='rec'){hhJumpReset();hhOpenFirst();renderHhBody();return}
- if(k==='party'){const alt=hhVorHalt;hhVorHalt=null;if(alt){hhF={...alt.f};hhAlleWahl=alt.alle;if(hhF.reason)hhReason(hhF.reason)}else hhF.party='';hhF.partyText=hhF.party?hhF.partyText:'';if(!hhF.reason)hhOpenFirst();if(alt)hhShown=Math.max(hhShown,alt.n);hhShownSig=alt?hhSig():hhShownSig;renderHhBody();if(alt)window.scrollTo({top:alt.y,left:0,behavior:'instant'});return}
+ if(k==='party'){const alt=hhVorHalt;hhVorHalt=null;if(alt){hhF={...alt.f};hhAlleWahl=alt.alle;if(hhF.reason)hhReason(hhF.reason)}else hhF.party='';hhF.partyText=hhF.party?hhF.partyText:'';hhSucheEnde();if(!hhF.reason)hhOpenFirst();if(alt)hhShown=Math.max(hhShown,alt.n);hhShownSig=alt?hhSig():hhShownSig;renderHhBody();if(alt)window.scrollTo({top:alt.y,left:0,behavior:'instant'});return}
  if(hhJump&&!hhJump.rec&&!hhJump.suche){hhJump=null;updateHhJumpBar()}
  if(k==='vonbis'){hhF.von='';hhF.bis='';hhOpenFirst();renderHhBody()}else hhFilterSet(k,'');
 });
-// Buchung kurz gedrückt halten: Der Rahmen blinkt blau, danach bleiben nur Buchungen mit demselben Absender und Empfänger im gewählten Zeitraum.
+// Buchung kurz gedrückt halten: Der Rahmen blinkt blau, danach bleiben nur Buchungen mit demselben Händler oder derselben Person im gewählten Zeitraum.
 // Wischen, Antippen und die Bedienfelder in der Karte lösen es nicht aus.
 const HH_HALTEN_MS=400,HH_HALTEN_WEG=10;
 {let t=0,x=0,y=0,aus=false;const stop=()=>{clearTimeout(t);t=0},body=$('#hhBody');
@@ -3814,9 +3933,9 @@ const HH_HALTEN_MS=400,HH_HALTEN_WEG=10;
  body.addEventListener('contextmenu',e=>{if(MOBILE&&(t||aus))e.preventDefault()});
 }
 function hhNurDiese(id){
- const tx=householdData().transactions.find(z=>z.id===id);if(!tx||view!=='haushalt')return;const key=hhPartyKey(tx);if(hhF.party===key)return;
+ const tx=householdData().transactions.find(z=>z.id===id);if(!tx||view!=='haushalt')return;const who=hhWho(tx),key=who.key;if(hhF.party===key)return;
  if(!hhF.party)hhVorHalt={f:{...hhF},y:scrollY,alle:hhAlleWahl,n:hhShown};
- hhF={...hhFLeer(),sort:hhF.sort,party:key,partyText:hhPartyText(tx)};if(hhJump){hhJump=null;updateHhJumpBar();hhVorHalt=null}
+ hhF={...hhFLeer(),sort:hhF.sort,party:key,partyText:who.name};if(hhJump){hhJump=null;updateHhJumpBar();hhVorHalt=null}
  if(document.activeElement===$('#hhSuche'))$('#hhSuche').blur();renderHhBody();
  const top=$('.hh-suche').getBoundingClientRect().top+scrollY-(MOBILE?$('#mobTop').offsetHeight:0)-10;if(scrollY>top)window.scrollTo({top,left:0,behavior:'instant'});
 }
@@ -3829,31 +3948,31 @@ function renderHhBody(){
   if(!hhLast)return;hhOpenFit();const {filtered,h}=hhLast;const byDate=filtered.filter(hhBookingDateMatch);
   const sel=$('#hhFilterCat'),opts='<option value="">Alle</option>'+h.categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
   if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts;sel.value=hhF.cat}
-  const cand=byDate.filter(hhMatchFilters),sortMode=hhF.sort||(hhOpenOn()?'amount':''),absA=t=>Math.abs(Number(t.amount)||0);
+  const basis=byDate.filter(hhMatchRest),cand=basis.filter(hhMatchReason),sortMode=hhF.sort||(hhOpenOn()?'amount':''),absA=t=>Math.abs(Number(t.amount)||0);
   {const sig=hhSig();if(sig!==hhShownSig){hhShownSig=sig;hhShown=HH_STEP}}
   if(sortMode==='amount')cand.sort((a,b)=>absA(b)-absA(a));
   else if(sortMode==='freq'){const cnt=new Map();cand.forEach(t=>{const k=hhGroupKey(t);cnt.set(k,(cnt.get(k)||0)+1)});cand.sort((a,b)=>{const ka=hhGroupKey(a),kb=hhGroupKey(b);return (cnt.get(kb)-cnt.get(ka))||(ka<kb?-1:ka>kb?1:0)||(absA(b)-absA(a))})}
   else cand.sort((a,b)=>b.bookingDate.localeCompare(a.bookingDate));
-  $('#hhCount').textContent=(cand.length===h.transactions.length?'':cand.length.toLocaleString('de-DE')+' von ')+zahl(h.transactions.length,'Buchung','Buchungen');hhFelderZeigen();hhChipsZeigen(cand.length,h);
+  $('#hhCount').textContent=(cand.length===h.transactions.length?'':cand.length.toLocaleString('de-DE')+' von ')+zahl(h.transactions.length,'Buchung','Buchungen');hhFelderZeigen();hhChipsZeigen(cand,h);
   // Version 60: Umbuchungen zählen nicht zu Ein/Aus, außer es sind nur Umbuchungen ausgewählt (z. B. Filter „Intern“)
   {let inc=0,exp=0,intIn=0,intOut=0;const intern=cand.filter(t=>hhCategoryIsInternal(t.category)),own=intern.length<cand.length?intern.length:0;
    for(const t of cand){const a=Number(t.amount)||0;if(own&&hhCategoryIsInternal(t.category)){if(a>=0)intIn+=a;else intOut+=a}else if(a>=0)inc+=a;else exp+=a}const tot=inc+exp,cls=tot>=0?'pos':'neg';
    const parts=inc&&exp?`<small>Ein ${eur(inc)}</small><small>Aus ${eur(exp)}</small>`:'',sm=$('#hhSum'),mob=$('#hhSumMob'),ownText=own===1?'1 Umbuchung':own+' Umbuchungen',
     ownParts=[intIn?'Ein '+eur(intIn):'',intOut?'Aus '+eur(intOut):''].filter(Boolean);
    sm.hidden=mob.hidden=!cand.length;sm.className='hh-sum '+cls;sm.title='Summe der '+(cand.length-own)+' gefilterten Buchungen'+(own?', ohne '+ownText+' zwischen eigenen Konten':'');sm.innerHTML=`<b class="tot">Σ ${eur(tot)}</b>${parts}${own?`<small class="own">${own} intern:</small>${ownParts.map(x=>`<small>${x}</small>`).join('')}`:''}`;
-   const mehr=[inc&&exp?`Einnahmen ${eur(inc)}`:'',inc&&exp?`Ausgaben ${eur(exp)}`:'',own?`${ownText} nicht mitgezählt${ownParts.length?': '+ownParts.join(' · '):''}`:''].filter(Boolean),n=cand.length.toLocaleString('de-DE'),wo=hhF.reason==='open'?n+' offene':hhF.reason==='share'?n+' verteilte':hhFiltered()||hhF.reason?n+' gefiltert':'alle '+n,auf=hhSumAuf&&mehr.length>0;
-   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<button type="button" class="hh-sum-zeile" data-hh-sum aria-expanded="${auf}"${mehr.length?'':' disabled'}><span>Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''} · ${wo}</span><b class="tot">${eur(tot)}</b>${mehr.length?'<i class="zupf" aria-hidden="true"></i>':''}</button>${auf?`<div class="hh-sum-mehr">${mehr.map(x=>`<small>${x}</small>`).join('')}</div>`:''}`}
+   const mehr=[inc&&exp?`Einnahmen ${eur(inc)}`:'',inc&&exp?`Ausgaben ${eur(exp)}`:'',own?`${ownText} nicht mitgezählt${ownParts.length?': '+ownParts.join(' · '):''}`:''].filter(Boolean),n=cand.length.toLocaleString('de-DE'),wo=hhF.reason==='open'?n+' offene':hhF.reason==='share'?n+' verteilte':hhFiltered()||hhF.reason?n+' gefiltert':'alle '+n,auf=hhSumAuf&&mehr.length>0,jj=$('#hhBookYear').value,mm=$('#hhBookMonth').value,wann=(mm?$('#hhBookMonth').selectedOptions[0].textContent+' ':'')+(jj||(mm?'aller Jahre':'alle Jahre'));
+   mob.className='hh-sum-mob '+cls;mob.innerHTML=`<button type="button" class="hh-sum-zeile" data-hh-sum aria-expanded="${auf}"${mehr.length?'':' disabled'}><span>${hhSucht()?`${zahl(cand.length,'Buchung','Buchungen')} <small>${wann}</small>`:`Summe${hhF.cat?' „'+esc(hhF.cat)+'“':''} · ${wo}`}</span><b class="tot">${eur(tot)}</b>${mehr.length?'<i class="zupf" aria-hidden="true"></i>':''}</button>${auf?`<div class="hh-sum-mehr">${mehr.map(x=>`<small>${x}</small>`).join('')}</div>`:''}`}
   cand.slice(0,hhShown).forEach(t=>{if(t.category==='Sonstige'&&!t.suggestedCategory&&!hhFreqTried.has(t)){hhFreqTried.add(t);const s=isPayService(t)?paySuggest(t):hhFreqSuggest(t);if(s&&!(s.category===hhLoanName(h)&&hhNoTilgung(t))){t.suggestedCategory=s.category;t.suggestionReason=s.reason;if(!t.categoryReason||/Geringe Sicherheit/.test(t.categoryReason))t.categoryReason=s.reason}}});
   const rfMap=refundMap();
-  hhGoalWatch();$('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),settled=hhSettled(t),open=t.category==='Sonstige'&&!ruled&&!settled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhGoalCls(t)}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${settled?'In den Auswertungen anteilig verteilt':esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled&&!payNoShop(t))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(!cand.length&&hhFiltered()?'<tr class="hh-leer"><td colspan="7">Keine Buchung gefunden.</td></tr>':'')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
+  hhGoalWatch();$('#hhBody').innerHTML=(hhRN=hhPartyRuleNames(),hhRuleIds=new Set(h.rules.filter(r=>!r.draft&&r.enabled!==false).map(r=>r.id)),cand.slice(0,hhShown)).map(t=>{const ruled=!!(t.categoryConfirmed||(t.matchedRuleId&&hhRuleIds.has(t.matchedRuleId))),settled=hhSettled(t),open=t.category==='Sonstige'&&!ruled&&!settled;return `<tr data-hh-row="${esc(t.id)}" class="${t.amount<0?'aus':'ein'}${open?' hh-open-row':''}${hhGoalCls(t)}${hhAuf.has(t.id)?' auf':''}"><td>${dateDisplay(t.bookingDate)}</td>${partyCells(t)}<td>${esc(t.bookingText||'')}<div class="hh-why">${esc(t.purpose||'')}</div>${idsLine(t)}</td><td class="amount ${t.amount<0?'down':'up'}">${eur(t.amount)}</td><td><select data-hh-category="${esc(t.id)}"${open?' class="hh-open-select"':''}><option value="${esc(t.category)}" selected>${esc(t.category)}</option></select>${MOBILE?`<button type="button" class="hh-mehr" data-hh-mehr="${esc(t.id)}" aria-expanded="${hhAuf.has(t.id)}" aria-label="Details der Buchung">${ico('down')}</button>`:''}</td><td><span class="hh-why">${settled?'In den Auswertungen anteilig verteilt':esc(t.categoryReason||'Geringe Sicherheit · Keine passende Zuordnungsregel')}</span>${(x=>x?`<div><button type="button" class="hh-rule-link" data-hh-edit-rule="${esc(x.id)}" data-tx="${esc(t.id)}" title="${esc(hhFieldLabel(x.field)+(x.exact?' ist „':' enthält „')+x.match+'“ → '+x.category)}">Lernregel bearbeiten</button></div>`:'')(hhRuleOf(t))}${refundHtml(t,rfMap)}${taxYearHtml(t)}${(t.suggestedCategory&&!ruled)?`<div><button type="button" class="hh-accept" data-hh-accept-suggestion="${esc(t.id)}">${esc(t.suggestedCategory)} übernehmen</button></div>`:''}${((open||t.suggestedCategory)&&!ruled&&!payNoShop(t))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump${open?' go':''}" data-hh-open-rule="${esc(t.id)}">${open?'Lernregel vorschlagen ›':'Lernregel festlegen'}</button></div>`:''}${(t.payerName&&!ruled&&!isPayService(t)&&!hhRN.has(normText((Number(t.amount)||0)<0?txParties(t).recipientName:txParties(t).senderName))&&!hhRN.has(normText(t.payerName))&&!(t.matchedRuleId&&t.categorySource==='rule'))?`<div class="hh-rule-jump-wrap"><button type="button" class="hh-rule-jump" data-hh-recipient="${esc(t.id)}" title="Alle Buchungen mit diesem Absender bzw. Empfänger per Lernregel zuordnen">${(Number(t.amount)||0)<0?'Empfänger':'Absender'} als Regel</button><button type="button" class="hh-rule-jump hh-dismiss" data-hh-dismiss="${esc(t.id)}" title="Diesen Vorschlag ablehnen. Er wird nicht mehr angezeigt.">✕ Ablehnen</button></div>`:''}</td></tr>`}).join('')+(!cand.length&&hhFiltered()?(hhOpenOn()&&basis.length?`<tr class="hh-leer"><td colspan="7">Keine ${hhF.reason==='open'?'offenen':'verteilten'} Buchungen dazu.<button type="button" data-hh-alledazu>${basis.length===1?'1 zugeordnete anzeigen':basis.length.toLocaleString('de-DE')+' zugeordnete anzeigen'}</button></td></tr>`:'<tr class="hh-leer"><td colspan="7">Keine Buchung gefunden.</td></tr>'):'')+(cand.length>hhShown?`<tr class="hh-more-row"><td colspan="7"><button type="button" id="bHhMore">Weitere ${Math.min(HH_STEP,cand.length-hhShown)} anzeigen (${hhShown} von ${cand.length})</button></td></tr>`:'');
   $('#hhBody').style.setProperty('--ziel-start',hhGoalOn()?hhGoalNew.at-Date.now()+'ms':'0ms');
   if(hhJump&&(hhJump.rec||hhJump.suche))updateHhJumpBar();
   renderHhDuplicates();renderWrongIbans();renderReturned();renderWrongTilgung();
-  renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth-30))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(byDate);renderAssign();
+  renderHhBookChips();if(MOBILE)document.querySelectorAll("#hhMonthChips,#hhYearChips").forEach(c=>{const a=c.querySelector(".active");if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth-30))c.scrollLeft=a.offsetLeft-c.clientWidth/2});updateHhOpenUi(basis);renderAssign();
   const sc=$('#hhBookingScroll');if(sc&&sc.dataset.restoreTop){sc.scrollTop=Number(sc.dataset.restoreTop)||0;delete sc.dataset.restoreTop}
   requestAnimationFrame(updateHhStickyHeaders);
 }
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.hhf!==undefined){clearTimeout(hhSuchT);hhSuchT=setTimeout(()=>hhFilterSet(t.dataset.hhf,t.value),t.tagName==='SELECT'?0:180)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.hhf!==undefined){if(t.id==='hhSuche')hhVorZu=false;clearTimeout(hhSuchT);hhSuchT=setTimeout(()=>hhFilterSet(t.dataset.hhf,t.value),t.tagName==='SELECT'?0:180)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hhf!==undefined)hhFilterSet(t.dataset.hhf,t.value)});
 
 $('#hhPeriod').onchange=()=>{hhPeriodTouched=true;renderHousehold()};
@@ -3898,9 +4017,9 @@ function renderHhPeriodChips(period){
 const hhOpenOn=()=>hhF.reason==='open'||hhF.reason==='share';
 // Version 117: Hat das gewählte Jahr offene Buchungen, zeigt die Liste zuerst nur diese. „Alle“ gilt, bis wieder „Offene“ gewählt wird.
 let hhAlleWahl=false,hhSumAuf=false,hhZielAuf=false;
-const hhFiltered=()=>['q','party','von','bis','amount','cat','rec','from'].some(k=>hhF[k]);
+const hhFiltered=()=>['q','name','party','von','bis','amount','cat','rec','from'].some(k=>hhF[k]);
 function hhReason(v){hhF.reason=v}
-const hhOpenHere=()=>householdData().transactions.some(t=>t.category==='Sonstige'&&!hhSettled(t)&&hhBookingDateMatch(t));
+const hhOpenHere=()=>householdData().transactions.some(t=>t.category==='Sonstige'&&!hhSettled(t)&&hhBookingDateMatch(t)&&hhMatchRest(t));
 function hhOpenFirst(){if(hhFiltered()||hhF.reason&&!hhOpenOn())return;hhReason($('#hhBookYear').value&&!hhAlleWahl&&hhOpenHere()?'open':'')}
 // Verteilte Jahre haben keine offenen, sondern verteilte Buchungen. Ist nichts mehr offen, zeigt die Liste alle.
 function hhOpenFit(){
@@ -3954,7 +4073,7 @@ document.addEventListener('click',e=>{
  if(c){if(c.disabled)return;const kind=c.dataset.hhChip,sel=$(kind==='year'?'#hhBookYear':kind==='month'?'#hhBookMonth':'#hhPeriod');if(sel){sel.value=c.dataset.val;sel.dispatchEvent(new Event('change',{bubbles:true}))}return}
  const s=e.target.closest('#bHhPrev,#bHhNext');
  if(s){const p=$('#hhPeriod').value,sel=p==='year'?$('#hhYear'):p==='month'?$('#hhMonth'):null;if(sel){const i=sel.selectedIndex+(s.id==='bHhNext'?1:-1);if(i>=0&&i<sel.options.length){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}))}}return}
- if(e.target.closest('#bHhOpenOnly,#bHhAlle')){hhAlleWahl=!!e.target.closest('#bHhAlle');hhReason(hhAlleWahl?'':'open');renderHhBody()}
+ if(e.target.closest('#bHhOpenOnly,#bHhAlle,[data-hh-alledazu]')){hhAlleWahl=!e.target.closest('#bHhOpenOnly');hhReason(hhAlleWahl?'':'open');renderHhBody()}
 });
 
 // ===== Version 21: Import in einem Modul, letzter Import =====
@@ -4914,7 +5033,7 @@ function updateHhJumpBar(){
  $('#hhJumpText').textContent=`Aus der Auswertung: Kategorie „${hhJump.cat}“ · ${hhJump.kind==='income'?'Einnahmen':'Ausgaben'} · ${per}`+(Math.abs(hhJump.est)>=.005?` · dazu ${eur(hhJump.est)} geschätzt aus offenen Buchungen`:'');b.hidden=false;
 }
 function hhJumpReset(){
- hhJump=null;hhVorHalt=null;hhF=hhFLeer();
+ hhJump=null;hhVorHalt=null;hhZeitVor=null;hhF=hhFLeer();
  document.querySelectorAll('[data-hhf]').forEach(x=>{x.value=''});const fc=$('#hhFilterCat');if(fc)fc.value='';updateHhJumpBar();
 }
 // ===== Version 49: von Versicherung oder Vertrag zu den Buchungen des laufenden Jahres =====
@@ -4951,7 +5070,7 @@ function hhRecordJumpBar(b){
 function hhJumpFromAnalysis(cat,kind){
  if(hhOneOff(cat))kind='income';
  const mode=$('#hhPeriod').value||'month',r=dateRangeForPeriod();let y=r.from.slice(0,4),m=mode==='month'?r.from.slice(5,7):'';
- hhVorHalt=null;hhF={...hhFLeer(),amount:kind==='income'?'>0':'<0',cat,sort:'amount'};
+ hhVorHalt=null;hhZeitVor=null;hhF={...hhFLeer(),amount:kind==='income'?'>0':'<0',cat,sort:'amount'};
  const by=$('#hhBookYear'),bm=$('#hhBookMonth');if(by)by.value=y;if(bm)bm.value=m;
  document.querySelectorAll('[data-hhf]').forEach(el=>{el.value=hhF[el.dataset.hhf]||''});
  hhJump={cat,kind,label:r.label,est:((hhShareLast[cat]||{}).est||{})[kind]||0};
@@ -6310,18 +6429,18 @@ if(MOBILE)(()=>{
 
 // ===== Version 83: Suche über alle Bereiche =====
 let suche='',sucheT=null;
-const sucheHay=new WeakMap();
+const sucheHay=new WeakMap(),sucheFalten=v=>normText(String(v||'').replace(/ß/g,'ss')).replace(/([aou])e/g,'$1');
 // IBANs erst ab vier Zeichen durchsuchen, sonst träfe jede kurze Zahl fast alles
 const sucheIban=(t,n)=>n.length>=4&&[t.payerIban,t.accountIban].some(i=>String(i||'').replace(/\s/g,'').toLowerCase().includes(n));
-function sucheText(t){let h=sucheHay.get(t);if(h===undefined){h=normText([t.payerName,t.purpose,t.bookingText,t.accountName,t.mandateReference,t.creditorId,t.bankName,t.note,t.markedTurnover].join(' '));sucheHay.set(t,h)}return h}
+function sucheText(t){let h=sucheHay.get(t);if(h===undefined){h=sucheFalten([t.payerName,t.purpose,t.bookingText,t.accountName,t.mandateReference,t.creditorId,t.bankName,t.note,t.markedTurnover].join(' '));sucheHay.set(t,h)}return h}
 function sucheWorte(q){
  const iban=q.replace(/\s/g,'');if(/^[a-z]{2}\d{2}[a-z0-9]{4,}$/i.test(iban))return [{n:iban.toLowerCase()}];
- return q.trim().split(/\s+/).filter(w=>w!=='€').map(w=>{const z=w.replace(/€$/,''),m=/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(z);return {n:normText(w),raw:w,betrag:m?Math.abs(parse(z)):null,cent:z.includes(','),datum:/\d\./.test(w)}}).filter(w=>w.n);
+ return q.trim().split(/\s+/).filter(w=>w!=='€').map(w=>{const z=w.replace(/€$/,''),m=/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(z);return {n:sucheFalten(w),raw:w,betrag:m?Math.abs(parse(z)):null,cent:z.includes(','),datum:/\d\./.test(w)}}).filter(w=>w.n);
 }
 const sucheTreffer=(hay,ws)=>ws.every(w=>hay.includes(w.n));
 // Zuletzt, weil am aufwendigsten: Namen, die erst die Kontenliste liefert (z. B. „Baukredit“)
-const sucheNamen=t=>{const p=txParties(t);return normText([p.senderLabel,p.recipientLabel,hhKnownName(p.senderInfo),hhKnownName(p.recipientInfo)].join(' '))};
-function sucheTrifft(t,ws){const h=sucheText(t),a=Math.abs(Number(t.amount)||0),c=normText(t.category||'');let nm;
+const sucheNamen=t=>{const p=txParties(t);return sucheFalten([p.senderLabel,p.recipientLabel,hhKnownName(p.senderInfo),hhKnownName(p.recipientInfo)].join(' '))};
+function sucheTrifft(t,ws){const h=sucheText(t),a=Math.abs(Number(t.amount)||0),c=sucheFalten(t.category||'');let nm;
  return ws.every(w=>h.includes(w.n)||c.includes(w.n)||sucheIban(t,w.n)||(w.betrag!=null&&(w.cent?Math.abs(a-w.betrag)<.005:Math.floor(a+.001)===w.betrag))||(w.datum&&dateDisplay(t.bookingDate).includes(w.raw))||(nm??=sucheNamen(t)).includes(w.n))}
 function sucheBuchungen(ws){
  return householdData().transactions.filter(t=>sucheTrifft(t,ws))
@@ -6334,9 +6453,9 @@ function renderSuche(neu){
  const zeile=(sym,titel,klein,attr,rechts='')=>`<button type="button" class="todo-row" ${attr}>${ico(sym)}<span><b>${titel}</b><small>${klein}</small></span>${rechts}</button>`;
  const gruppe=(titel,l)=>l.length?`<h3>${titel}</h3><div class="such-liste">${l.join('')}</div>`:'';
  const tx=sucheBuchungen(ws);sucheIds=tx.map(t=>t.id);
- const rec=kind=>(recUi(kind).arr||[]).filter(x=>{const c=recUi(kind).cfg;return sucheTreffer(normText([x.name,x[c.main],x[c.num],x.type,x.note,x.url,...(x.attachments||[]).map(d=>d.name)].join(' ')),ws)}).map(x=>{const c=recUi(kind).cfg;return zeile(kind,esc(x.name||x[c.main]||'Eintrag'),esc([x.name?x[c.main]:'',x.type].filter(Boolean).join(' · ')),`data-such-rec="${kind}" data-id="${esc(x.id)}"`,`<em>${eur(+x[c.cost]||0)}</em>`)});
- const konten=data.accounts.filter(a=>sucheTreffer(normText([a.name,a.bank,a.owner,a.type].join(' '))+' '+[a.iban,a.depotNumber].join(' ').replace(/\s/g,'').toLowerCase(),ws)).map(a=>zeile(a.type==='Depot'?'depot':'bank',esc(a.name),esc([a.bank,a.owner,a.type].filter(Boolean).join(' · ')),`data-such-konto="${esc(a.id)}"`));
- const seiten=Object.entries(TITLES).filter(([v,t])=>v!=='suche'&&v!=='kinder-kapital'&&sucheTreffer(normText(t),ws)).map(([v,t])=>zeile(ICON_OF[v]||'list',esc(t),'Bereich öffnen',`data-such-view="${v}"`));
+ const rec=kind=>(recUi(kind).arr||[]).filter(x=>{const c=recUi(kind).cfg;return sucheTreffer(sucheFalten([x.name,x[c.main],x[c.num],x.type,x.note,x.url,...(x.attachments||[]).map(d=>d.name)].join(' ')),ws)}).map(x=>{const c=recUi(kind).cfg;return zeile(kind,esc(x.name||x[c.main]||'Eintrag'),esc([x.name?x[c.main]:'',x.type].filter(Boolean).join(' · ')),`data-such-rec="${kind}" data-id="${esc(x.id)}"`,`<em>${eur(+x[c.cost]||0)}</em>`)});
+ const konten=data.accounts.filter(a=>sucheTreffer(sucheFalten([a.name,a.bank,a.owner,a.type].join(' '))+' '+[a.iban,a.depotNumber].join(' ').replace(/\s/g,'').toLowerCase(),ws)).map(a=>zeile(a.type==='Depot'?'depot':'bank',esc(a.name),esc([a.bank,a.owner,a.type].filter(Boolean).join(' · ')),`data-such-konto="${esc(a.id)}"`));
+ const seiten=Object.entries(TITLES).filter(([v,t])=>v!=='suche'&&v!=='kinder-kapital'&&sucheTreffer(sucheFalten(t),ws)).map(([v,t])=>zeile(ICON_OF[v]||'list',esc(t),'Bereich öffnen',`data-such-view="${v}"`));
  const teile=gruppe('Bereiche',seiten)+gruppe('Versicherungen',rec('ins'))+gruppe('Verträge',rec('con'))+gruppe('Konten und Depots',konten)
   +gruppe(zahl(tx.length,'Buchung','Buchungen'),tx.slice(0,20).map(t=>zeile('hh',esc(t.payerName||t.bookingText||'Buchung'),dateDisplay(t.bookingDate)+' · '+esc(t.category||''),`data-such-tx="${esc(t.id)}"`,`<em class="${t.amount<0?'down':'up'}">${eur(t.amount)}</em>`)))
   +(tx.length>1?`<button type="button" class="p such-alle" data-such-alle>${tx.length>20?'Alle '+zahl(tx.length,'Buchung','Buchungen'):'Diese Buchungen'} mit Summe anzeigen</button>`:'');
