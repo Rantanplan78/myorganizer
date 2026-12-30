@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 136</title>
+<title>MyOrganizer – Version 137</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1596,6 +1596,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[137,["Wertentwicklung: Die zweite Linie heißt jetzt „Stand nur durch Zinsen und Kurse“","Am Diagramm steht, was es bedeutet, wenn der Gesamtstand darunter liegt"]],
 [136,["Bei den Kontoständen ist der Kasten „Abgleich Kontostände und Haushaltsbuch“ weg","Abweichungen erklärt weiter der „Vergleich mit dem Haushaltsbuch“ in Finanzen"]],
 [135,["Wertentwicklung: Der falsche Hinweis „Auszug fehlt“ in jedem Jahr ist weg","Bei den Kindern rechnet sie mit dem zustehenden Kapital, wenn es eingetragen ist","Die Erklärung zur zweiten Linie steht nur noch da, wenn es die Linie gibt"]],
 [134,["Wertentwicklung: Ein Hauskauf zählt nicht mehr als Kursverlust","Jahre mit fehlenden Einnahmen oder Kontoauszügen werden nicht mehr falsch berechnet","Neu erfasste Konten zählen nicht mehr als Gewinn"]],
@@ -5957,7 +5958,7 @@ function growthSvg(tab){
  let g='';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=ys(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0"/><text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${eur0(v)}</text>`}
  const js=MOBILE?Math.ceil(tab.length/6):1;g+=tab.map((r,i)=>i%js?'':`<text x="${xs(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#64748b">${r.y}</text>`).join('');
  const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.6" points="${tab.map((r,i)=>r[k]===null?'':xs(i).toFixed(1)+','+ys(r[k]).toFixed(1)).join(' ')}"/>`+tab.map((r,i)=>r[k]===null?'':`<circle cx="${xs(i).toFixed(1)}" cy="${ys(r[k]).toFixed(1)}" r="3.6" fill="${col}"><title>${r.y}: ${eur0(r[k])}</title></circle>`).join('');
- return `<svg class="growth-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wertentwicklung mit und ohne Einnahmen und Ausgaben">${g}${line('total','var(--acc)')}${line('adjTotal','#c77700')}</svg>`;
+ return `<svg class="growth-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gesamtstand und Stand nur durch Zinsen und Kurse">${g}${line('total','var(--acc)')}${line('adjTotal','#c77700')}</svg>`;
 }
 // Version 134: Jedes Jahr rechnet genau zwischen zwei eingetragenen Ständen (rows), nie nach Kalenderjahr.
 // adj = Veränderung - Einnahmen und Ausgaben - neu erfasste Konten. Fehlen Einnahmen oder Auszüge, bleibt adj leer und why nennt den Grund.
@@ -6015,6 +6016,11 @@ function growthYears(pid,rows,years,ye){
  const n=tab.findIndex(o=>o.adj!==null);if(n>0){let v=tab[n-1].adjTotal=tab[n-1].total;for(const o of tab.slice(n)){v+=o.adj||0;o.adjTotal=v;if(o.adj!==null&&o.base>0)o.pct=o.adj/o.base*100}}
  return tab;
 }
+// Liegt der Gesamtstand unter der zweiten Linie, ist seit ihrem Beginn mehr abgeflossen als hereingekommen
+function growthSatz(pid,tab){
+ const l=tab.filter(r=>r.adjTotal!==null),u=l.filter(r=>r.total<r.adjTotal-1);if(!u.length)return '';
+ return `<p class="growth-note">Liegt der Gesamtstand unter der zweiten Linie, ist seit Ende ${l[0].y} mehr Geld abgeflossen als hereingekommen${pid==='eltern'?', zum Beispiel für Haus und Tilgung':''}.</p>`;
+}
 function financeGrowthHtml(){
  const blocks=data.profiles.map(p=>{
   let rows=[];try{rows=compute(p.id)}catch(e){}if(!rows.length)return '';
@@ -6023,11 +6029,11 @@ function financeGrowthHtml(){
   if(years.length<2)return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<p class="hint">Für die Wertentwicklung werden Kontostände aus mindestens zwei Jahren benötigt.</p></section>`;
   const tab=growthYears(p.id,rows,years,ye);
   const cls=v=>v>0.005?'pos':v<-0.005?'neg':'',cell=(v,f)=>v===null||v===undefined?'–':(f?f(v):eur0(v));
-  const tbl=`<div class="scroll"><table class="growth-table"><tr><th>Jahr</th><th>Stand Jahresende</th><th>Veränderung gesamt</th><th>Einnahmen</th><th>Ausgaben</th><th>Zuwachs ohne Einnahmen und Ausgaben</th><th>in % zum Vorjahr</th></tr>${tab.map(r=>`<tr><td>${r.y}</td><td>${eur0(r.total)}</td><td>${cell(r.delta)}${r.fresh&&r.adj!==null?`<small class="growth-note"><br>davon neu erfasste Konten ${eur0(r.fresh)}</small>`:''}</td><td>${cell(r.income)}</td><td>${cell(r.expense)}</td><td class="${r.adj===null?'':cls(r.adj)}">${r.adj===null?esc(r.why):eur0(r.adj)}</td><td class="${r.pct===null?'':cls(r.pct)}">${r.pct===null?'–':r.pct.toFixed(1).replace('.',',')+' %'}</td></tr>`).join('')}</table></div>`;
-  return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<h4>Jahresvergleich</h4>${growthSvg(tab)}<div class="growth-legend"><span><i style="background:var(--acc)"></i>Gesamtstand</span>${tab.some(r=>r.adjTotal!==null)?'<span><i style="background:#c77700"></i>Stand ohne Einnahmen und Ausgaben (Zinsen, Aktien, Dividenden)</span>':''}</div>${tbl}</section>`;
+  const tbl=`<div class="scroll"><table class="growth-table"><tr><th>Jahr</th><th>Stand Jahresende</th><th>Veränderung gesamt</th><th>Einnahmen</th><th>Ausgaben</th><th>Zuwachs durch Zinsen und Kurse</th><th>in % zum Vorjahr</th></tr>${tab.map(r=>`<tr><td>${r.y}</td><td>${eur0(r.total)}</td><td>${cell(r.delta)}${r.fresh&&r.adj!==null?`<small class="growth-note"><br>davon neu erfasste Konten ${eur0(r.fresh)}</small>`:''}</td><td>${cell(r.income)}</td><td>${cell(r.expense)}</td><td class="${r.adj===null?'':cls(r.adj)}">${r.adj===null?esc(r.why):eur0(r.adj)}</td><td class="${r.pct===null?'':cls(r.pct)}">${r.pct===null?'–':r.pct.toFixed(1).replace('.',',')+' %'}</td></tr>`).join('')}</table></div>`;
+  return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<h4>Jahresvergleich</h4>${growthSvg(tab)}<div class="growth-legend"><span><i style="background:var(--acc)"></i>Gesamtstand</span>${tab.some(r=>r.adjTotal!==null)?'<span><i style="background:#c77700"></i>Stand nur durch Zinsen und Kurse</span>':''}</div>${growthSatz(p.id,tab)}${tbl}</section>`;
  }).join('');
  if(!blocks.replace(/\s/g,''))return '';
- return `<details class="fold growth-fold"><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kursgewinne. Grundlage sind im ersten Bereich die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), in den übrigen Bereichen das zustehende Kapital je Jahr, sonst die erfassten Einkünfte und Geschenke. Geld für einen Hauskauf, die Baufinanzierung oder die Konten der Kinder zählt wie eine Ausgabe, neu erfasste Konten zählen nicht als Zuwachs. Fehlen in einem Jahr Einnahmen oder Kontoauszüge, wird es nicht berechnet, und in der Tabelle steht der Grund.</p></details>${blocks}</div></details>`;
+ return `<details class="fold growth-fold"><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kurse. Die zweite Linie zeigt, wie hoch der Stand allein dadurch wäre. Grundlage sind im ersten Bereich die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), in den übrigen Bereichen das zustehende Kapital je Jahr, sonst die erfassten Einkünfte und Geschenke. Geld für einen Hauskauf, die Baufinanzierung oder die Konten der Kinder zählt wie eine Ausgabe, neu erfasste Konten zählen nicht als Zuwachs. Fehlen in einem Jahr Einnahmen oder Kontoauszüge, wird es nicht berechnet, und in der Tabelle steht der Grund.</p></details>${blocks}</div></details>`;
 }
 // Version 55: Gesamtsumme und Monatsdurchschnitt stehen je Bereich (Eltern, Kinder) zusammen
 function txProfiles(){
