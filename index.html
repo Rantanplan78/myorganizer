@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 140</title>
+<title>MyOrganizer – Version 141</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -831,6 +831,8 @@ html.mobile .accrow.acc-line:not(.m-open)>:not(.m-accsum){display:none}
 html.mobile .accrow.m-open{background:var(--soft)}
 html.mobile .accrow [data-ren],html.mobile .accrow .iban,html.mobile .accrow .depot-number-input{grid-column:1/-1;order:-1}
 html.mobile .accrow .m-accsum{order:-2}
+.iban-why{grid-column:1/-1;order:-1;color:var(--neg);font-size:13px}
+.stand-fehlt{display:block;margin:6px 0 2px;padding:0;border:0;background:none;box-shadow:none;min-height:0;font-size:13.5px;line-height:1.4;text-align:left;white-space:normal;color:#8a5a00}button.stand-fehlt{padding:6px 0;text-decoration:underline;cursor:pointer}
 /* lange Erklärungen am Handy eingekürzt */
 html.mobile .m-clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 html.mobile .m-more{display:inline-block;min-height:0;margin:2px 0 6px;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--acc);font-size:13px;font-weight:650}
@@ -1596,6 +1598,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[141,["Rückfrage bei auffälligen Eingaben, zum Beispiel bei einer Null zu viel","Finanzen zeigt, wenn im neuesten Monat noch Kontostände fehlen","Eine falsche IBAN wird erklärt statt nur rot umrandet"]],
 [140,["Das Programm startet deutlich schneller, auch bei vielen Buchungen","Haushaltsbuch, Suche und Finanzen öffnen schneller","Fehler behoben: Hinweise auf Preisänderungen und Vorschläge waren manchmal veraltet"]],
 [139,["Wertentwicklung: „Woher kommt der Abstand?“ zeigt für jedes Jahr die Gründe","Geld an oder von Depotbanken zählt als Umbuchung, nicht als Ausgabe oder Einnahme","Neu erfasste Konten werden zuverlässiger erkannt"]],
 [138,["Wertentwicklung: Die zweite Linie zeigt den Stand durch Einkünfte, ohne Zinsen und Aktien","Der Abstand der beiden Linien ist euer Gewinn oder Verlust durch Zinsen und Kurse","Gebuchte Zinsen und Dividenden zählen als Zuwachs, nicht als Einnahme"]],
@@ -1732,7 +1735,7 @@ const curM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 async function unlockPast(t){if(!await ask('Der Monat '+label(t.dataset.k)+' liegt in der Vergangenheit.\n\nBetrag wirklich ändern?','Ändern')||!t.isConnected)return false;unlockedPast.add(t.dataset.k+'|'+t.dataset.a);t.readOnly=false;t.removeAttribute('data-past');t.removeAttribute('title');t.focus();if(t.select)t.select();return true}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-past]'))unlockPast(t)});
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-past]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||['Enter','Backspace','Delete'].includes(e.key))){e.preventDefault();unlockPast(t)}});
-function parse(s){s=String(s).trim().replace(/[\s€]/g,'');if(s==='')return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n}
+function parse(s){s=String(s).trim().replace(/[\s€]/g,'').replace(/^[−–]/,'-');if(s==='')return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n}
 
 let writing=false,dirty=false,lastTryText='',lastWriteError='',mobWriting=false,localSaved=true;
 const SLIM_DROP=new Set(['duplicateKey']);
@@ -2006,7 +2009,7 @@ function render(){
     const r=rows[rows.length-1];
     const cls=v=>v>=0?'up':'down';
     let html='<div class="box"><div class="l">Gesamtstand '+standLabel(r.k)+'</div><div class="v">'+eur(r.total)+'</div>'+
-      (r.diff!==null?'<div class="s '+cls(r.diff)+'">'+eurS(r.diff)+' zum Vormonat</div>':'<div class="s">&nbsp;</div>')+'</div>';
+      (r.diff!==null?'<div class="s '+cls(r.diff)+'">'+eurS(r.diff)+' zum Vormonat</div>':'<div class="s">&nbsp;</div>')+standFehltHtml(prof,rows,false)+'</div>';
     const first=yearBase(rows);
     if(first)html+='<div class="box"><div class="l">'+sinceText(first,r).replace(/^./,c=>c.toUpperCase())+'</div><div class="v '+cls(r.total-first.total)+'">'+eurS(r.total-first.total)+'</div><div class="s">'+(yearBaseFull(first,r)?'gegenüber '+standLabel(first.k):'Stand '+standLabel(yearStart(standYear(r.k)))+' fehlt')+'</div></div>';
     const kf=prof!=='eltern'&&data.kidsFinance&&data.kidsFinance[prof];
@@ -2197,6 +2200,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-sald
 $('#bAddMonth').onclick=async()=>{
   const k=monthKey($('#newMonth').value||'');if(!k){alert('Bitte den Monat als MM.JJJJ eingeben, z. B. 12.2026.');return}
   if(!profAccs(prof).length){alert('Bitte zuerst in den Stammdaten mindestens ein Konto für diesen Bereich anlegen.');return}
+  {const f=monatFrage(k,profMonths(prof));if(f&&!await uiAsk(f,'Trotzdem anlegen','Korrigieren')){$('#newMonth').focus();$('#newMonth').select();return}}
   if(!st().standAt&&!await standAsk())return;
   if(!data.entries[k])data.entries[k]={};
   const pm=(data.pmonths=data.pmonths||{});(pm[prof]=pm[prof]||[]);if(!pm[prof].includes(k))pm[prof].push(k);
@@ -2229,6 +2233,76 @@ document.addEventListener('click',async e=>{
   if(t.dataset.rm){deleteAccount(t.dataset.rm);return}
 });
 
+// Version 141: Fehlende Stände im neuesten Monat. Gezählt werden nur aktive Konten, für die es schon einmal einen Stand gab.
+function standFehlt(pid,rows){
+ const r=rows.at(-1);if(!r)return null;const ohne=[];let n=0;
+ for(const a of profAccs(pid)){const c=r.vals[a.id];if(c.closed)continue;if(!c.carry){n++;continue}
+  const k=rows.filter(q=>!q.vals[a.id].carry&&!q.vals[a.id].closed).at(-1);if(k&&c.v){n++;ohne.push({a,k:k.k})}}
+ return ohne.length?{k:r.k,n,da:n-ohne.length,ohne}:null;
+}
+function standFehltHtml(pid,rows,link){
+ const f=standFehlt(pid,rows);if(!f)return '';
+ const t=f.da?f.da+' von '+f.n+' Ständen eingetragen':'Für '+label(f.k)+' ist noch kein Stand eingetragen';
+ if(link)return `<button type="button" class="stand-fehlt" data-v="staende@${esc(pid)}">${t}</button>`;
+ return `<div class="stand-fehlt">${t}. ${f.da?'Es '+(f.ohne.length===1?'fehlt ':'fehlen ')+f.ohne.map(x=>esc(kontoTitel(x.a))).join(', ')+'. ':''}Bis dahin gilt der letzte bekannte Stand.</div>`;
+}
+// Version 141: Rückfrage nur bei auffälligen Eingaben. Die Prüfung läuft vor allen anderen change-Handlern und hält die Eingabe an, bis sie bestätigt ist.
+const istBetrag=s=>{s=String(s).trim().replace(/[\s\u00a0€]/g,'').replace(/(,-+|,–|EUR)$/i,'');return s===''||/^[-−–+]?(\d+|\d{1,3}(\.\d{3})+)(,\d*)?$/.test(s)||/^[-−–+]?\d+\.\d{1,2}$/.test(s)};
+function ibanFehler(v){
+ v=String(v||'').replace(/\s/g,'').toUpperCase();if(!v||ibanOk(v))return '';
+ if(/^DE/.test(v)&&v.length!==22)return 'Eine deutsche IBAN hat 22 Zeichen, hier sind es '+v.length+'.';
+ return /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)?'Diese IBAN gibt es nicht. Vermutlich ist eine Ziffer falsch oder vertauscht.':'Das ist keine vollständige IBAN.';
+}
+function monatFrage(k,months){
+ if(idx(k)>idx(curM())+1)return label(k)+' liegt in der Zukunft. Stimmt der Monat?';
+ if(months.length&&idx(k)<idx(months[0])-24)return label(k)+' liegt lange vor deinem ersten Monat ('+label(months[0])+'). Stimmt der Monat?';
+ return '';
+}
+// Auffällig ist ein Stand weit außerhalb der letzten zwölf Stände (Null zu viel oder zu wenig, Minus) oder ein Zahlendreher gegenüber dem Saldo der Buchungen
+function standFrage(k,id,v){
+ const a=data.accounts.find(x=>x.id===id);if(!a||v===null||v===0)return '';
+ const wert=q=>{const w=(data.entries[q]||{})[id];return w===undefined||w===null?null:+w},alt=Object.keys(data.entries).filter(q=>q<k&&wert(q)!==null).sort().slice(-12).map(wert);
+ const name=kontoTitel(a),frage=(was,b)=>name+'\n\n'+was+': '+eur0(b)+'\nDeine Eingabe: '+eur0(v)+'\n\nStimmt das?';
+ const saldo=standSaldo(k,a);if(saldo!==null){if(Math.abs(saldo-v)<=1)return '';const z=n=>[...String(Math.abs(Math.round(n)))].sort().join('');if(z(saldo)===z(v))return frage('Laut Buchungen',saldo)}
+ if(!alt.length)return '';const l=alt.at(-1),abs=alt.filter(Boolean).map(Math.abs);if(!abs.length||Math.abs(v-l)<1000)return '';
+ const zehn=(x,y)=>Math.abs(x*10-y)<=Math.abs(y)*.1; // eine Stelle zu viel oder zu wenig
+ if(zehn(v,l)||zehn(l,v)||Math.abs(v)>=3*Math.max(...abs)||Math.abs(v)*5<=Math.min(...abs)||v<0&&alt.every(x=>x>=0))return frage('Zuletzt',l);
+ return '';
+}
+// Schlussstand laut Buchungen, passend zum Zeitpunkt der Stände. null, wenn er nicht eindeutig ist
+function standSaldo(k,a){
+ const i=hhNormIban(a.iban);if(!i||a.type==='Depot'||data.accounts.some(x=>x!==a&&hhNormIban(x.iban)===i))return null;const m=standAtStart()?keyOf(idx(k)-1):k;
+ const l=householdData().transactions.filter(t=>String(t.bookingDate||'').slice(0,7)===m&&(!t.currency||/^(EUR|€)$/i.test(String(t.currency).trim()))&&hhNormIban(t.accountIban)===i),c=l.length?closingBalance(l):null;return c?c.value:null;
+}
+// Liefert {text, ja}. Ohne „ja“ lässt sich die Eingabe nicht übernehmen.
+function eingabeFrage(t){
+ const d=t.dataset,v=t.value;
+ if(t.inputMode==='decimal'&&!d.hhf&&!istBetrag(v))return {text:'„'+v.trim()+'“ ist kein '+(t.id==='lnRate'?'Zinssatz':'Betrag')+'. Bitte nur Ziffern eingeben, zum Beispiel '+(t.id==='lnRate'?'3,5':'1.234,50')+'.'};
+ if(d.kidIncome!==undefined&&d.kidInfield==='date'&&v.trim()&&!parseDateInput(v))return {text:'„'+v.trim()+'“ ist kein Datum. Bitte als TT.MM.JJJJ eingeben.'};
+ if(d.k&&d.a){const n=parse(v),f=standFrage(d.k,d.a,n===null?null:Math.round(n));return f&&{text:f,ja:'Stimmt'}}
+ if(d.iban){
+  const f=ibanFehler(v);if(f)return {text:f+'\n\nMit einer falschen IBAN lassen sich Buchungen diesem Konto nicht zuordnen.',ja:'Trotzdem speichern'};
+  const i=hhNormIban(v),b=i&&data.accounts.find(a=>a.id!==d.iban&&a.type!=='Depot'&&hhNormIban(a.iban)===i);return b&&{text:'Diese IBAN steht schon bei „'+kontoTitel(b)+'“. Ist sie hier richtig?',ja:'Trotzdem speichern'};
+ }
+ if(d.loanParam==='rate'&&+v>15)return {text:'Sollzins '+String(v).replace('.',',')+' % pro Jahr. Ist das Komma an der richtigen Stelle?',ja:'Stimmt'};
+ if(d.loanParam==='payment'){const l=loanData(),c=calculateLoanSchedule(l).currentBalance,z=c*(+l.rate||0)/1200;if(c>0&&(parse(v)||0)<=z)return {text:'Diese Rate deckt nicht einmal die Zinsen im Monat ('+eur(z)+'). Stimmt sie?',ja:'Stimmt'}}
+ return null;
+}
+let eingabeOk=null;
+addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input')&&!t.eingabeWartet)t.eingabeAlt=t.value},true);
+addEventListener('change',e=>{
+ const t=e.target;if(!t.matches||!t.matches('input'))return;if(eingabeOk===t){t.eingabeAlt=t.value;return}
+ const f=eingabeFrage(t);if(!f){setTimeout(()=>{t.eingabeAlt=t.value});return}
+ e.stopImmediatePropagation();if(t.eingabeWartet)return;t.eingabeWartet=true;const neu=t.value,alt=t.eingabeAlt??t.defaultValue;
+ (async()=>{
+  const ja=f.ja?await uiAsk(f.text,f.ja,'Korrigieren'):(await alert(f.text),false);t.eingabeWartet=false;
+  // Während der Frage kann die Ansicht neu gezeichnet worden sein
+  const d=t.dataset,sel=d.k?`input[data-k="${d.k}"][data-a="${d.a}"]`:d.iban?`input[data-iban="${CSS.escape(d.iban)}"]`:'',z=t.isConnected||!sel?t:document.querySelector(sel)||t;
+  if(ja){z.value=neu;eingabeOk=z;try{z.dispatchEvent(new Event('change',{bubbles:true}))}finally{eingabeOk=null}}
+  else{z.value=alt;z.focus();if(z.select)z.select()}
+ })();
+},true);
+
 // Einstellungen, Bemerkungen, Reihenfolge
 const st=()=>data.settings||(data.settings={});
 const nt=g=>{const n=data.notes||(data.notes={});g=g||prof;return n[g]||(n[g]={})};
@@ -2259,7 +2333,7 @@ function accHead(isDepot){return '<div class="acc-line acc-head"><span></span><s
 const accOpen=new Set();
 function accRow(a){
   const isDepot=a.type==='Depot';
-  const ident=isDepot?'<input class="depot-number-input" data-depot-number="'+a.id+'" value="'+esc(a.depotNumber||'')+'" placeholder="Depotnummer" aria-label="Depotnummer">':'<input class="iban" data-iban="'+a.id+'" value="'+esc(a.iban?fmtIban(a.iban):'')+'" placeholder="IBAN" aria-label="IBAN"'+(a.iban&&!ibanOk(a.iban)?' title="IBAN bitte prüfen" style="border-color:var(--neg)"':'')+'>';
+  const ident=isDepot?'<input class="depot-number-input" data-depot-number="'+a.id+'" value="'+esc(a.depotNumber||'')+'" placeholder="Depotnummer" aria-label="Depotnummer">':'<input class="iban" data-iban="'+a.id+'" value="'+esc(a.iban?fmtIban(a.iban):'')+'" placeholder="IBAN" aria-label="IBAN"'+(a.iban&&!ibanOk(a.iban)?' title="'+esc(ibanFehler(a.iban))+'" style="border-color:var(--neg)"':'')+'>'+(MOBILE&&!window.__MO_DEMO&&a.iban&&!ibanOk(a.iban)?'<small class="iban-why">'+esc(ibanFehler(a.iban))+'</small>':'');
   return '<div class="accrow acc-line'+(accOpen.has(a.id)?' m-open':'')+'" data-row="'+a.id+'">'+(MOBILE?'<button type="button" class="m-accsum" data-m-acc="'+a.id+'" aria-expanded="'+accOpen.has(a.id)+'"><span><b>'+esc(a.name||'Ohne Namen')+'</b><small>'+esc([a.bank,a.owner,a.type].filter(Boolean).join(' · '))+(a.closed?' · inaktiv ab '+monthText(a.closed):'')+'</small></span></button>':'')+'<span class="drag" draggable="true" data-drag="'+a.id+'" title="Zum Verschieben ziehen" aria-label="Verschieben">⠿</span><input data-bank="'+a.id+'" value="'+esc(a.bank||'')+'" placeholder="Bank" aria-label="Bank"><input data-owner="'+a.id+'" value="'+esc(a.owner||'')+'" placeholder="Inhaber" aria-label="Inhaber"><input data-ren="'+a.id+'" value="'+esc(a.name)+'" aria-label="Name"><select data-typ="'+a.id+'" aria-label="Art">'+typeOpts(a.type)+'</select><select data-agrp="'+a.id+'" aria-label="Bereich">'+pOpts(a.group||'eltern')+'</select>'+ident+'<input placeholder="'+(MOBILE?'Inaktiv ab …':'MM.JJJJ')+'" data-closed="'+a.id+'" value="'+monthText(a.closed)+'" aria-label="Inaktiv ab"><button data-rm="'+a.id+'" aria-label="'+esc(a.name)+' löschen">Löschen</button></div>';
 }
 // Löschen mit Mehrfach-Abfrage
@@ -6211,7 +6285,7 @@ function financeAccountOverviewHtml(){
  const groups=data.profiles.map(p=>{
   const rows=compute(p.id),last=rows.at(-1),firstYear=yearBase(rows);
   const total=last?Number(last.total)||0:null,delta=firstYear?last.total-firstYear.total:null;
-  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(standLabel(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · ${esc(sinceText(firstYear,last))} <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${p.id==='eltern'?financeDiffHtml(rows):''}${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
+  return `<section class="fin-sum" data-fin-sum="${esc(p.id)}"><h3>${esc(p.name)}</h3><strong>${total===null?'–':eur(total)}</strong><small>${last?'Gesamtsumme '+esc(standLabel(last.k)):'Noch kein Stand erfasst'}${delta===null?'':` · ${esc(sinceText(firstYear,last))} <b class="${delta>=0?'up':'down'}">${eurS(delta)}</b>`}</small>${standFehltHtml(p.id,rows,true)}${p.id==='eltern'?financeDiffHtml(rows):''}${financeAverageHtml(p.id)}<div class="fin-links"><button type="button" data-v="staende@${esc(p.id)}">Kontostände</button></div></section>`;
  }).join('');
  const known=new Set(data.profiles.map(p=>p.id)),extra=accounts.filter(a=>!known.has(a.group||'eltern')).length;
  return `${standBoxHtml()}<div class="fin-sums">${groups}</div>${extra?`<p class="hint">${extra} Konto/Konten ohne Bereich sind nicht enthalten. Ordne sie unter Stammdaten → Konten zu.</p>`:''}`;
