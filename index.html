@@ -960,7 +960,7 @@ details.fold>summary::after{content:'';width:8px;height:8px;border:solid current
 details.fold[open]>summary::after{transform:rotate(-135deg)}
 details.fold>:nth-child(2){margin-top:12px}
 main>[data-view=set-backup]>details.fold>.sec:first-of-type{margin-top:12px}
-.growth-fold{margin:14px 0 18px!important}
+.growth-why>summary{cursor:pointer}.growth-why{margin:6px 0 14px}.growth-fold{margin:14px 0 18px!important}
 .sort-btn{margin:0 0 10px;color:var(--acc);font-weight:600}
 .master-row.cat>[data-delta],.master-row.cat>[data-cat-del],.master-row.tp>button{display:none!important}
 .edit-on .master-row.cat>[data-delta],.edit-on .master-row.cat>[data-cat-del],.edit-on .master-row.tp>button{display:inline-block!important}
@@ -1023,7 +1023,7 @@ html.mobile .sec:not(.edit-on) .master-row.cat{grid-template-columns:minmax(0,1f
 .fin-sum small{display:block;margin-top:3px;color:#46565e;font-size:13px}
 :is(.fin-diff,.growth-why){margin-top:10px}:is(.fin-diff,.growth-why)>summary{cursor:pointer;color:var(--acc);font-size:13.5px;font-weight:600;padding:6px 0}
 :is(.fin-diff,.growth-why) .fd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;font:inherit;color:inherit;white-space:normal}
-:is(.fin-diff,.growth-why) .fd span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}:is(.fin-diff,.growth-why) .fd b{font-size:15px;white-space:nowrap}:is(.fin-diff,.growth-why) .fd span small{margin-top:1px;font-size:12px;font-weight:400}
+:is(.fin-diff,.growth-why) .fd span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}:is(.fin-diff,.growth-why) .fd b{font-size:15px;white-space:nowrap}:is(.fin-diff,.growth-why) .fd span small{display:block;margin-top:1px;font-size:12px;font-weight:400}
 :is(.fin-diff,.growth-why) button.fd,:is(.fin-diff,.growth-why) summary.fd{cursor:pointer}:is(.fin-diff,.growth-why) button.fd b::after{content:'›';margin-left:6px;color:var(--acc)}:is(.fin-diff,.growth-why) .sum span,:is(.fin-diff,.growth-why) .zw span{font-weight:600;color:inherit}
 :is(.fin-rest,.growth-y)>summary.fd{list-style:none}:is(.fin-rest,.growth-y)>summary::-webkit-details-marker{display:none}:is(.fin-rest,.growth-y)>summary b::after{content:'▾';margin-left:4px;color:var(--acc)}:is(.fin-rest,.growth-y)[open]>summary b::after{content:'▴'}:is(.fin-rest,.growth-y)>.fd:not(summary),:is(.fin-rest,.growth-y)>p{padding-left:14px}:is(.fin-diff,.growth-why) .fin-alt{font-style:normal;font-weight:600;color:var(--neg)}
 .fin-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fin-links button{color:var(--acc);font-weight:600}
@@ -6050,7 +6050,7 @@ function growthWhyHtml(tab){
  return `<details class="growth-why"${growthWhyOpen?' open':''}><summary>Woher kommt der Abstand?</summary><p class="hint">Er summiert sich über die Jahre. Am meisten trägt ${top.y} bei.</p>${l.map(r=>`<details class="growth-y" data-y="${r.y}"${growthJahre.has(r.y)?' open':''}><summary class="fd"><span>${r.y}</span><b>${eurS(r.adj)}</b></summary>`
   +row(r,'dep','Depots','Veränderung der Stände, erkannte Ein- und Auszahlungen abgezogen')
   +row(r,'zins','Gebuchte Zinsen und Dividenden','am Buchungstext erkannt')
-  +row(r,'offen','Umbuchungen ohne Gegenbuchung','als intern gebucht, das andere Konto ist nicht bekannt. Ist es ein Depot, gleicht es sich mit „Depots“ aus. Sonst gehört eine andere Kategorie dazu.')
+  +row(r,'offen','Umbuchungen ohne Gegenbuchung','als intern gebucht, anderes Konto nicht bekannt. Bei einem Depot gleicht es sich mit „Depots“ aus, sonst passt die Kategorie nicht.')
   +row(r,'rest','Stände passen nicht zu Buchungen','Buchungen fehlen, sind doppelt, oder ein Kontostand ist ungenau')+'</details>').join('')}</details>`;
 }
 function financeGrowthHtml(){
