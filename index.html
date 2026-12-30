@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 131</title>
+<title>MyOrganizer – Version 132</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1521,13 +1521,13 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 
 <div data-view="vers" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Versicherungen</h2><button class="p" id="bAddInsurance">+ Versicherung hinzufügen</button></div>
-<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
+<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Gibt es dort noch keine, erscheint das letzte Jahr mit Buchungen. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
 <div id="insuranceInfo"></div><div id="insuranceSuggest"></div><div class="record-layout"><div id="insuranceList" class="record-list"></div><div id="insuranceEditor" class="record-side" hidden></div></div></div>
 </div>
 
 <div data-view="vertr" hidden>
 <div class="sec"><div class="top"><h2 class="vh">Verträge</h2><button class="p" id="bAddContract">+ Vertrag hinzufügen</button></div>
-<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
+<details class="help"><summary>Erklärung</summary><p class="hint">Tippe auf einen Eintrag, um seine Details darunter zu öffnen. Das Belegsymbol zeigt die Buchungen des laufenden Jahres im Haushaltsbuch. Gibt es dort noch keine, erscheint das letzte Jahr mit Buchungen. Das Kündigungsdatum wird aus Vertragsende und Kündigungsfrist berechnet und kann manuell angepasst werden. Trage bei „Verlängert sich um“ zum Beispiel 12 ein, dann rechnet MyOrganizer nach jeder Verlängerung die nächste Frist aus.</p></details>
 <div id="contractInfo"></div><div id="contractSuggest"></div><div class="record-layout"><div id="contractList" class="record-list"></div><div id="contractEditor" class="record-side" hidden></div></div></div>
 </div>
 
@@ -1607,6 +1607,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[132,["Verträge und Versicherungen: Buchungssymbol zeigt das letzte Jahr mit Buchungen","Das gilt nur, solange es im laufenden Jahr noch keine gibt"]],
 [131,["Depots: Das Berichtigen und Mitzählen von Zahlungen ist wieder weg","„Depots“ zeigt nur noch, wie sich deine eingetragenen Depotstände verändert haben"]],
 [130,["Depots: Geschätzte Beträge vom Tagesgeld zählen nur noch mit, wenn du sie bestätigst","Bei jedem Depot steht jetzt die Bank dabei"]],
 [129,["Depots: Ein- und Auszahlungen kannst du jetzt selbst berichtigen oder eintragen","Verkäufe mit Steuer oder Gebühr im Text zählen nicht mehr als Verlust","Einzahlungen über ein Verrechnungskonto werden nicht mehr doppelt abgezogen"]],
@@ -2834,7 +2835,7 @@ function attachmentListHtml(x,c,editor=false){
 }
 function recordInfoHtml(x,c){const title=x.name||x[c.main]||'Neuer Eintrag',provider=x[c.main]||'',date=effectiveNoticeDate(x),cost=(+x[c.cost]||0),freq=x.frequency||c.defFreq;return `<span class="record-name">${esc(title)}</span><span class="record-meta"><span>${esc([provider!==title?provider:'',x.type||c.defType].filter(Boolean).join(' · '))}</span><span>${eur(cost)} · ${esc(freq)}</span><span>Kündigung: ${date?esc(dateDisplay(date)):'nicht festgelegt'}</span>${noticeBadge(x)}</span>`}
 function recordUrlHtml(x){const url=safeUrl(x.url);return url?`<div class="record-url"><a class="record-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Internet Link öffnen ↗</a></div>`:''}
-function recordIconsHtml(x,c,open){const y=new Date().getFullYear(),n=esc(x.name||x[c.main]||'Eintrag');return `<button type="button" class="rec-icon" data-rec-book="${c.p}" data-id="${esc(x.id)}" title="Buchungen ${y} im Haushaltsbuch zeigen" aria-label="${n}: Buchungen ${y} im Haushaltsbuch zeigen">${ico('hh')}</button><button type="button" class="rec-icon rec-fold" data-rec-toggle="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}" title="${open?'Details schließen':'Details öffnen'}" aria-label="${n}: ${open?'Details schließen':'Details öffnen'}">${ico(open?'up':'down')}</button>`}
+function recordIconsHtml(x,c,open){const n=esc(x.name||x[c.main]||'Eintrag');return `<button type="button" class="rec-icon" data-rec-book="${c.p}" data-id="${esc(x.id)}" title="Buchungen im Haushaltsbuch zeigen" aria-label="${n}: Buchungen im Haushaltsbuch zeigen">${ico('hh')}</button><button type="button" class="rec-icon rec-fold" data-rec-toggle="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}" title="${open?'Details schließen':'Details öffnen'}" aria-label="${n}: ${open?'Details schließen':'Details öffnen'}">${ico(open?'up':'down')}</button>`}
 function recordListHtml(list,c,selected){if(!list||!list.length)return '<p class="hint">Noch keine Einträge vorhanden.</p>';return list.map(x=>{const open=selected===x.id;return `<div class="record-card${noticeAlertClass(x)}${open?' open':''}" data-rec-card="${esc(x.id)}"><div class="record-row"><button class="record-select" data-record-select="${c.p}" data-id="${esc(x.id)}" aria-expanded="${open}">${recordInfoHtml(x,c)}</button><div class="rec-icons">${recordIconsHtml(x,c,open)}</div></div><div class="record-price">${priceBoxHtml(x,c)}</div><div class="record-links">${recordUrlHtml(x)}</div></div>`}).join('')}
 function recordEditorHtml(x,c){
  if(!x)return '';
@@ -5119,8 +5120,8 @@ function recordBookings(kind,x){
  return {own,provider,shared:andere.length>0};
 }
 function hhJumpFromRecord(kind,id){
- const x=recUi(kind).arr.find(z=>z.id===id);if(!x)return;const found=recordBookings(kind,x),year=String(new Date().getFullYear());
- hhJumpReset();hhRecIds=new Set(found.own.map(t=>t.id));hhF.rec=kind+'|'+id+'|false';hhJump={rec:{kind,id,found,all:false,name:x.name||x[recUi(kind).cfg.main]||'Eintrag'}};
+ const x=recUi(kind).arr.find(z=>z.id===id);if(!x)return;const found=recordBookings(kind,x),now=String(new Date().getFullYear()),jahre=found.own.map(t=>hhYear(t)).filter(y=>y&&y<=now),year=jahre.length?jahre.reduce((a,y)=>y>a?y:a):now; // Version 132: ohne Buchung im laufenden Jahr das letzte Jahr mit Buchungen
+ hhJumpReset();hhRecIds=new Set(found.own.map(t=>t.id));hhF.rec=kind+'|'+id+'|false';hhJump={rec:{kind,id,found,all:false,leer:year<now?now:'',name:x.name||x[recUi(kind).cfg.main]||'Eintrag'}};
  hhBookPeriodTouched=true;setHouseholdMainPanel('bookings',true);showView('haushalt');
  const by=$('#hhBookYear'),bm=$('#hhBookMonth');bm.value='';by.value=year;
  if(by.value!==year){by.value='';hhF.from=year+'-01-01';hhF.to=year+'-12-31'}
@@ -5129,7 +5130,7 @@ function hhJumpFromRecord(kind,id){
 function hhRecordJumpBar(b){
  const j=hhJump.rec,l=j.all?j.found.provider:j.found.own,y=hhF.from?hhF.from.slice(0,4):$('#hhBookYear').value,m=$('#hhBookMonth').value,sel=l.filter(t=>(!y||t.bookingDate.startsWith(y))&&(!m||t.bookingDate.slice(5,7)===m)),was=j.kind==='ins'?'Versicherung':'Vertrag';
  const last=l.reduce((a,t)=>t.bookingDate>a?t.bookingDate:a,'');
- $('#hhJumpText').textContent=`${was} „${j.name}“ · ${y||'alle Jahre'}: `+(sel.length?`${eur(sel.reduce((a,t)=>a+(+t.amount||0),0))} aus ${sel.length} Buchung${sel.length===1?'':'en'}`:last?`keine Buchung. Die letzte war am ${dateDisplay(last)}.`:'keine Buchung gefunden. Prüfe, ob der Anbieter so geschrieben ist wie im Kontoauszug.')+(j.found.shared&&!j.all?' Bei diesem Anbieter gibt es mehrere Einträge, die Buchungen sind nach Nummer oder Betrag zugeordnet.':'');
+ $('#hhJumpText').textContent=`${was} „${j.name}“ · ${y||'alle Jahre'}: `+(sel.length?`${eur(sel.reduce((a,t)=>a+(+t.amount||0),0))} aus ${sel.length} Buchung${sel.length===1?'':'en'}`+(j.leer&&y&&y<j.leer&&!l.some(t=>t.bookingDate.startsWith(j.leer))?`. ${j.leer} noch keine Buchung.`:''):last?`keine Buchung. Die letzte war am ${dateDisplay(last)}.`:'keine Buchung gefunden. Prüfe, ob der Anbieter so geschrieben ist wie im Kontoauszug.')+(j.found.shared&&!j.all?' Bei diesem Anbieter gibt es mehrere Einträge, die Buchungen sind nach Nummer oder Betrag zugeordnet.':'');
  const a=$('#bHhRecAll');a.hidden=!j.found.shared;a.textContent=j.all?'Nur diese'+(j.kind==='ins'?' Versicherung':'n Vertrag'):'Alle Buchungen des Anbieters';
  $('#bHhBackAnalysis').textContent=j.kind==='ins'?'← Zurück zur Versicherung':'← Zurück zum Vertrag';b.hidden=false;
 }
