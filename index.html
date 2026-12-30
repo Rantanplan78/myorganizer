@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 138</title>
+<title>MyOrganizer – Version 139</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1021,11 +1021,11 @@ html.mobile .sec:not(.edit-on) .master-row.cat{grid-template-columns:minmax(0,1f
 .fin-sum{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shade)}
 .fin-sum h3{margin:0 0 6px;font-size:15px}.fin-sum strong{display:block;font-size:27px;letter-spacing:-.02em;line-height:1.2}
 .fin-sum small{display:block;margin-top:3px;color:#46565e;font-size:13px}
-.fin-diff{margin-top:10px}.fin-diff>summary{cursor:pointer;color:var(--acc);font-size:13.5px;font-weight:600;padding:6px 0}
-.fin-diff .fd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;font:inherit;color:inherit;white-space:normal}
-.fin-diff .fd span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}.fin-diff .fd b{font-size:15px;white-space:nowrap}.fin-diff .fd span small{margin-top:1px;font-size:12px;font-weight:400}
-.fin-diff button.fd,.fin-diff summary.fd{cursor:pointer}.fin-diff button.fd b::after{content:'›';margin-left:6px;color:var(--acc)}.fin-diff .sum span,.fin-diff .zw span{font-weight:600;color:inherit}
-.fin-rest>summary.fd{list-style:none}.fin-rest>summary::-webkit-details-marker{display:none}.fin-rest>summary b::after{content:'▾';margin-left:4px;color:var(--acc)}.fin-rest[open]>summary b::after{content:'▴'}.fin-rest>.fd:not(summary),.fin-rest>p{padding-left:14px}.fin-diff .fin-alt{font-style:normal;font-weight:600;color:var(--neg)}
+:is(.fin-diff,.growth-why){margin-top:10px}:is(.fin-diff,.growth-why)>summary{cursor:pointer;color:var(--acc);font-size:13.5px;font-weight:600;padding:6px 0}
+:is(.fin-diff,.growth-why) .fd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;font:inherit;color:inherit;white-space:normal}
+:is(.fin-diff,.growth-why) .fd span{min-width:0;font-size:14px;color:#46565e;overflow-wrap:anywhere}:is(.fin-diff,.growth-why) .fd b{font-size:15px;white-space:nowrap}:is(.fin-diff,.growth-why) .fd span small{margin-top:1px;font-size:12px;font-weight:400}
+:is(.fin-diff,.growth-why) button.fd,:is(.fin-diff,.growth-why) summary.fd{cursor:pointer}:is(.fin-diff,.growth-why) button.fd b::after{content:'›';margin-left:6px;color:var(--acc)}:is(.fin-diff,.growth-why) .sum span,:is(.fin-diff,.growth-why) .zw span{font-weight:600;color:inherit}
+:is(.fin-rest,.growth-y)>summary.fd{list-style:none}:is(.fin-rest,.growth-y)>summary::-webkit-details-marker{display:none}:is(.fin-rest,.growth-y)>summary b::after{content:'▾';margin-left:4px;color:var(--acc)}:is(.fin-rest,.growth-y)[open]>summary b::after{content:'▴'}:is(.fin-rest,.growth-y)>.fd:not(summary),:is(.fin-rest,.growth-y)>p{padding-left:14px}:is(.fin-diff,.growth-why) .fin-alt{font-style:normal;font-weight:600;color:var(--neg)}
 .fin-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fin-links button{color:var(--acc);font-weight:600}
 .fin-sum{display:flex;flex-direction:column}.fin-links{margin-top:auto;padding-top:14px}
 .fin-avg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.fin-avg h4{margin:0 0 4px;font-size:13.5px}
@@ -1596,6 +1596,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[139,["Wertentwicklung: „Woher kommt der Abstand?“ zeigt für jedes Jahr die Gründe","Geld an oder von Depotbanken zählt als Umbuchung, nicht als Ausgabe oder Einnahme","Neu erfasste Konten werden zuverlässiger erkannt"]],
 [138,["Wertentwicklung: Die zweite Linie zeigt den Stand durch Einkünfte, ohne Zinsen und Aktien","Der Abstand der beiden Linien ist euer Gewinn oder Verlust durch Zinsen und Kurse","Gebuchte Zinsen und Dividenden zählen als Zuwachs, nicht als Einnahme"]],
 [137,["Wertentwicklung: Die zweite Linie heißt jetzt „Stand nur durch Zinsen und Kurse“","Am Diagramm steht, was es bedeutet, wenn der Gesamtstand darunter liegt"]],
 [136,["Bei den Kontoständen ist der Kasten „Abgleich Kontostände und Haushaltsbuch“ weg","Abweichungen erklärt weiter der „Vergleich mit dem Haushaltsbuch“ in Finanzen"]],
@@ -5116,7 +5117,7 @@ document.addEventListener('click',e=>{
  const j=e.target.closest('[data-hh-jump]');if(j){hhJumpFromAnalysis(j.dataset.hhJump,j.dataset.hhKind||'expense');return}
  if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.rec){const {kind,id}=hhJump.rec;hhJumpReset();recSelect(kind,id);showView(kind==='ins'?'vers':'vertr');scrollToRecord(kind,id,true);return}
  if(e.target.closest('#bHhRecAll')&&hhJump&&hhJump.rec){const j=hhJump.rec;j.all=!j.all;hhRecIds=new Set((j.all?j.found.provider:j.found.own).map(t=>t.id));hhF.rec=j.kind+'|'+j.id+'|'+j.all;renderHhBody();return}
- if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){const fin=hhJump.fin;hhJumpReset();showView(fin?'hub-fin':'suche');if(fin){const x=document.querySelector('.fin-diff');if(x)x.scrollIntoView({block:'center',behavior:'instant'})}return}
+ if(e.target.closest('#bHhBackAnalysis')&&hhJump&&hhJump.suche){const fin=hhJump.fin;hhJumpReset();showView(fin?'hub-fin':'suche');if(fin){const x=document.querySelector(growthSprung?'.growth-why':'.fin-diff');growthSprung=false;if(x)x.scrollIntoView({block:'center',behavior:'instant'})}return}
  if(e.target.closest('#bHhBackAnalysis')){hhJumpReset();setHouseholdMainPanel('analysis',true);renderHousehold();window.scrollTo({top:0,left:0,behavior:'instant'});return}
  if(hhJump){
   if(e.target.closest('[data-hh-chip]')){hhF.from='';hhF.to='';if(!hhJump.rec&&!hhJump.suche){hhJump=null;updateHhJumpBar()}}
@@ -5968,8 +5969,10 @@ function istKapitalertrag(t){
  const l=[t.bookingText,t.purpose,t.payerName].map(normText);
  return /\b(zins(en|ertrage?)?|dividenden?|kapitalertrage?)\b/.test(normText(t.category))||l.some(x=>/^zins(en)?\b|\b(haben|guthaben)zins|\bzins(gutschrift|ertrag|zahlung)|dividende|ertragsgutschrift|ertragsaussch|\baussch(u|ue)ttung/.test(x));
 }
+// Bekannte Depotbanken: Geld dorthin oder von dort ist eine Umbuchung, auch wenn die Buchung eine andere Kategorie hat
+const DEPOTBANK=/\b(degiro|trade republi[ck]|scalable|flatex|smartbroker|justtrade|finanzen net zero)\b/;
 function growthYears(pid,rows,years,ye){
- const eltern=pid==='eltern',accs=profAccs(pid),own=new Set(accs.map(a=>a.id)),mon=t=>String(t.bookingDate||'').slice(0,7),num=t=>Number(t.amount)||0;
+ const eltern=pid==='eltern',accs=profAccs(pid),own=new Set(accs.map(a=>a.id)),mon=t=>String(t.bookingDate||'').slice(0,7),num=t=>Number(t.amount)||0,hatDepot=accs.some(a=>a.type==='Depot');
  const flows=[],byAcc=new Map(),given=[];let firstM='';
  if(eltern){
   const of=txProfiles(),by=new Map(),names=new Map(),ziel=new Map();
@@ -5978,18 +5981,22 @@ function growthYears(pid,rows,years,ye){
   for(const a of [...data.accounts].sort((x,y)=>own.has(x.id)-own.has(y.id)))for(const n of [a.iban,a.depotNumber])if(hhNormIban(n))ziel.set(hhNormIban(n),a);
   for(const t of householdData().transactions){
    const m=mon(t);if(!/^\d{4}-\d{2}$/.test(m)||t.notExecuted||of(t)!=='eltern')continue;if(!firstM||m<firstM)firstM=m;
-   const id=hhNormIban(t.accountIban)?by.get(hhNormIban(t.accountIban)):names.get(normText(t.accountName||'')),int=hhCategoryIsInternal(t.category),a=num(t);
+   const id=hhNormIban(t.accountIban)?by.get(hhNormIban(t.accountIban)):names.get(normText(t.accountName||'')),bank=hatDepot&&DEPOTBANK.test(normText(t.payerName+' '+t.purpose)),int=bank||hhCategoryIsInternal(t.category),a=num(t);
    if(id){const l=byAcc.get(id);if(l)l.push(t);else byAcc.set(id,[t])}
-   if(!int&&a>0&&istKapitalertrag(t)){flows.push({m,a,ext:false,int,ohne:!id,inc:false});continue}
-   let ext=!int;
+   if(!int&&a>0&&istKapitalertrag(t)){flows.push({t,m,a,ext:false,int,ohne:!id,inc:false,zins:true});continue}
+   let ext=!int,z=null;
    // Umbuchungen verlassen den Bereich, wenn sie an Baufinanzierung oder Kinderkonten gehen. Eigene Arten wie „Immobilienkauf“ gehen nach außen, wenn das Gegenkonto kein eigenes ist.
-   if(int){const z=[hhNormIban(t.payerIban),hhTextIban(t)].map(i=>i&&ziel.get(i)).find(x=>x&&x.id!==id);ext=z?!own.has(z.id):t.category!=='Intern'}
-   flows.push({m,a,ext,int,ohne:!id,inc:a>0&&!int&&(hhCategory(t.category)||{}).kind==='income'});
+   if(int){z=[hhNormIban(t.payerIban),hhTextIban(t)].map(i=>i&&ziel.get(i)).find(x=>x&&x.id!==id);ext=z?!own.has(z.id):!bank&&t.category!=='Intern'}
+   flows.push({t,m,a,ext,int,dep:int&&!ext&&(bank||!!z&&z.type==='Depot'),offen:int&&!ext&&!bank&&!z,ohne:!id,inc:a>0&&!int&&(hhCategory(t.category)||{}).kind==='income'});
   }
+  // Umbuchungen, deren Gegenbuchung (gleicher Betrag, höchstens 10 Tage entfernt) auch importiert ist, sind geklärt
+  const auf=new Map();for(const f of flows)if(f.int&&f.a){const k=Math.round(Math.abs(f.a)*100),l=auf.get(k);if(l)l.push(f);else auf.set(k,[f])}
+  const tag=f=>Date.parse(f.t.bookingDate)/864e5;
+  for(const l of auf.values()){const neg=l.filter(f=>f.a<0);for(const f of l)if(f.a>0){let b=null;for(const q of neg)if(!q.paar&&Math.abs(tag(q)-tag(f))<=10&&(!b||Math.abs(tag(q)-tag(f))<Math.abs(tag(b)-tag(f))))b=q;if(b){b.paar=f.paar=true;b.offen=f.offen=false}}}
  }else for(const e of kidData(pid).income||[]){const d=String(e.date||'');if(/^\d{4}/.test(d)&&!(+e.amount>0&&/zins|dividend/i.test(e.from+' '+e.note)))given.push({y:d.slice(0,4),m:/^\d{4}-\d{2}/.test(d)?d.slice(0,7):'',a:Number(e.amount)||0})}
  const sum=(l,f)=>l.reduce((s,x)=>s+f(x),0),stand=(k,id)=>{const v=(data.entries[k]||{})[id];return v===undefined||v===null?null:+v};
  const tab=years.map((y,i)=>{
-  const end=ye[y],total=Number(end.total)||0,o={y,total,delta:null,income:null,expense:null,fresh:0,adj:null,ohneZins:null,pct:null,why:''};if(!i)return {...o,why:'Startjahr'};
+  const end=ye[y],total=Number(end.total)||0,o={y,total,delta:null,income:null,expense:null,fresh:0,freshD:0,adj:null,ohneZins:null,pct:null,why:''};if(!i)return {...o,why:'Startjahr'};
   const base=ye[years[i-1]],inW=m=>standIn(m,base.k,end.k);o.delta=total-(Number(base.total)||0);o.base=Number(base.total)||0;
   if(!eltern){
    // Kinder: Was in einem Jahr dazukam, zeigt am besten das zustehende Kapital. Steht es für beide Jahre da, zählt seine Veränderung, sonst zählen die erfassten Einkünfte.
@@ -6011,11 +6018,16 @@ function growthYears(pid,rows,years,ye){
   for(const a of accs){
    const r=rows.find(r=>stand(r.k,a.id)!==null);if(!r||r.k<=base.k||r.k>end.k)continue;const v=stand(r.k,a.id),t=byAcc.get(a.id),j=rows.indexOf(r),k0=rows[j-1].k;
    if(t&&t.some(q=>mon(q)<=r.k)){o.fresh+=v-sum(t.filter(q=>standIn(mon(q),base.k,r.k)),num);continue}
-   const paid=sum(flows,f=>f.int&&!f.ext&&f.a<0&&f.m>=k0&&f.m<=r.k?-f.a:0)+sum(accs,b=>b.id!==a.id&&!byAcc.has(b.id)?Math.max(0,rows[j-1].vals[b.id].v-r.vals[b.id].v):0);
-   if(paid<Math.abs(v)*.5)o.fresh+=v;
+   // Nur was unterm Strich abfloss: Umbuchungen zwischen Konten mit Auszug heben sich auf
+   const paid=Math.max(0,sum(flows,f=>f.int&&!f.ext&&f.m>=k0&&f.m<=r.k?-f.a:0))+sum(accs,b=>b.id!==a.id&&!byAcc.has(b.id)?Math.max(0,rows[j-1].vals[b.id].v-r.vals[b.id].v):0);
+   if(paid<Math.abs(v)*.5){o.fresh+=v;if(a.type==='Depot')o.freshD+=v}
   }
   if(Math.abs(o.fresh)<1)o.fresh=0;
-  o.adj=o.delta-flow-o.fresh;return o});
+  o.adj=o.delta-flow-o.fresh;
+  // Woraus der Zuwachs besteht. Die vier Teile ergeben zusammen immer adj.
+  const dep=sum(accs,a=>a.type==='Depot'?end.vals[a.id].v-base.vals[a.id].v:0)-o.freshD+sum(l,f=>f.dep?f.a:0),zins=sum(l,f=>f.zins?f.a:0),offen=l.filter(f=>f.offen),off=sum(offen,f=>f.a);
+  o.teile={dep,zins,offen:off,rest:o.adj-dep-zins-off,ids:{zins:l.filter(f=>f.zins).map(f=>f.t.id),offen:offen.map(f=>f.t.id)}};
+  return o});
  // Ein Jahr ganz ohne Einnahmen, obwohl andere Jahre welche haben: Der Auszug des Gehaltskontos fehlt
  if(eltern&&tab.some(o=>o.hasInc))for(const o of tab)if(o.adj!==null&&!o.hasInc&&!o.why)o.why='Einnahmen fehlen in den Buchungen';
  for(const o of tab)if(o.why)o.adj=null;
@@ -6028,6 +6040,19 @@ function growthSatz(tab){
  const l=tab.filter(r=>r.ohneZins!==null);if(l.length<2)return '';const g=l.at(-1).total-l.at(-1).ohneZins;
  return `<p class="growth-note">Der Abstand der beiden Linien kommt durch Zinsen und Kurse, seit Ende ${l[0].y} zusammen ${g>0?'+':''}${eur0(g)}. Liegt der Gesamtstand darunter, ist es ein Verlust.</p>`;
 }
+let growthOpen=false,growthWhyOpen=false,growthSprung=false,growthLast={};const growthJahre=new Set();
+document.addEventListener('toggle',e=>{const t=e.target,c=t.classList;if(!c)return;if(c.contains('growth-fold'))growthOpen=t.open;else if(c.contains('growth-why'))growthWhyOpen=t.open;else if(c.contains('growth-y')){if(t.open)growthJahre.add(t.dataset.y);else growthJahre.delete(t.dataset.y)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-growth]');if(!b)return;const [y,k]=b.dataset.growth.split('|'),ids=growthLast[y]&&growthLast[y].ids[k];if(ids&&ids.length){sucheZeigen(ids,b.querySelector('span').firstChild.textContent+' '+y);growthSprung=true}});
+function growthWhyHtml(tab){
+ const l=tab.filter(r=>r.adj!==null&&r.teile);if(!l.length)return '';growthLast={};for(const r of l)growthLast[r.y]=r.teile;
+ const top=[...l].sort((a,b)=>Math.abs(b.adj)-Math.abs(a.adj))[0];
+ const row=(r,k,text,klein)=>{const v=r.teile[k],n=(r.teile.ids[k]||[]).length;if(Math.abs(v)<1&&!(k==='offen'&&n))return '';const x=`<span>${text}<small>${klein}</small></span><b>${eurS(v)}</b>`;return n?`<button type="button" class="fd" data-growth="${r.y}|${k}">${x}</button>`:`<div class="fd">${x}</div>`};
+ return `<details class="growth-why"${growthWhyOpen?' open':''}><summary>Woher kommt der Abstand?</summary><p class="hint">Er summiert sich über die Jahre. Am meisten trägt ${top.y} bei.</p>${l.map(r=>`<details class="growth-y" data-y="${r.y}"${growthJahre.has(r.y)?' open':''}><summary class="fd"><span>${r.y}</span><b>${eurS(r.adj)}</b></summary>`
+  +row(r,'dep','Depots','Veränderung der Stände, erkannte Ein- und Auszahlungen abgezogen')
+  +row(r,'zins','Gebuchte Zinsen und Dividenden','am Buchungstext erkannt')
+  +row(r,'offen','Umbuchungen ohne Gegenbuchung','als intern gebucht, das andere Konto ist nicht bekannt. Ist es ein Depot, gleicht es sich mit „Depots“ aus. Sonst gehört eine andere Kategorie dazu.')
+  +row(r,'rest','Stände passen nicht zu Buchungen','Buchungen fehlen, sind doppelt, oder ein Kontostand ist ungenau')+'</details>').join('')}</details>`;
+}
 function financeGrowthHtml(){
  const blocks=data.profiles.map(p=>{
   let rows=[];try{rows=compute(p.id)}catch(e){}if(!rows.length)return '';
@@ -6037,10 +6062,10 @@ function financeGrowthHtml(){
   const tab=growthYears(p.id,rows,years,ye);
   const cls=v=>v>0.005?'pos':v<-0.005?'neg':'',cell=(v,f)=>v===null||v===undefined?'–':(f?f(v):eur0(v));
   const tbl=`<div class="scroll"><table class="growth-table"><tr><th>Jahr</th><th>Stand Jahresende</th><th>Veränderung gesamt</th><th>Einnahmen</th><th>Ausgaben</th><th>Zuwachs durch Zinsen und Kurse</th><th>in % zum Vorjahr</th></tr>${tab.map(r=>`<tr><td>${r.y}</td><td>${eur0(r.total)}</td><td>${cell(r.delta)}${r.fresh&&r.adj!==null?`<small class="growth-note"><br>davon neu erfasste Konten ${eur0(r.fresh)}</small>`:''}</td><td>${cell(r.income)}</td><td>${cell(r.expense)}</td><td class="${r.adj===null?'':cls(r.adj)}">${r.adj===null?esc(r.why):eur0(r.adj)}</td><td class="${r.pct===null?'':cls(r.pct)}">${r.pct===null?'–':r.pct.toFixed(1).replace('.',',')+' %'}</td></tr>`).join('')}</table></div>`;
-  return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<h4>Jahresvergleich</h4>${growthSvg(tab)}<div class="growth-legend"><span><i style="background:var(--acc)"></i>Gesamtstand</span>${tab.some(r=>r.ohneZins!==null)?'<span><i style="background:#c77700"></i>Stand durch Einkünfte, ohne Zinsen und Aktien</span>':''}</div>${growthSatz(tab)}${tbl}</section>`;
+  return `<section class="finance-profile-block">${head}<h4>Monatsverlauf</h4>${financeGroupTrendSvg(rows)}<h4>Jahresvergleich</h4>${growthSvg(tab)}<div class="growth-legend"><span><i style="background:var(--acc)"></i>Gesamtstand</span>${tab.some(r=>r.ohneZins!==null)?'<span><i style="background:#c77700"></i>Stand durch Einkünfte, ohne Zinsen und Aktien</span>':''}</div>${growthSatz(tab)}${p.id==='eltern'?growthWhyHtml(tab):''}${tbl}</section>`;
  }).join('');
  if(!blocks.replace(/\s/g,''))return '';
- return `<details class="fold growth-fold"><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kurse. Die zweite Linie zeigt, wie hoch der Stand ohne diesen Zuwachs wäre, also nur durch Einkünfte minus Ausgaben. Fehlende Buchungen verfälschen den Zuwachs. Grundlage sind im ersten Bereich die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), in den übrigen Bereichen das zustehende Kapital je Jahr, sonst die erfassten Einkünfte und Geschenke. Geld für einen Hauskauf, die Baufinanzierung oder die Konten der Kinder zählt wie eine Ausgabe, neu erfasste Konten zählen nicht als Zuwachs. Fehlen in einem Jahr Einnahmen oder Kontoauszüge, wird es nicht berechnet, und in der Tabelle steht der Grund.</p></details>${blocks}</div></details>`;
+ return `<details class="fold growth-fold"${growthOpen?' open':''}><summary>Verlauf und Wertentwicklung</summary><div class="finance-overview"><details class="help"><summary>Erklärung</summary><p class="hint">Vom Gesamtstand werden die Einnahmen (Gehälter, Kindergeld, Geschenke) <b>und die Ausgaben</b> abgezogen, denn auch Ausgaben verändern die Kontostände. Übrig bleibt der Zuwachs durch Zinsen, Dividenden und Kurse. Die zweite Linie zeigt, wie hoch der Stand ohne diesen Zuwachs wäre, also nur durch Einkünfte minus Ausgaben. Fehlende Buchungen verfälschen den Zuwachs. Grundlage sind im ersten Bereich die Buchungen im Haushaltsbuch (ohne interne Umbuchungen), in den übrigen Bereichen das zustehende Kapital je Jahr, sonst die erfassten Einkünfte und Geschenke. Geld für einen Hauskauf, die Baufinanzierung oder die Konten der Kinder zählt wie eine Ausgabe, neu erfasste Konten zählen nicht als Zuwachs. Fehlen in einem Jahr Einnahmen oder Kontoauszüge, wird es nicht berechnet, und in der Tabelle steht der Grund.</p></details>${blocks}</div></details>`;
 }
 // Version 55: Gesamtsumme und Monatsdurchschnitt stehen je Bereich (Eltern, Kinder) zusammen
 function txProfiles(){
@@ -6149,7 +6174,7 @@ function financeDiffHtml(rows){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-fin-tx]');if(!b||!finDiffLast)return;const k=b.dataset.finTx;if(k==='staende'){showView('staende@eltern');return}
  const ids=finDiffLast.ids[k];if(!ids||!ids.length)return;const n=b.querySelector('span').firstChild.textContent;
- sucheZeigen(ids.map(t=>t.id),n.replace(/^davon /,''));
+ growthSprung=false;sucheZeigen(ids.map(t=>t.id),n.replace(/^davon /,''));
 });
 function financeAccountOverviewHtml(){
  const accounts=Array.isArray(data.accounts)?data.accounts:[];
