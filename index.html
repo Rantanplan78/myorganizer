@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 125</title>
+<title>MyOrganizer – Version 126</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1607,6 +1607,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[126,["Vergleich mit dem Überschuss: Monate nach dem letzten Kontostand kommen nicht mehr vor"]],
 [125,["Vergleich mit dem Überschuss: weniger Zeilen, Monate ohne Kontostand stehen klar dabei","Tippe auf einen Betrag im Vergleich, um die passenden Buchungen zu sehen"]],
 [124,["Kontostände gelten für den Monatsanfang oder das Monatsende, du legst es einmal fest","„Seit Jahresbeginn“ rechnet beim Monatsanfang wieder ab dem Januarstand","MyOrganizer erkennt den Zeitpunkt aus deinen Buchungen und schlägt ihn vor"]],
 [123, ["Finanzen: „Seit Jahresbeginn“ rechnet jetzt ab Ende Dezember, der Januar zählt mit", "Finanzen zeigt, woraus der Unterschied zum Überschuss im Haushaltsbuch entsteht"]],
@@ -6083,15 +6084,13 @@ let finDiffOpen=false,finRestOpen=false,finDiffLast=null;
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('fin-diff'))finDiffOpen=e.target.open;else if(c.contains('fin-rest'))finRestOpen=e.target.open},true);
 function financeDiffHtml(rows){
  const d=finDiffLast=financeDiff(rows);if(!d)return '';
- const m=d.lateMonths,full=yearBaseFull(d.base,d.last),after=m.length&&m[0]>d.base.k,bisM=standAtStart()?keyOf(idx(d.last.k)-1):d.last.k;
+ // Version 126 (Wunsch Frank): Monate ohne Kontostand (d.late) werden nicht gezeigt, der Vergleich beginnt mit dem Überschuss im gleichen Zeitraum.
+ const von=standAtStart()?d.base.k:keyOf(idx(d.base.k)+1),bisM=standAtStart()?keyOf(idx(d.last.k)-1):d.last.k,zeit=von===bisM?label(von):MN[+von.slice(5)-1]+' bis '+label(bisM);
  const line=(key,text,v,klein='',cls='')=>{const ids=d.ids[key],inner=`<span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b>`;
   return ids&&ids.length||key==='staende'?`<button type="button" class="fd ${cls}" data-fin-tx="${esc(key)}">${inner}</button>`:`<div class="fd ${cls}">${inner}</div>`};
  const z=(key,text,v,klein)=>Math.abs(v)<1?'':line(key,text,v,klein);
- const names=m.length===1?label(m[0]):after||!full&&m.at(-1)<d.last.k?label(m[0])+' bis '+label(m.at(-1)):'andere Monate';
  return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary>`
-  +line('balance','Überschuss im Haushaltsbuch '+d.y,d.balance)
-  +(m.length?line('late','davon '+esc(names),d.late,after?`zählt hier noch nicht, der letzte Kontostand ist von ${esc(standLabel(d.last.k))}`:'zählt hier nicht, dafür fehlen Kontostände')
-   +line('now',full&&after?'Überschuss bis Ende '+esc(label(bisM)):'Überschuss im gleichen Zeitraum',d.now,'','zw'):'')
+  +line('now','Überschuss '+esc(zeit),d.now,'Einnahmen minus Ausgaben im Haushaltsbuch, bis zum letzten Kontostand','zw')
   +z('once','Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
   +z('staende','Depots',d.depot,'Kursänderungen, Käufe und Verkäufe')
   +z('staende','Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
