@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 135</title>
+<title>MyOrganizer – Version 136</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -212,13 +212,7 @@ main.wide{max-width:none;width:100%;margin:0;padding-left:24px;padding-right:24p
 @media(max-width:1000px){.master-row.rule{grid-template-columns:1fr 1fr}}
 .nav-symbol{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;margin-right:5px;font-size:15px;line-height:1;opacity:.9}
 nav .grp .nav-symbol{margin-left:1px}
-.balance-check{border-top:4px solid #0f766e}
-.balance-check-table{font-size:12px;min-width:760px}
-.balance-check-table th,.balance-check-table td{text-align:right}
-.balance-check-table th:first-child,.balance-check-table td:first-child{text-align:left}
-.balance-check-table td:last-child{text-align:left}
-.balance-ok{color:#15803d;font-weight:700}.balance-near{color:#a16207;font-weight:700}.balance-warn{color:#b91c1c;font-weight:700}
-.balance-muted{color:var(--mute);font-size:11px}
+
 .depot-number-input{font-family:ui-monospace,Consolas,monospace;max-width:320px}
 
 
@@ -1138,7 +1132,7 @@ html.mobile.typing .upd-bar{display:none}
 /* ===== Version 83: Leiste unten, Suche, ruhigere Listen ===== */
 :root{accent-color:var(--acc);--tab:0px}
 a{color:var(--acc)}
-.master-panel,#docStorageSection,.balance-check{border-top:1px solid var(--line)}
+.master-panel,#docStorageSection{border-top:1px solid var(--line)}
 .uiask .danger,.uiask .danger:hover{background:#b42318;border-color:#b42318;color:#fff}
 .uiask-in{display:block;width:100%;margin:0 0 16px;padding:11px 12px;font-size:16px}
 .todo-row,.alertbox .todo-row,.todo-row:hover,.alertbox .todo-row:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400;white-space:normal}
@@ -1360,11 +1354,6 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
   <div class="scroll"><table id="tbl"></table></div>
   <div id="moreRow" style="margin-top:8px"></div>
   <details class="help"><summary>Erklärung</summary><p class="hint">Leere Felder übernehmen den Stand des Vormonats (grau, kursiv). Enthalten deine importierten Buchungen den Saldo, schlägt MyOrganizer den passenden Stand vor. Dafür muss die IBAN beim Konto eingetragen sein. Beträge mit Komma eingeben, z. B. 12.345,67. <span class="only-pc">Mit ◀ ▶ unter dem Kontonamen verschiebst du eine Spalte (oder ziehst die Überschrift mit der Maus). Ein Klick auf IBAN bzw. Depotnummer kopiert den Wert.</span><span class="only-mob">Tippe auf einen Monat, um seine Konten zu öffnen. Reihenfolge und IBAN findest du ganz unten in der Liste.</span> Im Feld „Bemerkung“ hältst du besondere Ereignisse fest (z. B. Autokauf).</p></details>
-</div>
-<div class="sec balance-check" id="balanceReconcile">
-  <div class="top"><h2>Abgleich Kontostände und Haushaltsbuch</h2><span id="balanceReconStatus" class="badge">Wird berechnet</span></div>
-  <p class="hint" id="balanceReconHint">Der Abgleich wird nach einer Eingabe oder Änderung automatisch aktualisiert.</p>
-  <div class="scroll"><table id="balanceReconTable"></table></div>
 </div>
 </div>
 
@@ -1607,6 +1596,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[136,["Bei den Kontoständen ist der Kasten „Abgleich Kontostände und Haushaltsbuch“ weg","Abweichungen erklärt weiter der „Vergleich mit dem Haushaltsbuch“ in Finanzen"]],
 [135,["Wertentwicklung: Der falsche Hinweis „Auszug fehlt“ in jedem Jahr ist weg","Bei den Kindern rechnet sie mit dem zustehenden Kapital, wenn es eingetragen ist","Die Erklärung zur zweiten Linie steht nur noch da, wenn es die Linie gibt"]],
 [134,["Wertentwicklung: Ein Hauskauf zählt nicht mehr als Kursverlust","Jahre mit fehlenden Einnahmen oder Kontoauszügen werden nicht mehr falsch berechnet","Neu erfasste Konten zählen nicht mehr als Gewinn"]],
 [133,["„Überschuss“ heißt jetzt „Saldo“, denn er kann auch negativ sein","In Finanzen heißt der Vergleich jetzt „Vergleich mit dem Haushaltsbuch“"]],
@@ -1998,33 +1988,6 @@ function renderKeep(){
 function renderFinanceProfileButtons(){const el=$('#financeProfileButtons');if(!el)return;el.innerHTML=data.profiles.map(p=>`<button type="button" class="profile-button ${prof===p.id?'active':''}" data-prof-overview="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
 function accountCopyValue(a){return a.type==='Depot'?(a.depotNumber||''):(a.iban||'')}
 function accountReferenceHtml(a){const v=accountCopyValue(a);if(!v)return '';return '<div class="ib">'+(a.type==='Depot'?'Depot-Nr.: '+esc(v):fmtIban(v))+'</div>'}
-function renderBalanceReconciliation(rows){
- const host=$('#balanceReconcile');if(!host)return;
- const accounts=profAccs(prof),liquid=accounts.filter(a=>a.type!=='Depot'),depots=accounts.filter(a=>a.type==='Depot');
- const ibans=new Set(liquid.map(a=>String(a.iban||'').replace(/\s/g,'').toUpperCase()).filter(Boolean));
- const names=new Set(liquid.flatMap(a=>[normText(a.name),normText([a.bank,a.name].filter(Boolean).join(' '))]).filter(Boolean));
- const txs=(data.householdBook&&Array.isArray(data.householdBook.transactions))?data.householdBook.transactions:[];
- const maxRows=rows.slice(-12);
- if(rows.length<2){$('#balanceReconStatus').textContent='Noch kein Vergleich';$('#balanceReconStatus').className='badge';$('#balanceReconHint').textContent='Sobald mindestens zwei Kontostandsmonate vorhanden sind, kann die Veränderung mit den Haushaltsbuch-Buchungen verglichen werden.';$('#balanceReconTable').innerHTML='';return}
- const result=[];
- for(const row of maxRows){const pos=rows.findIndex(x=>x.k===row.k);if(pos<=0)continue;const previous=rows[pos-1];let liquidDelta=0,depotDelta=0;
-  for(const a of accounts){const now=Number(row.vals[a.id]?.v)||0,before=Number(previous.vals[a.id]?.v)||0;if(a.type==='Depot')depotDelta+=now-before;else liquidDelta+=now-before}
-  const monthTx=txs.filter(t=>standIn(String(t.bookingDate||'').slice(0,7),previous.k,row.k)&&((t.accountIban&&ibans.has(String(t.accountIban).replace(/\s/g,'').toUpperCase()))||(!t.accountIban&&t.accountName&&names.has(normText(t.accountName)))));
-  const external=monthTx.filter(t=>!hhCategoryIsInternal(t.category));
-  const bookNet=external.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
-  const delta=liquidDelta-bookNet;
-  const gap=Math.abs(delta);
-  const state=!monthTx.length?'no-data':gap<=1?'ok':gap<=5?'near':'warn';
-  result.push({month:row.k,prev:previous.k,liquidDelta,depotDelta,bookNet,delta,monthTx:monthTx.length,external:external.length,state});
- }
- if(!result.length){$('#balanceReconStatus').textContent='Noch kein Vergleich';$('#balanceReconStatus').className='badge';$('#balanceReconHint').textContent='Für die ausgewählten Konten liegt noch kein vorheriger Kontostandsmonat vor.';$('#balanceReconTable').innerHTML='';return}
- const statusClass={ok:'balance-ok',near:'balance-near',warn:'balance-warn','no-data':'balance-muted'};
- const statusText={ok:'Nahezu ausgeglichen',near:'Kleine Abweichung',warn:'Abweichung prüfen','no-data':'Keine passenden Bankbuchungen'};
- $('#balanceReconTable').innerHTML='<tr><th>Monat</th><th>Veränderung Konten<br><span class="balance-muted">ohne Depots</span></th><th>Netto Haushaltsbuch</th><th>Abweichung</th><th>Depotveränderung<br><span class="balance-muted">separat</span></th><th>Prüfung</th></tr>'+result.map(r=>`<tr><td>${standLabel(r.month)}<div class="balance-muted">gegen ${standLabel(r.prev)}</div></td><td>${eur(r.liquidDelta)}</td><td>${r.monthTx?eur(r.bookNet):'–'}</td><td>${r.monthTx?eurS(r.delta):'–'}</td><td>${depots.length?eurS(r.depotDelta):'–'}</td><td class="${statusClass[r.state]}">${statusText[r.state]}<div class="balance-muted">${r.monthTx} Buchungen (${r.external} extern)</div></td></tr>`).join('');
- const last=result[result.length-1],text=last.state==='no-data'?'Für diesen Bereich konnten keine Haushaltsbuch-Buchungen anhand der Konto-IBAN bzw. des Kontonamens zugeordnet werden. Bitte prüfe, ob die passenden Kontoauszüge importiert wurden.':last.state==='ok'?'Die Veränderung der erfassten Konten und der Netto-Buchungsfluss liegen praktisch gleichauf.':last.state==='near'?'Die Werte liegen nah beieinander. Kleine Abweichungen können durch Buchungszeitpunkte, fehlende Buchungen oder Rundungen entstehen.':'Die Abweichung ist größer. Prüfe fehlende Importe, interne Überträge sowie Ein- und Auszahlungen zu Depots.';
- $('#balanceReconStatus').textContent=statusText[last.state];$('#balanceReconStatus').className='badge '+(last.state==='ok'?'':'');
- $('#balanceReconHint').textContent=`Automatische Plausibilitätsprüfung für ${pname(prof)}. Tagesgeldkonten werden in der Kontoveränderung mitgerechnet; Depots werden wegen möglicher Kursveränderungen separat ausgewiesen. ${text} Interne Buchungen werden im Haushaltsbuch-Netto nicht mitgerechnet. Die Prüfung ist eine Orientierung und keine buchhalterische Abstimmung.`;
-}
 function render(){
   renderNav();updTitle();renderFinanceProfileButtons();
   const rows=compute();
@@ -2078,7 +2041,6 @@ function render(){
   }
   renderAccList();if(!data.accounts.length)$('#bAddAcc').closest('details').open=true;
   drawChart(rows);
-  renderBalanceReconciliation(rows);
   if(view==='hub-fin')renderHub('hub-fin');
   const nk=Object.keys(nt()).sort();
   $('#noteList').innerHTML=nk.length?'Bemerkungen (Jahre mit Bemerkung sind im Diagramm rot umkreist):<br>'+nk.map(k=>'<b>'+label(k)+'</b>: '+esc(nt()[k])).join('<br>'):'';
@@ -6624,7 +6586,7 @@ if(MOBILE)(()=>{
     p.dataset.mClip='1';p.classList.add('m-clip');const b=document.createElement('button');b.type='button';b.className='m-more';b.textContent='Mehr lesen';
     b.onclick=()=>{const zu=p.classList.toggle('m-clip');b.textContent=zu?'Mehr lesen':'Weniger'};p.after(b);
   }
-  const alle=()=>{document.querySelectorAll('main table,.uiask table').forEach(karten);document.querySelectorAll('main p.hint:not([id]),#balanceReconHint').forEach(kuerzen)};
+  const alle=()=>{document.querySelectorAll('main table,.uiask table').forEach(karten);document.querySelectorAll('main p.hint:not([id])').forEach(kuerzen)};
   const klick=e=>{
     const a=e.target.closest('[data-m-acc]');
     if(a){const id=a.dataset.mAcc,auf=!accOpen.has(id);auf?accOpen.add(id):accOpen.delete(id);a.setAttribute('aria-expanded',auf);a.closest('.accrow').classList.toggle('m-open',auf);return}
