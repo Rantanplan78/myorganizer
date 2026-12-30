@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 132</title>
+<title>MyOrganizer – Version 133</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1607,6 +1607,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[133,["„Überschuss“ heißt jetzt „Saldo“, denn er kann auch negativ sein","In Finanzen heißt der Vergleich jetzt „Vergleich mit dem Haushaltsbuch“"]],
 [132,["Verträge und Versicherungen: Buchungssymbol zeigt das letzte Jahr mit Buchungen","Das gilt nur, solange es im laufenden Jahr noch keine gibt"]],
 [131,["Depots: Das Berichtigen und Mitzählen von Zahlungen ist wieder weg","„Depots“ zeigt nur noch, wie sich deine eingetragenen Depotstände verändert haben"]],
 [130,["Depots: Geschätzte Beträge vom Tagesgeld zählen nur noch mit, wenn du sie bestätigst","Bei jedem Depot steht jetzt die Bank dabei"]],
@@ -3598,7 +3599,7 @@ function refundMap(){const all=householdData().transactions,linked=all.filter(t=
 function refundHtml(t,map){
  if(isRefund(t)){const x=refundTarget(t);return x?`<div class="rf-note">Erstattung für: ${dateDisplay(x.bookingDate)} · ${esc(hhPayerLabel(x))} · ${eur(x.amount)}</div><div><button type="button" class="hh-rule-link" data-refund-link="${esc(t.id)}">Verknüpfung ändern</button></div>`:''}
  const o=map.get(t.id);if(!o)return '';const rest=Math.round((-(Number(t.amount)||0)-o.sum)*100)/100;
- return `<div class="rf-note">↩ Erstattet: ${eur(o.sum)} · ${rest>=0?'Eigenanteil '+eur(rest):'Überschuss '+eur(-rest)}</div>`;
+ return `<div class="rf-note">↩ Erstattet: ${eur(o.sum)} · ${rest>=0?'Eigenanteil '+eur(rest):'Mehr erstattet '+eur(-rest)}</div>`;
 }
 // Nur noch für bestehende Verknüpfungen erreichbar (ändern oder lösen)
 async function refundDialog(id){
@@ -3816,7 +3817,7 @@ function compareCardsHtml(names,by,prev){
 const hhAuf=new Set(); // am Handy aufgeklappte Buchungen
 function renderHousehold(){const h=householdData();if(!hhAmpSeen)hhAmpWatch();hhWarmUp();applyOwnAccounts(h);payRefreshSuggestions(h);const period=$('#hhPeriod').value||'month';updateRecheckBtn();syncHouseholdPeriodToData();$('#hhMonthWrap').hidden=period!=='month';$('#hhYearWrap').hidden=period!=='year';renderHhPeriodChips(period);if(hhMainPanel!=='analysis'){syncHhBookingPeriodControls();hhLast={filtered:h.transactions,h};renderHhBody();requestAnimationFrame(updateHhStickyHeaders);return}const range=dateRangeForPeriod(),filtered=h.transactions.filter(t=>t.bookingDate>=range.from&&t.bookingDate<=range.to),tot=reportTotals(filtered),prev=previousPeriod(range,period),prevTx=h.transactions.filter(t=>t.bookingDate>=prev.from&&t.bookingDate<=prev.to),prevTot=reportTotals(prevTx);
  {const o=h.openShare,none={n:0,expense:0,income:0};let info=none,before=none;if(o){const w=hhShareWeights(o);info=hhShareApply(tot,filtered,o,w);before=hhShareApply(prevTot,prevTx,o,w)}hhShareLast=tot.by;renderShareInfo(filtered,info);renderNoIncome(filtered,tot,range,period);prevTot.est=before.n}
- $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Überschuss</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}`;$('#hhIntern').textContent=tot.internal?zahl(tot.internal,'Umbuchung','Umbuchungen')+' zwischen eigenen Konten nicht mitgezählt.':'';
+ $('#hhSummary').innerHTML=`<div class="hh-kpi"><div class="l">Einnahmen<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v up">${eur(tot.income)}</div></div><div class="hh-kpi"><div class="l">Ausgaben<span class="kpi-zeit"> · ${esc(range.label)}</span></div><div class="v down">${eur(tot.expense)}</div></div><div class="hh-kpi"><div class="l">Saldo</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance)}</div>${Math.abs(tot.once)>0.004?`<div class="hh-why">ohne einmalige Eingänge · mit ihnen: ${eur(tot.balance+tot.once)}</div>`:''}</div>${Math.abs(tot.special)>0.004?`<div class="hh-kpi"><div class="l">Sondereinnahmen</div><div class="v up">${eur(tot.special)}</div><div class="hh-why">Einmalig, nicht in den Einnahmen enthalten</div></div>`:''}${tot.taxback||tot.taxpaid?`<div class="hh-kpi"><div class="l">Steuer: Saldo</div><div class="v ${tot.taxback>=tot.taxpaid?'up':'down'}">${eurS(tot.taxback-tot.taxpaid)}</div><div class="hh-why">Erstattet ${eur(tot.taxback)} (nicht in den Einnahmen) · Gezahlt ${eur(tot.taxpaid)} (in den Ausgaben)</div></div>`:''}${period!=='month'&&hhMonthCount(filtered)>1?(n=>`<div class="hh-kpi"><div class="l">Durchschnitt pro Monat (${n} Monate)</div><div class="v ${tot.balance>=0?'up':'down'}">${eur(tot.balance/n)}</div><div class="hh-why">Einnahmen ${eur(tot.income/n)} · Ausgaben ${eur(tot.expense/n)}, ohne Sondereinnahmen und Steuererstattungen</div></div>`)(hhMonthCount(filtered)):''}`;$('#hhIntern').textContent=tot.internal?zahl(tot.internal,'Umbuchung','Umbuchungen')+' zwischen eigenen Konten nicht mitgezählt.':'';
  renderTaxYears();
  $('#hhRefundInfo').innerHTML=tot.rf.applied?`<p class="hint">Verknüpfte Erstattungen über ${eur(tot.rf.applied)} sind bei den Ausgaben abgezogen.</p>`:'';
  const cats=Object.entries(tot.by).sort((a,b)=>b[1].expense-a[1].expense||b[1].income-a[1].income);$('#hhCategoryReport').innerHTML=cats.length&&MOBILE?catCardsHtml(cats,tot):cats.length?`<div class="scroll"><table><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Buchungen</th><th>Anteil Ausgaben</th><th></th></tr>${cats.map(([k,v])=>{const pct=tot.expense?v.expense/tot.expense*100:0;return `<tr><td><button type="button" class="linkbtn hh-cat-jump" data-hh-jump="${esc(k)}" data-hh-kind="${v.expense>0||!(v.income||v.special||v.taxback)?'expense':'income'}" title="Buchungen dieser Kategorie anzeigen">${esc(k)} ›</button>${hhShareEst(v)?`<small class="share-est">${hhShareEst(v)}</small>`:''}</td><td>${v.income?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Einnahmen anzeigen">${eur(v.income)}</button>`:v.special?`<span title="Einmalig, nicht in den Einnahmen enthalten">${eur(v.special)} <small>(Sonder)</small></span>`:v.taxback?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="income" title="Steuererstattungen anzeigen, nicht in den Einnahmen enthalten">${eur(v.taxback)} <small>(Erstattung)</small></button>`:eur(v.income)}</td><td>${v.expense?`<button type="button" class="linkbtn" data-hh-jump="${esc(k)}" data-hh-kind="expense" title="Ausgaben anzeigen">${eur(v.expense)}</button>`:eur(v.expense)}</td><td>${v.count}</td><td>${pct.toFixed(1).replace('.',',')} %</td><td><div class="hh-bar"><span style="width:${Math.max(0,Math.min(100,pct))}%"></span></div></td></tr>`}).join('')}</table></div>`:'<p class="hint">Für diesen Zeitraum liegen noch keine Buchungen vor.</p>';
@@ -6044,7 +6045,8 @@ function financeAverageHtml(pid){
  if(!a)return `<div class="fin-avg"><h4>Durchschnitt pro Monat</h4><small>${pid==='eltern'?'Noch keine Buchungen im Haushaltsbuch.':'Noch keine Buchungen oder Einkünfte erfasst.'}</small></div>`;
  return `<div class="fin-avg"><h4>Durchschnitt pro Monat</h4><div><span>Einnahmen</span><b class="up">${eur(a.income)}</b></div><div><span>Ausgaben</span><b class="${a.expense>0.004?'down':''}">${eur(a.expense)}</b></div><div><span>Saldo</span><b class="${a.balance>=0?'up':'down'}">${eurS(a.balance)}</b></div><small>${a.from===a.to?esc(label(a.from)):esc(label(a.from))+' bis '+esc(label(a.to))} · ${esc(a.src)}${Math.abs(a.once)>0.004?', ohne einmalige Eingänge und Steuererstattungen':''}</small></div>`;
 }
-// Version 123: Woraus entsteht der Unterschied zwischen der Veränderung in „Finanzen“ und dem Überschuss im Haushaltsbuch?
+// Version 123: Woraus entsteht der Unterschied zwischen der Veränderung in „Finanzen“ und dem Saldo (Einnahmen minus Ausgaben) im Haushaltsbuch?
+// Version 133 (Wunsch Frank): „Überschuss“ heißt überall „Saldo“, weil er auch negativ sein kann.
 // Version 125: Wenige Zeilen (Wunsch Frank). Umbuchungen, Buchungen anderer Konten und Konten ohne Auszug haben keine eigene Zeile mehr,
 // sie stehen aufgeklappt unter „Übriger Unterschied“. Alle Zeilen zusammen ergeben immer genau die Veränderung.
 // Version 131 (Wunsch Frank): Die Zeile „Depots“ zeigt nur die Änderung der eingetragenen Depotstände. Ein- und Auszahlungen werden weder erkannt noch geschätzt
@@ -6065,7 +6067,7 @@ function financeDiff(rows){
  const late=all.filter(t=>flow(t)&&!once(t)&&!inTime(t));o.lateMonths=[...new Set(late.map(mon))].sort();
  o.ids={balance:all.filter(t=>flow(t)&&!once(t)),late,now:day.filter(t=>flow(t)&&!once(t)),once:day.filter(t=>flow(t)&&once(t))};
  const tx=new Map(),part=(key,text,klein,v,list)=>{let p=o.parts.find(x=>x.key===key);if(!p)o.parts.push(p={key,text,klein,v:0,list:[]});p.v+=v;if(list)p.list.push(...list)};
- for(const t of day){const id=acc(t);if(id){const l=tx.get(id);if(l)l.push(t);else tx.set(id,[t])}else if(flow(t))part('andere','Buchungen anderer Konten','im Überschuss enthalten, aber von Konten der Kinder oder ohne IBAN in den Stammdaten',-num(t),[t])}
+ for(const t of day){const id=acc(t);if(id){const l=tx.get(id);if(l)l.push(t);else tx.set(id,[t])}else if(flow(t))part('andere','Buchungen anderer Konten','im Saldo enthalten, aber von Konten der Kinder oder ohne IBAN in den Stammdaten',-num(t),[t])}
  // Teilen sich Depot und Verrechnungskonto die IBAN und liegt dessen Auszug vor, führt eine Überweisung dorthin noch nicht ins Depot. Sonst zählte sie doppelt.
  for(const a of accs)if(tx.has(a.id)&&norm(a.iban))ziel.set(norm(a.iban),a);
  const months=Object.keys(data.entries).sort(),first=new Map();
@@ -6103,16 +6105,16 @@ let finDiffOpen=false,finRestOpen=false,finDepOpen=false,finDiffLast=null;
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('fin-diff'))finDiffOpen=e.target.open;else if(c.contains('fin-dep'))finDepOpen=e.target.open;else if(c.contains('fin-rest'))finRestOpen=e.target.open},true);
 function financeDiffHtml(rows){
  const d=finDiffLast=financeDiff(rows);if(!d)return '';
- // Version 126 (Wunsch Frank): Monate ohne Kontostand (d.late) werden nicht gezeigt, der Vergleich beginnt mit dem Überschuss im gleichen Zeitraum.
+ // Version 126 (Wunsch Frank): Monate ohne Kontostand (d.late) werden nicht gezeigt, der Vergleich beginnt mit dem Saldo im gleichen Zeitraum.
  const von=standAtStart()?d.base.k:keyOf(idx(d.base.k)+1),bisM=standAtStart()?keyOf(idx(d.last.k)-1):d.last.k,zeit=von===bisM?label(von):MN[+von.slice(5)-1]+' bis '+label(bisM);
  const line=(key,text,v,klein='',cls='')=>{const ids=d.ids[key],inner=`<span>${text}${klein?`<small>${klein}</small>`:''}</span><b>${eurS(v)}</b>`;
   return ids&&ids.length||key==='staende'?`<button type="button" class="fd ${cls}" data-fin-tx="${esc(key)}">${inner}</button>`:`<div class="fd ${cls}">${inner}</div>`};
  const z=(key,text,v,klein)=>Math.abs(v)<1?'':line(key,text,v,klein);
  const depHtml=()=>!d.dep.length?'':`<details class="fin-rest fin-dep"${finDepOpen?' open':''}><summary class="fd"><span>Depots<small>so haben sich deine eingetragenen Stände verändert</small></span><b>${eurS(d.depot)}</b></summary>`
   +d.dep.map(x=>line('staende',esc(x.titel),x.v,`${esc(standLabel(x.fromK))}: ${eur(x.from)}<br>${esc(standLabel(d.last.k))}: ${eur(x.to)}${x.old?`<br><em class="fin-alt">Stand zuletzt für ${esc(label(x.old))} eingetragen</em>`:''}`)).join('')+'</details>';
- return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary>`
-  +line('now','Überschuss '+esc(zeit),d.now,'Einnahmen minus Ausgaben im Haushaltsbuch, bis zum letzten Kontostand','zw')
-  +z('once','Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Überschuss')
+ return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Haushaltsbuch</summary>`
+  +line('now','Saldo '+esc(zeit),d.now,'Einnahmen minus Ausgaben im Haushaltsbuch, bis zum letzten Kontostand','zw')
+  +z('once','Einmalige Eingänge',d.once,'Sondereinnahmen und Steuererstattungen, nicht im Saldo')
   +depHtml()
   +z('staende','Neu erfasste Konten',d.fresh,'ihr erster Stand zählt als Zuwachs')
   +(Math.abs(d.rest)<1&&!d.parts.length?'':`<details class="fin-rest"${finRestOpen?' open':''}><summary class="fd"><span>Übriger Unterschied<small>Antippen zeigt, woraus er besteht</small></span><b>${eurS(d.rest)}</b></summary>${d.parts.map(p=>line(p.key,esc(p.text),p.v,esc(p.klein))).join('')}</details>`)
