@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 127</title>
+<title>MyOrganizer – Version 128</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1607,6 +1607,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[128,["Vergleich mit dem Überschuss: Unter „Depots“ stehen keine Tagesgeldkonten mehr","Verkäufe, deren Geld auf dem Tagesgeld liegt, stehen dort als Auszahlung"]],
 [127,["Vergleich mit dem Überschuss: Verkäufe und Depotwechsel zählen nicht mehr als Verlust","Tippe auf „Depots“, um Stände, Ein- und Auszahlungen je Depot zu sehen"]],
 [126,["Vergleich mit dem Überschuss: Monate nach dem letzten Kontostand kommen nicht mehr vor"]],
 [125,["Vergleich mit dem Überschuss: weniger Zeilen, Monate ohne Kontostand stehen klar dabei","Tippe auf einen Betrag im Vergleich, um die passenden Buchungen zu sehen"]],
@@ -6055,7 +6056,7 @@ function financeDiff(rows){
  const ziel=new Map();for(const a of [...data.accounts].sort((x,y)=>(y.type==='Depot')-(x.type==='Depot')))for(const n of [a.iban,a.depotNumber])if(norm(n))ziel.set(norm(n),a);
  const to=t=>ziel.get(norm(t.payerIban))||ziel.get(hhTextIban(t));
  const day=all.filter(inTime),tot=reportTotals(all),now=reportTotals(day),flow=t=>!hhCategoryIsInternal(t.category),once=t=>['special','taxback'].includes(hhSigned(t).dir);
- const o={y,base,last,balance:tot.balance,late:tot.balance-now.balance,lateMonths:[],now:now.balance,once:now.once,depot:0,dep:[],depIn:[],depOut:[],fresh:0,rest:0,parts:[],delta:last.total-base.total,ids:{}};
+ const o={y,base,last,balance:tot.balance,late:tot.balance-now.balance,lateMonths:[],now:now.balance,once:now.once,depot:0,dep:[],depIn:[],depOut:[],est:[],fresh:0,rest:0,parts:[],delta:last.total-base.total,ids:{}};
  const late=all.filter(t=>flow(t)&&!once(t)&&!inTime(t));o.lateMonths=[...new Set(late.map(mon))].sort();
  o.ids={balance:all.filter(t=>flow(t)&&!once(t)),late,now:day.filter(t=>flow(t)&&!once(t)),once:day.filter(t=>flow(t)&&once(t))};
  const tx=new Map(),part=(key,text,klein,v,list)=>{let p=o.parts.find(x=>x.key===key);if(!p)o.parts.push(p={key,text,klein,v:0,list:[]});p.v+=v;if(list)p.list.push(...list)};
@@ -6063,8 +6064,9 @@ function financeDiff(rows){
  const months=Object.keys(data.entries).sort(),first=new Map();
  for(const a of accs){const f=months.find(k=>{const v=(data.entries[k]||{})[a.id];return v!==undefined&&v!==null});if(f&&f>base.k&&f<=last.k)first.set(a.id,f)}
  const own=new Set(accs.map(a=>a.id)),stumm=[],depots=accs.filter(a=>a.type==='Depot'),bank=a=>normText(a.bank||''),ibans=new Set(depots.flatMap(a=>[norm(a.iban),norm(a.depotNumber)]).filter(Boolean));
- // Verrechnungskonto: ohne Auszug und bei derselben Bank wie ein Depot, mit derselben IBAN oder so benannt
- const cash=a=>a.type!=='Depot'&&!tx.has(a.id)&&(ibans.has(norm(a.iban))||depots.length>0&&/verrechnung|\bcash\b|wertpapier/.test(normText(a.name+' '+a.type))||a.type!=='Girokonto'&&depots.some(d=>bank(d)&&bank(d)===bank(a)&&normText(d.owner||'')===normText(a.owner||'')));
+ // Verrechnungskonto: ohne Auszug und mit derselben IBAN wie ein Depot oder so benannt. Tagesgeld gehört nie zu den Depots (Frank, v128).
+ const cash=a=>a.type!=='Depot'&&!tx.has(a.id)&&(ibans.has(norm(a.iban))&&!/tagesgeld/.test(normText(a.name+' '+a.type))||depots.length>0&&/verrechnung|\bcash\b|wertpapier/.test(normText(a.name+' '+a.type)));
+ const house=a=>a.type!=='Girokonto'&&depots.some(d=>bank(d)&&bank(d)===bank(a)&&normText(d.owner||'')===normText(a.owner||''));
  const inD=new Set(depots.concat(accs.filter(cash)).map(a=>a.id)),near=(x,y)=>Math.abs(x-y)<=Math.abs(y)*.15;
  const flows=[];for(const l of tx.values())for(const t of l){const z=to(t),int=!flow(t);if(z?inD.has(z.id):depots.length>0&&finIsDepotTx(t,int))flows.push({t,z,int,v:num(t)})}
  for(const a of accs){
@@ -6093,6 +6095,21 @@ function financeDiff(rows){
   else if(z&&!own.has(z.id)&&z.type!=='Baufinanzierung')part('kinder','Umbuchungen auf Konten der Kinder','',v,[t]);
   else part('ziel','Umbuchungen mit unbekanntem Gegenkonto','zum Beispiel Einzahlungen ins Depot',v,[t]);
  }
+ // Geld zwischen Depot und einem Konto ohne Auszug (z. B. Verkaufserlös auf dem Tagesgeld) steht in keiner Buchung. Es zeigt sich nur an den Ständen.
+ // Bei derselben Bank zählt jede Änderung, die keine Buchung erklärt und größer als Zinsen ist, sonst nur eine, die zur Gegenbewegung im Depot passt.
+ if(depots.length)for(const a of accs){
+  if(a.type==='Depot'||a.type==='Girokonto'||tx.has(a.id)||inD.has(a.id))continue;const f=first.get(a.id);let est=0;
+  const all=[...tx.values()].flat(),step=j=>t=>standIn(mon(t),rows[j-1].k,rows[j].k),sum=l=>l.reduce((s,t)=>s+num(t),0);
+  const drop=j=>j<1||j>=rows.length||rows[j-1].k<base.k?0:-[...inD].reduce((s,i)=>s+(first.get(i)===rows[j].k?0:rows[j].vals[i].v-rows[j-1].vals[i].v),0)-flows.filter(x=>step(j)(x.t)).reduce((s,x)=>s+x.v,0);
+  for(let j=1;j<rows.length;j++){
+   if(rows[j-1].k<base.k||f&&rows[j].k<=f)continue;const known=all.filter(t=>step(j)(t)&&to(t)===a),alt=rows[j-1].vals[a.id].v,up=rows[j].vals[a.id].v-alt+sum(known);
+   if(Math.abs(up)<=Math.max(50,Math.abs(alt)*.01))continue;
+   if(all.some(t=>!flow(t)&&!done.has(t)&&!to(t)&&standIn(mon(t),rows[j-1].k,rows[j].k)&&Math.abs(num(t)+up)<=Math.abs(up)*.01+1))continue;
+   const depV=[...inD].reduce((s,i)=>s+Math.abs(rows[j-1].vals[i].v),0),fits=x=>Math.abs(x-up)<=Math.max(Math.abs(up)*.15,Math.min(depV*.05,Math.abs(up)*.4));
+   if(house(a)||[j,j-1,j+1].some(i=>fits(drop(i)))){est+=up;const e=o.est.find(x=>x.name===a.name&&(x.v>0)===(up>0));if(e)e.v+=up;else o.est.push({name:a.name,v:up})}
+  }
+  if(est){o.depot+=est;part('stumm','Konten ohne Auszug','',-est)}
+ }
  o.ids.depIn=o.depIn;o.ids.depOut=o.depOut;
  const st=o.parts.find(p=>p.key==='stumm');if(st)st.klein=(stumm.length?stumm.join(', ')+': ':'')+'Zinsen oder Zahlungen, für die kein Auszug importiert ist';
  o.rest=o.delta-(o.now+o.once+o.depot+o.fresh);
@@ -6114,6 +6131,7 @@ function financeDiffHtml(rows){
   return `<details class="fin-rest fin-dep"${finDepOpen?' open':''}><summary class="fd"><span>Depots<small>Gewinn oder Verlust, ohne deine Ein- und Auszahlungen</small></span><b>${eurS(d.depot)}</b></summary>`
    +d.dep.map(x=>line('staende',esc(x.name),x.v,`${esc(standLabel(x.fromK))}: ${eur(x.from)}<br>${esc(standLabel(d.last.k))}: ${eur(x.to)}${x.old?`<br><em class="fin-alt">Stand zuletzt für ${esc(label(x.old))} eingetragen</em>`:''}`)).join('')
    +z('depIn','Einzahlungen',sum(d.depIn),'dein eigenes Geld, kein Gewinn')+z('depOut','Auszahlungen',sum(d.depOut),'an dich ausgezahlt, kein Verlust')
+   +d.est.map(x=>line('staende',(x.v>0?'Auszahlungen auf ':'Einzahlungen von ')+esc(x.name),x.v,'aus den Kontoständen erkannt, kein Auszug importiert')).join('')
    +(un?`<p class="hint">Nicht berücksichtigt: Umbuchungen über ${eurS(un.v)} mit unbekanntem Gegenkonto. Gehören sie zu einem Depot, ändert sich dieser Wert. <button type="button" class="linkbtn" data-fin-tx="ziel">Ansehen</button></p>`:'')+'</details>'};
  return `<details class="fin-diff"${finDiffOpen?' open':''}><summary>Vergleich mit dem Überschuss</summary>`
   +line('now','Überschuss '+esc(zeit),d.now,'Einnahmen minus Ausgaben im Haushaltsbuch, bis zum letzten Kontostand','zw')
