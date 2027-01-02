@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-<title>MyOrganizer – Version 142</title>
+<title>MyOrganizer – Version 143</title>
 <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--mute:#64748b;--line:#e1e8f0;--acc:#0b6477;--acc-ink:#fff;--neg:#c2413b;--pos:#15803d;--blue:#0b6477;color-scheme:light}
 *{box-sizing:border-box}
@@ -1467,7 +1467,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
   <details class="help only-pc"><summary>So funktioniert die Sicherung</summary><p class="hint"><b>Sicherungskopie erstellen</b> legt eine vollständige Kopie im gewählten Sicherungsordner ab (ohne gewählten Ordner als Download). Dieselbe Sicherung erstellt das Tool automatisch beim ersten Öffnen in jedem neuen Monat, z. B. <code>myorganizer-backup-2026-12.json</code>. Ein Browser kann nicht im Hintergrund arbeiten, die Monatssicherung entsteht deshalb nur, wenn du das Tool öffnest. Wähle einen eigenen Sicherungsordner auf der Festplatte oder in OneDrive. Vorhandene Dokumentanhänge werden bei einer Ordnersicherung zusätzlich in einem gleichnamigen Dokumentenordner mitgesichert. JSON-Datei und Dokumentenordner gehören bei einer Wiederherstellung zusammen.</p></details>
 </div>
 <details class="fold" id="safetyFold"><summary>Früheren Stand wiederherstellen</summary>
-<div class="sec"><p class="hint">Das brauchst du nur, wenn etwas schiefgegangen ist. Vor größeren Änderungen merkt sich MyOrganizer automatisch den vorherigen Stand auf diesem Gerät.</p><div id="safetyList"></div></div></details>
+<div class="sec"><p class="hint" id="safetyHint">Das brauchst du nur, wenn etwas schiefgegangen ist. Vor größeren Änderungen merkt sich MyOrganizer automatisch den vorherigen Stand auf diesem Gerät.</p><div id="safetyList"></div></div></details>
 <details class="fold"><summary>Technische Angaben</summary>
 <div class="sec">
   <p class="hint" id="fileHandleInfo"></p>
@@ -1599,6 +1599,7 @@ button.hh-sum-zeile,button.hh-sum-zeile:hover{display:flex;align-items:center;ga
 <!-- Was ist neu: je Version eine Zeile, neueste oben, 1 bis 3 kurze Stichpunkte. Öffentlich sichtbar, keine persönlichen Daten. bauen.py prüft das. -->
 <script type="application/json" id="neues">
 [
+[143,["Am Handy merkt sich das Programm jeden Monat automatisch deinen Stand","Zurückholen unter Datei und Sicherung, Früheren Stand wiederherstellen"]],
 [142,["Finanzen: Ein Satz erklärt, woher die Veränderung im Jahr kommt","Einzelheiten nur noch an einer Stelle, auch für frühere Jahre","Was nicht geklärt ist, zählt nicht mehr als Zinsen und Kurse"]],
 [141,["Rückfrage bei auffälligen Eingaben, zum Beispiel bei einer Null zu viel","Finanzen zeigt, wenn im neuesten Monat noch Kontostände fehlen","Eine falsche IBAN wird erklärt statt nur rot umrandet"]],
 [140,["Das Programm startet deutlich schneller, auch bei vielen Buchungen","Haushaltsbuch, Suche und Finanzen öffnen schneller","Fehler behoben: Hinweise auf Preisänderungen und Vorschläge waren manchmal veraltet"]],
@@ -1757,21 +1758,31 @@ function firstJson(t){let depth=0,str=false;const a=t.indexOf('{');if(a<0)return
 let sauberText=null; // zuletzt vollständig lesbarer Text, damit isClean ihn nicht noch einmal liest
 function parseData(text){text=String(text).replace(/^\uFEFF/,'');let d;const roh=text;try{d=JSON.parse(text);sauberText=roh}catch(e){const own=firstJson(text);if(!own||own.length===text.length)throw e;d=JSON.parse(own)}if(!looksLikeData(d))throw new Error('Das ist keine MyOrganizer-Datendatei.');return d}
 function shortSummary(d){return (d.accounts||[]).length+' Konten, '+((d.householdBook&&d.householdBook.transactions)||[]).length+' Buchungen, '+((d.insurances||[]).length+(d.contracts||[]).length)+' Versicherungen und Verträge'}
-// Sicherheitskopien im Browser: je Anlass die letzten 3, insgesamt höchstens 12
+// Sicherheitskopien im Browser: je Anlass die letzten 3, insgesamt höchstens 12. Die Monatsstände (Version 143) zählen dabei nicht mit, davon bleiben immer die letzten 3.
 let safetyQueue=Promise.resolve();
 function addSafetyCopy(reason,obj){
   const src=obj||data,json=toJson(src),entry={key:'safety-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),reason,at:new Date().toISOString(),savedAt:savedAt(src),info:shortSummary(src)};
   const job=safetyQueue.then(async()=>{
     if(window.__MO_DEMO)return false;
     await kvSet(entry.key,json);
-    const list=[entry,...((await kvGet('safetyList'))||[])],seen={},keep=[],drop=[];
-    for(const x of list){seen[x.reason]=(seen[x.reason]||0)+1;(seen[x.reason]<=3&&keep.length<12?keep:drop).push(x)}
+    const list=[entry,...((await kvGet('safetyList'))||[])],seen={},keep=[],drop=[];let n=0;
+    for(const x of list){seen[x.reason]=(seen[x.reason]||0)+1;(seen[x.reason]<=3&&(x.reason==='monatsstand'||n<12)?(n+=x.reason!=='monatsstand',keep):drop).push(x)}
     await kvSet('safetyList',keep);
     for(const x of drop)await kvDel(x.key);
     return true;
   });
   safetyQueue=job.catch(()=>{});
   return job.catch(()=>false);
+}
+// Version 143: Am Handy gibt es keinen Sicherungsordner. Deshalb legt es beim ersten Öffnen im Monat selbst einen früheren Stand ab.
+const monatVon=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+let monatsstandOk='',monatsstandLauf=false;
+async function monatsstand(){
+  const m=monatVon(Date.now());if(!MOBILE||window.__MO_DEMO||monatsstandLauf||monatsstandOk===m||!hasAnyStoredData())return;
+  monatsstandLauf=true;
+  try{const list=(await kvGet('safetyList'))||[];
+    if(list.some(x=>x.reason==='monatsstand'&&monatVon(x.at)===m)||await addSafetyCopy('monatsstand')){monatsstandOk=m;if(view==='set-backup')renderSafetyList()}
+  }catch(e){}finally{monatsstandLauf=false}
 }
 const SAFETY_LABEL={'vor-laden':'Vor dem Laden einer Datei','vor-wiederherstellung':'Vor dem Wiederherstellen','vor-backup-wiederherstellung':'Vor dem Wiederherstellen','vor-dateiverbindung':'Vor dem Verbinden der Datei','vor-dateiwechsel':'Vor dem Wechsel der Datei','vor-ueberschreiben-eigene':'Stand dieses Geräts bei zwei Fassungen','vor-ueberschreiben-datei':'Stand der Datei bei zwei Fassungen','vor-doppelte-entfernen':'Vor dem Entfernen doppelter Buchungen','vor-haushaltsbuch-import':'Vor einem Bankimport','vor-kontostands-import':'Vor einem Import von Kontoständen','vor-kategoriekorrektur':'Vor dem Ändern einer Kategorie','vor-erstattung':'Vor dem Verknüpfen einer Erstattung','vor-gesamtpruefung':'Vor den Korrekturen der Gesamtprüfung','vor-monatsloeschung':'Vor dem Löschen eines Monats','vor-kontoloeschung':'Vor dem Löschen eines Kontos','vor-darlehensloeschung':'Vor dem Löschen des Darlehens','vor-bereichsloeschung':'Vor dem Löschen eines Bereichs'};
 const safetyLabel=k=>SAFETY_LABEL[k]||(/dokument/.test(k)?'Vor einer Änderung an Dokumenten':/regel|zuordnung/.test(k)?'Vor einer automatischen Zuordnung':'Vor einer größeren Änderung');
@@ -1781,7 +1792,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-safety-all]')){
 async function renderSafetyList(){
   const el=$('#safetyList');if(!el)return;let list=[];try{list=(await kvGet('safetyList'))||[]}catch(e){}
   const show=safetyAll?list:list.slice(0,3);
-  el.innerHTML=list.length?show.map(x=>`<div class="safety-row"><span><b>${esc(whenText(x.at))}</b><br>${esc([safetyLabel(x.reason),safetyCount(x.info)].filter(Boolean).join(' · '))}</span><button type="button" data-safety="${esc(x.key)}">Wiederherstellen</button></div>`).join('')+(list.length>show.length?`<div class="bar" style="margin-top:10px"><button type="button" data-safety-all>Ältere anzeigen (${list.length-show.length})</button></div>`:''):'<p class="hint">Noch kein früherer Stand vorhanden.</p>';
+  el.innerHTML=list.length?show.map(x=>`<div class="safety-row"><span><b>${esc(whenText(x.at))}</b><br>${esc([x.reason==='monatsstand'?'Monatsstand '+new Date(x.at).toLocaleString('de-DE',{month:'long',year:'numeric'}):safetyLabel(x.reason),safetyCount(x.info)].filter(Boolean).join(' · '))}</span><button type="button" data-safety="${esc(x.key)}">Wiederherstellen</button></div>`).join('')+(list.length>show.length?`<div class="bar" style="margin-top:10px"><button type="button" data-safety-all>Ältere anzeigen (${list.length-show.length})</button></div>`:''):'<p class="hint">Noch kein früherer Stand vorhanden.</p>';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-safety]');if(!b)return;
   try{const json=await kvGet(b.dataset.safety);if(!json)throw new Error('Die Kopie ist nicht mehr vorhanden.');const next=normalize(parseData(json));
@@ -6564,11 +6575,13 @@ async function mobTake(name,text){
 function mobLoad(){if(window.__MO_DEMO){alert('Im Demo-Modus kann keine Datei geöffnet werden.');return}document.getElementById('mobFile').click()}
 function mobWelcomeUpdate(){if(view==='home')renderHome()}
 if(MOBILE){
+ document.addEventListener('visibilitychange',()=>{if(mobReady&&document.visibilityState==='visible')monatsstand()});
  const root=document.documentElement,$m=id=>document.getElementById(id);root.classList.add('mobile');$m('mobTop').hidden=false;
  const closeNav=()=>root.classList.remove('nav-open');
  $m('mobMenu').onclick=()=>root.classList.contains('nav-open')?closeNav():navOeffnen();$m('mobScrim').onclick=closeNav;
  $m('nav').addEventListener('click',e=>{if(e.target.closest('button[data-v]'))closeNav()});
  $m('mobState').onclick=()=>DIRECT&&pendingName&&!handle?mobResume(true):showView('set-backup');$m('mobState').onkeydown=e=>{if(e.key==='Enter')showView('set-backup')};
+ $m('safetyHint').textContent+=' Dazu kommt jeden Monat beim ersten Öffnen ein Monatsstand, die letzten drei bleiben erhalten.';
  $m('bBnow').textContent='Jetzt sichern';$m('bOpen').textContent='Datei laden';document.querySelector('#fileChange>summary').textContent='Neuere oder andere Datei laden';
  $m('saveHint').textContent='Jede Änderung wird sofort auf diesem Handy gespeichert. „Jetzt sichern“ schreibt sie zusätzlich in die Datei finanzen.json. Das brauchst du, damit sie am PC ankommen und nicht verloren gehen, wenn das Handy kaputtgeht oder die Browserdaten gelöscht werden.';
  kvGet('mobFile').then(x=>{if(x&&!mobFileInfo)mobFileInfo=x;updateFileUi()}).catch(()=>{});
@@ -6683,7 +6696,7 @@ localReady=loadLocal();
 (async()=>{await localReady;kontenStand=JSON.stringify((data.accounts||[]).map(a=>[a.iban,a.owner,a.name,a.type]));newsAfterStart();
  if(MOBILE&&mobSig===null)mobSig=contentSig();updateFileUi();if(MOBILE){try{if(!window.__MO_DEMO&&!mobDirty&&(await kvGet('mobDirty'))){mobSince=(await kvGet('mobSince'))||'';mobShowDirty(true);if(!(DIRECT&&await kvGet('handle')))uiAsk('Deine letzten Änderungen sind noch nicht gesichert'+(mobSince?' (seit '+whenText(mobSince)+')':'')+'.\n\nSie liegen nur auf diesem Handy und fehlen am PC. Jetzt die Datei sichern?','Jetzt sichern','Später').then(ja=>{if(ja)mobSave()})}}catch(e){}mobWelcomeUpdate()}
  else if(!window.__MO_DEMO&&!handle&&hasAnyStoredData())status('Du siehst den Stand aus dem Browser. Verbinde deine Datendatei über „Arbeitsordner einbinden“ oder „Datei öffnen“, damit Änderungen dauerhaft gespeichert werden.');
- try{await resume(false)}catch(e){}startReady=true;mobReady=true;updateFileUi();if(view==='home')renderHome();startText=null;hhWarmUp()})();
+ try{await resume(false)}catch(e){}startReady=true;mobReady=true;updateFileUi();if(view==='home')renderHome();startText=null;hhWarmUp();setTimeout(monatsstand,800)})();
 (async()=>{await loadSavedDocumentHandles();await refreshDocAccess(true);await renderDocStorageInfo()})();
 // ===== Version 48: Tabellen am Handy als Karten =====
 // Die Tabellen bleiben unverändert im Dokument. Am Handy erhält jede Zelle ihre Spaltenüberschrift, das Aussehen regelt der Stilblock.
